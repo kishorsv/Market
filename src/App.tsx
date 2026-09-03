@@ -1,0 +1,100 @@
+import React from 'react';
+import { AppProvider, useApp, AppPage } from './context/AppContext';
+import { Header } from './components/common/Header';
+import { Footer } from './components/common/Footer';
+import { StockSearchModal } from './components/search/StockSearchModal';
+import { LandingPage } from './components/landing/LandingPage';
+import { StockIntelligenceDashboard } from './components/dashboard/StockIntelligenceDashboard';
+import { BacktestingLab } from './components/backtesting/BacktestingLab';
+import { ModelPerformanceCenter } from './components/models/ModelPerformanceCenter';
+import { TechnicalAnalysisStudio } from './components/technicals/TechnicalAnalysisStudio';
+import { StockComparison } from './components/compare/StockComparison';
+import { MarketOverviewPage } from './components/market/MarketOverviewPage';
+import { WatchlistPage } from './components/watchlist/WatchlistPage';
+import { NEXORAAnalystChat } from './components/chat/NEXORAAnalystChat';
+import { AIReportGenerator } from './components/reports/AIReportGenerator';
+import { AboutMethodologyPage } from './components/about/AboutMethodologyPage';
+import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
+
+const AppContent: React.FC = () => {
+  const { activePage, notifications, removeNotification } = useApp();
+
+  const renderActivePage = () => {
+    switch (activePage) {
+      case 'landing':
+        return <LandingPage />;
+      case 'dashboard':
+      case 'predictor':
+        return <StockIntelligenceDashboard />;
+      case 'technicals':
+        return <TechnicalAnalysisStudio />;
+      case 'models':
+        return <ModelPerformanceCenter />;
+      case 'backtest':
+        return <BacktestingLab />;
+      case 'compare':
+        return <StockComparison />;
+      case 'market':
+        return <MarketOverviewPage />;
+      case 'watchlist':
+        return <WatchlistPage />;
+      case 'analyst':
+        return <NEXORAAnalystChat />;
+      case 'reports':
+        return <AIReportGenerator />;
+      case 'about':
+        return <AboutMethodologyPage />;
+      default:
+        return <StockIntelligenceDashboard />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-blue-600 selection:text-white font-sans">
+      <Header />
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {renderActivePage()}
+      </main>
+      <Footer />
+      <StockSearchModal />
+
+      {/* Toast Notification Container */}
+      <div className="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none">
+        {notifications.map((n) => {
+          return (
+            <div
+              key={n.id}
+              className="pointer-events-auto bg-neutral-900 border border-neutral-750 text-white p-3.5 rounded-xl shadow-2xl flex items-start gap-3 max-w-sm animate-in slide-in-from-bottom-2 duration-150"
+            >
+              {n.type === 'success' ? (
+                <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+              ) : n.type === 'error' ? (
+                <AlertTriangle className="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5" />
+              ) : (
+                <Info className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+              )}
+              <div className="space-y-0.5 flex-1">
+                <h5 className="font-bold text-xs">{n.title}</h5>
+                <p className="text-[11px] text-neutral-300 leading-snug">{n.message}</p>
+              </div>
+              <button
+                onClick={() => removeNotification(n.id)}
+                className="text-neutral-400 hover:text-white p-0.5"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export default function App() {
+  return (
+    <AppProvider>
+      <AppContent />
+    </AppProvider>
+  );
+}
