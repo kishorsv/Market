@@ -19,6 +19,7 @@ import {
   BarChart,
   Cpu,
   ChevronRight,
+  Bell,
 } from 'lucide-react';
 import { ModelType, PredictionHorizon } from '../../types/stock';
 
@@ -38,6 +39,9 @@ export const StockIntelligenceDashboard: React.FC = () => {
     isLoadingStock,
     isLoadingPrediction,
     setActivePage,
+    alerts,
+    livePrices,
+    openAlertModal,
   } = useApp();
 
   if (isLoadingStock || !selectedStock) {
@@ -100,6 +104,22 @@ export const StockIntelligenceDashboard: React.FC = () => {
                 >
                   {isBookmarked ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
                 </button>
+
+                {/* Price Alert Threshold Button */}
+                <button
+                  onClick={() => openAlertModal(selectedStock.symbol)}
+                  className={`p-1.5 rounded-lg border transition-all flex items-center gap-1 text-xs ${
+                    alerts.some((a) => a.symbol === selectedStock.symbol && a.status === 'ACTIVE')
+                      ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-sm shadow-amber-500/10'
+                      : 'bg-neutral-800/80 border-neutral-700 text-neutral-400 hover:text-white'
+                  }`}
+                  title="Set or Manage Real-Time Price Alert"
+                >
+                  <Bell className="w-4 h-4" />
+                  {alerts.some((a) => a.symbol === selectedStock.symbol && a.status === 'ACTIVE') && (
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  )}
+                </button>
               </div>
               <p className="text-xs sm:text-sm text-neutral-400 mt-1">{selectedStock.name}</p>
 
@@ -129,24 +149,61 @@ export const StockIntelligenceDashboard: React.FC = () => {
 
           {/* Right: Live Price, Change, Quick AI Outlook Badge */}
           <div className="flex flex-col lg:items-end justify-between">
-            <div className="flex items-baseline gap-3">
-              <span className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight">
-                {selectedStock.currency === 'INR' ? '₹' : '$'}
-                {selectedStock.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </span>
-              <div
-                className={`flex items-center gap-1 text-sm sm:text-base font-mono font-bold ${
-                  isPositive ? 'text-emerald-400' : 'text-rose-400'
-                }`}
-              >
-                {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                <span>
-                  {isPositive ? '+' : ''}
-                  {selectedStock.change.toFixed(2)} ({isPositive ? '+' : ''}
-                  {selectedStock.changePercent}%)
-                </span>
-              </div>
-            </div>
+            {(() => {
+              const live = livePrices[selectedStock.symbol];
+              const displayPrice = live?.price ?? selectedStock.price;
+              const displayChangePercent = live?.changePercent ?? selectedStock.changePercent;
+              const isLivePositive = displayChangePercent >= 0;
+              const stockAlerts = alerts.filter((a) => a.symbol === selectedStock.symbol);
+
+              return (
+                <>
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight">
+                      {selectedStock.currency === 'INR' ? '₹' : '$'}
+                      {displayPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                    <div
+                      className={`flex items-center gap-1 text-sm sm:text-base font-mono font-bold ${
+                        isLivePositive ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {isLivePositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                      <span>
+                        {isLivePositive ? '+' : ''}
+                        {displayChangePercent.toFixed(2)}%
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Active Price Alert Pills */}
+                  {stockAlerts.length > 0 && (
+                    <div className="mt-2 flex items-center gap-1.5 flex-wrap justify-end">
+                      {stockAlerts.map((alt) => (
+                        <button
+                          key={alt.id}
+                          onClick={() => openAlertModal(selectedStock.symbol)}
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold flex items-center gap-1 border transition-all ${
+                            alt.status === 'TRIGGERED'
+                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                              : alt.condition === 'ABOVE'
+                              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
+                              : 'bg-rose-500/15 text-rose-400 border-rose-500/30 hover:bg-rose-500/25'
+                          }`}
+                          title={`Threshold: ${alt.condition} $${alt.targetPrice} (${alt.status})`}
+                        >
+                          <Bell className="w-2.5 h-2.5" />
+                          <span>
+                            {alt.condition === 'ABOVE' ? '▲ ≥' : '▼ ≤'} ${alt.targetPrice.toFixed(2)}
+                          </span>
+                          <span className="text-[9px] opacity-75">[{alt.status}]</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
 
             {/* Quick Outlook Pill */}
             <div className="mt-3 flex items-center gap-2">

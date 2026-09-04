@@ -14,10 +14,18 @@ import { WatchlistPage } from './components/watchlist/WatchlistPage';
 import { NEXORAAnalystChat } from './components/chat/NEXORAAnalystChat';
 import { AIReportGenerator } from './components/reports/AIReportGenerator';
 import { AboutMethodologyPage } from './components/about/AboutMethodologyPage';
+import { PriceAlertModal } from './components/alerts/PriceAlertModal';
 import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 const AppContent: React.FC = () => {
-  const { activePage, notifications, removeNotification } = useApp();
+  const {
+    activePage,
+    notifications,
+    removeNotification,
+    isAlertModalOpen,
+    closeAlertModal,
+    alertModalTargetSymbol,
+  } = useApp();
 
   const renderActivePage = () => {
     switch (activePage) {
@@ -57,6 +65,11 @@ const AppContent: React.FC = () => {
       </main>
       <Footer />
       <StockSearchModal />
+      <PriceAlertModal
+        isOpen={isAlertModalOpen}
+        onClose={closeAlertModal}
+        targetSymbol={alertModalTargetSymbol}
+      />
 
       {/* Toast Notification Container */}
       <div className="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none">

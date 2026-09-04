@@ -266,6 +266,34 @@ export interface WatchlistItem {
   notes?: string;
 }
 
+export type AlertCondition = 'ABOVE' | 'BELOW';
+
+export interface PriceAlert {
+  id: string;
+  symbol: string;
+  stockName: string;
+  targetPrice: number;
+  condition: AlertCondition;
+  createdAt: string;
+  triggeredAt?: string;
+  status: 'ACTIVE' | 'TRIGGERED' | 'MUTED';
+  breachPrice?: number;
+  note?: string;
+  browserNotificationSent?: boolean;
+}
+
+export interface AlertTriggerEvent {
+  id: string;
+  alertId: string;
+  symbol: string;
+  stockName: string;
+  targetPrice: number;
+  breachPrice: number;
+  condition: AlertCondition;
+  timestamp: string;
+  browserNotificationSent: boolean;
+}
+
 export interface AIReport {
   id: string;
   symbol: string;
