@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { StockSummary, AlertCondition } from '../../types/stock';
 import { PriceAlertModal } from '../alerts/PriceAlertModal';
+import { WatchlistTreemapHeatmap } from '../dashboard/WatchlistTreemapHeatmap';
 import {
   Bookmark,
   TrendingUp,
@@ -23,6 +24,7 @@ import {
   Clock,
   Filter,
   Check,
+  Layers,
 } from 'lucide-react';
 
 export const WatchlistPage: React.FC = () => {
@@ -56,7 +58,7 @@ export const WatchlistPage: React.FC = () => {
 
   const [stocks, setStocks] = useState<StockSummary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<'securities' | 'alerts' | 'history'>('securities');
+  const [activeTab, setActiveTab] = useState<'securities' | 'alerts' | 'history' | 'heatmap'>('securities');
   const [alertFilter, setAlertFilter] = useState<'ALL' | 'ACTIVE' | 'TRIGGERED'>('ALL');
 
   useEffect(() => {
@@ -321,6 +323,18 @@ export const WatchlistPage: React.FC = () => {
         >
           <Clock className="w-3.5 h-3.5" />
           <span>Breach History ({alertHistory.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('heatmap')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            activeTab === 'heatmap'
+              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
+              : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
+          }`}
+        >
+          <Layers className="w-3.5 h-3.5" />
+          <span>Treemap Heatmap</span>
         </button>
       </div>
 
@@ -854,6 +868,13 @@ export const WatchlistPage: React.FC = () => {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {/* TAB 4: Treemap Heatmap */}
+      {activeTab === 'heatmap' && (
+        <div className="space-y-4">
+          <WatchlistTreemapHeatmap />
         </div>
       )}
     </div>

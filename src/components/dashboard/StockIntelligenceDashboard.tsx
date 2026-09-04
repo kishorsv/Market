@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { InteractiveStockChart } from '../charts/InteractiveStockChart';
+import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
 import {
   Brain,
   TrendingUp,
@@ -264,6 +265,9 @@ export const StockIntelligenceDashboard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Watchlist Real-Time Treemap Heatmap */}
+      <WatchlistTreemapHeatmap />
 
       {/* Main Interactive Chart with Overlay Controls */}
       <InteractiveStockChart
