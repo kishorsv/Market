@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 
 export type MetricMode = 'daily' | 'ytd';
-type SizingMode = 'marketCap' | 'equal' | 'volume';
+type SizingMode = 'marketCap' | 'equal' | 'volume' | 'performance';
 type GroupingMode = 'sector' | 'flat';
 
 interface LeafData {
@@ -241,12 +241,18 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
       const displayPercent = metricMode === 'ytd' ? liveYtdChangePercent : changePercent;
 
       let value = 1;
+      const momentumWeight = 1 + Math.abs(displayPercent) / (metricMode === 'daily' ? 12 : 30);
       if (sizingMode === 'marketCap') {
-        value = Math.max(1, marketCap / 1e9);
+        // Market cap weighted with active horizon momentum so leaders expand visibly when switching
+        value = Math.max(1, (marketCap / 1e9) * (1 + Math.abs(displayPercent) / (metricMode === 'daily' ? 20 : 60)));
       } else if (sizingMode === 'volume') {
-        value = Math.max(1, volume / 1e6);
+        value = Math.max(1, (volume / 1e6) * (1 + Math.abs(displayPercent) / (metricMode === 'daily' ? 20 : 60)));
+      } else if (sizingMode === 'performance') {
+        // Direct magnitude scaling of active metric
+        value = Math.max(0.5, Math.abs(displayPercent));
       } else {
-        value = 1; // Equal weight
+        // Equal area modulated by active horizon performance
+        value = Math.max(0.5, momentumWeight);
       }
 
       return {
@@ -416,7 +422,19 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
     const hierarchyRoot = d3
       .hierarchy<TreeNodeData>(rootData)
       .sum((d) => (d.value ? d.value : 0))
-      .sort((a, b) => (b.value || 0) - (a.value || 0));
+      .sort((a, b) => {
+        const aPct = a.data.displayPercent || 0;
+        const bPct = b.data.displayPercent || 0;
+        if (sizingMode === 'performance') {
+          return Math.abs(bPct) - Math.abs(aPct);
+        }
+        if (sizingMode === 'equal') {
+          return bPct - aPct;
+        }
+        const valDiff = (b.value || 0) - (a.value || 0);
+        if (Math.abs(valDiff) > 0.05) return valDiff;
+        return bPct - aPct;
+      });
 
     const treemap = d3
       .treemap<TreeNodeData>()
@@ -430,7 +448,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
     treemap(hierarchyRoot);
 
     return hierarchyRoot;
-  }, [filteredWatchlist, dimensions, groupingMode]);
+  }, [filteredWatchlist, dimensions, groupingMode, sizingMode]);
 
   // Color-coded styling based on performance percentage and active horizon mode
   const getColorStyle = (percent: number, mode: MetricMode = metricMode) => {
@@ -718,6 +736,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
               Equal Area
             </button>
             <button
+              id="treemap-size-volume"
               onClick={() => setSizingMode('volume')}
               className={`px-2.5 py-1 rounded-lg transition-colors ${
                 sizingMode === 'volume'
@@ -727,6 +746,18 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
               title="Size tiles by 24h Volume"
             >
               Volume
+            </button>
+            <button
+              id="treemap-size-performance"
+              onClick={() => setSizingMode('performance')}
+              className={`px-2.5 py-1 rounded-lg transition-colors ${
+                sizingMode === 'performance'
+                  ? 'bg-neutral-800 text-white font-bold'
+                  : 'hover:text-white text-neutral-400'
+              }`}
+              title="Size tiles by active Performance magnitude"
+            >
+              Return %
             </button>
           </div>
 
@@ -1057,7 +1088,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
             {groupingMode === 'sector' &&
               treemapLayout &&
               treemapLayout.children &&
-              treemapLayout.children.map((sectorNode, sIdx) => {
+              treemapLayout.children.map((sectorNode) => {
                 const sWidth = Math.max(0, (sectorNode.x1 || 0) - (sectorNode.x0 || 0));
                 const sHeight = Math.max(0, (sectorNode.y1 || 0) - (sectorNode.y0 || 0));
                 if (sWidth < 10 || sHeight < 10) return null;
@@ -1067,8 +1098,8 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
 
                 return (
                   <div
-                    key={`sector-${sIdx}`}
-                    className="absolute pointer-events-none border border-neutral-800/50 rounded-lg overflow-hidden"
+                    key={`sector-${sectorName}`}
+                    className="absolute pointer-events-none border border-neutral-800/60 rounded-lg overflow-hidden treemap-sector-transition"
                     style={{
                       left: `${sectorNode.x0}px`,
                       top: `${sectorNode.y0}px`,
@@ -1077,7 +1108,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                     }}
                   >
                     {sWidth > 70 && sHeight > 24 && (
-                      <div className="absolute top-1 left-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider truncate max-w-[90%] font-sans">
+                      <div className="absolute top-1 left-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider truncate max-w-[90%] font-sans transition-colors duration-500">
                         {sectorName} ({childCount})
                       </div>
                     )}
@@ -1087,13 +1118,13 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
 
             {/* Treemap Leaf Stock Tiles */}
             {treemapLayout &&
-              treemapLayout.leaves().map((leafNode, idx) => {
+              treemapLayout.leaves().map((leafNode) => {
                 const w = Math.max(0, (leafNode.x1 || 0) - (leafNode.x0 || 0));
                 const h = Math.max(0, (leafNode.y1 || 0) - (leafNode.y0 || 0));
                 if (w < 4 || h < 4) return null;
 
                 const data = leafNode.data;
-                const symbol = data.symbol || data.name;
+                const symbol = data.symbol || data.name || '';
                 const activePct = data.displayPercent ?? (metricMode === 'ytd' ? data.ytdChangePercent : data.changePercent) ?? 0;
                 const dailyPct = data.changePercent ?? 0;
                 const ytdPct = data.ytdChangePercent ?? 0;
@@ -1112,9 +1143,10 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
 
                 return (
                   <div
-                    key={symbol + '-' + idx}
+                    key={symbol}
+                    id={`treemap-tile-${symbol}`}
                     onClick={() => setSelectedSymbol(symbol)}
-                    onMouseEnter={(e) => {
+                    onMouseEnter={() => {
                       setHoveredNode({
                         leaf: {
                           symbol,
@@ -1145,10 +1177,10 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                       top: `${leafNode.y0}px`,
                       width: `${w}px`,
                       height: `${h}px`,
+                      backgroundColor: colors.hex,
+                      borderColor: isSelected ? '#ffffff' : colors.hex,
                     }}
-                    className={`absolute cursor-pointer transition-all duration-200 rounded-lg p-1.5 flex flex-col justify-between overflow-hidden shadow-sm hover:z-30 hover:scale-[1.015] hover:shadow-xl hover:brightness-110 border ${
-                      colors.bg
-                    } ${
+                    className={`absolute cursor-pointer treemap-cell-transition rounded-lg p-1.5 flex flex-col justify-between overflow-hidden shadow-sm hover:z-30 hover:scale-[1.015] hover:shadow-xl hover:brightness-110 border ${
                       isSelected
                         ? 'ring-2 ring-blue-400 ring-offset-2 ring-offset-neutral-950 z-20 border-white'
                         : `${colors.border}/60`
@@ -1158,7 +1190,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                     <div className="flex items-start justify-between gap-1 w-full overflow-hidden">
                       <div className="flex items-center gap-1 overflow-hidden">
                         <span
-                          className={`font-black font-mono tracking-tight leading-tight ${
+                          className={`font-black font-mono tracking-tight leading-tight transition-colors duration-500 ${
                             colors.text
                           } ${
                             isVerySmall
@@ -1220,7 +1252,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                     <div className="w-full">
                       {!isVerySmall && (
                         <div
-                          className={`font-mono leading-none ${colors.subtext} ${
+                          className={`font-mono leading-none transition-colors duration-500 ${colors.subtext} ${
                             isSmall ? 'text-[10px]' : 'text-xs'
                           }`}
                         >
@@ -1229,11 +1261,11 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                       )}
 
                       <div
-                        className={`font-mono font-bold leading-none mt-0.5 flex items-center gap-1 ${
+                        className={`font-mono font-bold leading-none mt-0.5 flex items-center gap-1 transition-colors duration-500 ${
                           colors.text
                         } ${isVerySmall ? 'text-[9px]' : isSmall ? 'text-[11px]' : 'text-xs sm:text-sm'}`}
                       >
-                        <span className="text-[8px] uppercase tracking-tighter opacity-75 font-sans font-semibold">
+                        <span className="text-[8px] uppercase tracking-tighter opacity-75 font-sans font-semibold transition-opacity duration-300">
                           {metricMode === 'daily' ? '1D' : 'YTD'}
                         </span>
                         <span>
