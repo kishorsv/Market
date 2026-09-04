@@ -25,11 +25,15 @@ import {
   Calendar,
   Search,
   X,
+  Droplets,
+  Activity,
 } from 'lucide-react';
 
 export type MetricMode = 'daily' | 'ytd';
 type SizingMode = 'marketCap' | 'equal' | 'volume' | 'performance';
 type GroupingMode = 'sector' | 'flat';
+export type LiquidityOverlayMode = 'both' | 'borders' | 'overlay' | 'off';
+export type LiquidityTier = 'ultra' | 'high' | 'moderate' | 'low';
 
 interface LeafData {
   symbol: string;
@@ -41,6 +45,14 @@ interface LeafData {
   displayPercent: number; // Active percentage (daily or YTD)
   marketCap: number;
   volume: number;
+  avgVolume?: number;
+  volRatioToAvg?: number;
+  volumeScore?: number;
+  liquidityTier?: LiquidityTier;
+  liquidityLabel?: string;
+  borderWidthPx?: number;
+  volumeRank?: number;
+  volumePercentile?: number;
   sector: string;
   aiSignal?: {
     direction: 'BULLISH' | 'BEARISH' | 'NEUTRAL';
@@ -69,6 +81,14 @@ interface TreeNodeData {
   displayPercent?: number;
   marketCap?: number;
   volume?: number;
+  avgVolume?: number;
+  volRatioToAvg?: number;
+  volumeScore?: number;
+  liquidityTier?: LiquidityTier;
+  liquidityLabel?: string;
+  borderWidthPx?: number;
+  volumeRank?: number;
+  volumePercentile?: number;
   sector?: string;
   aiSignal?: {
     direction: 'BULLISH' | 'BEARISH' | 'NEUTRAL';
@@ -106,6 +126,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
   const [metricMode, setMetricMode] = useState<MetricMode>('daily');
   const [sizingMode, setSizingMode] = useState<SizingMode>('marketCap');
   const [groupingMode, setGroupingMode] = useState<GroupingMode>('sector');
+  const [liquidityMode, setLiquidityMode] = useState<LiquidityOverlayMode>('both');
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedSectorFilter, setSelectedSectorFilter] = useState<string>('ALL');
@@ -205,6 +226,16 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
 
   // Combine watchlist with real-time live prices, YTD trend & stock metadata
   const enrichedWatchlist: LeafData[] = useMemo(() => {
+    // 1. Gather volumes across all watchlist securities to calibrate relative liquidity scales
+    const allVols = watchlist.map((item) => {
+      const s = allStocks.find((stock) => stock.symbol === item.symbol);
+      return s?.volume ?? 10_000_000;
+    });
+    const minWatchlistVol = Math.min(...(allVols.length ? allVols : [1_000_000]));
+    const maxWatchlistVol = Math.max(...(allVols.length ? allVols : [100_000_000]));
+    const volSpan = Math.max(1, maxWatchlistVol - minWatchlistVol);
+    const sortedVolsDesc = [...allVols].sort((a, b) => b - a);
+
     return watchlist.map((item) => {
       const stock = allStocks.find((s) => s.symbol === item.symbol);
       const live = livePrices[item.symbol];
@@ -214,6 +245,42 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
       const change = live?.change ?? stock?.change ?? 0;
       const marketCap = stock?.marketCap ?? 50_000_000_000;
       const volume = stock?.volume ?? 10_000_000;
+      const avgVolume = stock?.avgVolume ?? volume;
+      const volRatioToAvg = avgVolume > 0 ? Number((volume / avgVolume).toFixed(2)) : 1.0;
+      const volumeScore = Number(Math.max(0, Math.min(1, (volume - minWatchlistVol) / volSpan)).toFixed(3));
+
+      // Percentile ranking within current watchlist
+      const rankIndex = sortedVolsDesc.findIndex((v) => v <= volume);
+      const volumeRank = rankIndex >= 0 ? rankIndex + 1 : sortedVolsDesc.length;
+      const volumePercentile = Math.max(1, Math.round((volumeRank / sortedVolsDesc.length) * 100));
+
+      // Determine Liquidity Tier and border thickness:
+      // - Tier 4 'ultra' (Mega Liquidity): Top echelon (score >= 0.65 or volume >= 45M or volRatioToAvg >= 1.4) -> 5px border
+      // - Tier 3 'high' (High Liquidity): (score >= 0.35 or volume >= 22M or volRatioToAvg >= 1.1) -> 3.5px border
+      // - Tier 2 'moderate' (Moderate Liquidity): (score >= 0.12 or volume >= 8M) -> 2px border
+      // - Tier 1 'low' (Light Liquidity): Below -> 1px border
+      let liquidityTier: LiquidityTier = 'low';
+      let liquidityLabel = 'Light Liquidity';
+      let borderWidthPx = 1;
+
+      if (volumeScore >= 0.65 || volume >= 45_000_000 || volRatioToAvg >= 1.4) {
+        liquidityTier = 'ultra';
+        liquidityLabel = 'Mega Liquidity';
+        borderWidthPx = 5;
+      } else if (volumeScore >= 0.35 || volume >= 22_000_000 || volRatioToAvg >= 1.1) {
+        liquidityTier = 'high';
+        liquidityLabel = 'High Liquidity';
+        borderWidthPx = 3.5;
+      } else if (volumeScore >= 0.12 || volume >= 8_000_000) {
+        liquidityTier = 'moderate';
+        liquidityLabel = 'Moderate Liquidity';
+        borderWidthPx = 2;
+      } else {
+        liquidityTier = 'low';
+        liquidityLabel = 'Light Liquidity';
+        borderWidthPx = 1;
+      }
+
       const sector = stock?.sector || 'Diversified / Technology';
       const aiSignal = stock?.aiSignal;
       const tickDirection = live?.tickDirection ?? 'neutral';
@@ -265,6 +332,14 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
         displayPercent,
         marketCap,
         volume,
+        avgVolume,
+        volRatioToAvg,
+        volumeScore,
+        liquidityTier,
+        liquidityLabel,
+        borderWidthPx,
+        volumeRank,
+        volumePercentile,
         sector,
         aiSignal,
         value,
@@ -312,26 +387,44 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
   // Summary stats for the active watchlist based on selected horizon mode and filtered stocks
   const stats = useMemo(() => {
     if (filteredWatchlist.length === 0) {
-      return { avgReturn: 0, gainers: 0, losers: 0, flat: 0, topPerformer: null, worstPerformer: null };
+      return {
+        avgReturn: 0,
+        gainers: 0,
+        losers: 0,
+        flat: 0,
+        topPerformer: null,
+        worstPerformer: null,
+        totalVolume: 0,
+        highestVolumeStock: null as LeafData | null,
+        highLiquidityCount: 0,
+      };
     }
     let totalReturn = 0;
+    let totalVolume = 0;
     let gainers = 0;
     let losers = 0;
     let flat = 0;
     let top = filteredWatchlist[0];
     let worst = filteredWatchlist[0];
+    let highestVolStock = filteredWatchlist[0];
+    let highLiquidityCount = 0;
 
     const flatThreshold = metricMode === 'daily' ? 0.05 : 0.5;
 
     filteredWatchlist.forEach((item) => {
       const val = item.displayPercent;
       totalReturn += val;
+      totalVolume += item.volume;
+      if (item.liquidityTier === 'ultra' || item.liquidityTier === 'high') {
+        highLiquidityCount++;
+      }
       if (val > flatThreshold) gainers++;
       else if (val < -flatThreshold) losers++;
       else flat++;
 
       if (val > top.displayPercent) top = item;
       if (val < worst.displayPercent) worst = item;
+      if (item.volume > (highestVolStock?.volume || 0)) highestVolStock = item;
     });
 
     const avgReturn = totalReturn / filteredWatchlist.length;
@@ -342,6 +435,9 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
       flat,
       topPerformer: top,
       worstPerformer: worst,
+      totalVolume,
+      highestVolumeStock: highestVolStock,
+      highLiquidityCount,
     };
   }, [filteredWatchlist, metricMode]);
 
@@ -376,6 +472,14 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
             displayPercent: item.displayPercent,
             marketCap: item.marketCap,
             volume: item.volume,
+            avgVolume: item.avgVolume,
+            volRatioToAvg: item.volRatioToAvg,
+            volumeScore: item.volumeScore,
+            liquidityTier: item.liquidityTier,
+            liquidityLabel: item.liquidityLabel,
+            borderWidthPx: item.borderWidthPx,
+            volumeRank: item.volumeRank,
+            volumePercentile: item.volumePercentile,
             sector: item.sector,
             aiSignal: item.aiSignal,
             value: item.value,
@@ -407,6 +511,14 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
           displayPercent: item.displayPercent,
           marketCap: item.marketCap,
           volume: item.volume,
+          avgVolume: item.avgVolume,
+          volRatioToAvg: item.volRatioToAvg,
+          volumeScore: item.volumeScore,
+          liquidityTier: item.liquidityTier,
+          liquidityLabel: item.liquidityLabel,
+          borderWidthPx: item.borderWidthPx,
+          volumeRank: item.volumeRank,
+          volumePercentile: item.volumePercentile,
           sector: item.sector,
           aiSignal: item.aiSignal,
           value: item.value,
@@ -761,6 +873,63 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
             </button>
           </div>
 
+          {/* Liquidity Volume Overlay & Border Controls */}
+          <div className="flex items-center p-1 bg-neutral-900 border border-neutral-800 rounded-xl text-xs font-semibold text-neutral-300">
+            <span className="text-[10px] text-neutral-500 uppercase px-2 font-mono hidden md:inline flex items-center gap-1">
+              <Droplets className="w-3 h-3 text-sky-400" />
+              <span>Liquidity:</span>
+            </span>
+            <button
+              id="treemap-liquidity-both"
+              onClick={() => setLiquidityMode('both')}
+              className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
+                liquidityMode === 'both'
+                  ? 'bg-sky-950 text-sky-300 border border-sky-500/40 shadow-sm font-bold'
+                  : 'hover:text-white text-neutral-400'
+              }`}
+              title="Display both Volume Border Thickness and Visual Overlay Badges"
+            >
+              <Activity className="w-3 h-3 text-sky-400" />
+              <span>Borders & Overlay</span>
+            </button>
+            <button
+              id="treemap-liquidity-borders"
+              onClick={() => setLiquidityMode('borders')}
+              className={`px-2 py-1 rounded-lg transition-colors ${
+                liquidityMode === 'borders'
+                  ? 'bg-neutral-800 text-white font-bold'
+                  : 'hover:text-white text-neutral-400'
+              }`}
+              title="Display Volume-weighted Border Thickness only (1px - 5px)"
+            >
+              Borders
+            </button>
+            <button
+              id="treemap-liquidity-overlay"
+              onClick={() => setLiquidityMode('overlay')}
+              className={`px-2 py-1 rounded-lg transition-colors ${
+                liquidityMode === 'overlay'
+                  ? 'bg-neutral-800 text-white font-bold'
+                  : 'hover:text-white text-neutral-400'
+              }`}
+              title="Display Visual Liquidity Overlay badges & volume meters only"
+            >
+              Overlay
+            </button>
+            <button
+              id="treemap-liquidity-off"
+              onClick={() => setLiquidityMode('off')}
+              className={`px-2 py-1 rounded-lg transition-colors ${
+                liquidityMode === 'off'
+                  ? 'bg-neutral-800 text-white font-bold'
+                  : 'hover:text-white text-neutral-400'
+              }`}
+              title="Disable volume liquidity visual indicators"
+            >
+              Off
+            </button>
+          </div>
+
           {/* Grouping Mode */}
           <div className="flex items-center p-1 bg-neutral-900 border border-neutral-800 rounded-xl text-xs font-semibold text-neutral-300">
             <button
@@ -988,31 +1157,82 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
               </button>
             </div>
           )}
+
+          {/* Watchlist Trading Volume & Liquidity Gauge KPI */}
+          {stats.totalVolume > 0 && (
+            <div className="hidden lg:flex items-center gap-1 text-[11px] font-mono text-neutral-400 pl-2 border-l border-neutral-800">
+              <Droplets className="w-3 h-3 text-sky-400" />
+              <span className="text-neutral-500 font-sans">Total Vol:</span>
+              <span className="text-neutral-200 font-bold">
+                {(stats.totalVolume / 1e6).toFixed(1)}M
+              </span>
+              {stats.highestVolumeStock && (
+                <span className="text-neutral-500 text-[10px]">
+                  (Top: <span className="text-sky-300 font-semibold">{stats.highestVolumeStock.symbol}</span>)
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Performance Heatmap Scale Legend */}
-        <div className="flex items-center gap-1 text-[10px] font-mono">
-          <span className="text-neutral-500 mr-1 hidden sm:inline font-sans">
-            {metricMode === 'daily' ? 'Daily Scale:' : 'YTD Scale:'}
-          </span>
-          {metricMode === 'daily' ? (
-            <>
-              <span className="px-1.5 py-0.2 rounded bg-rose-600 text-white font-bold">&le; -4%</span>
-              <span className="px-1.5 py-0.2 rounded bg-rose-800 text-rose-200">-2%</span>
-              <span className="px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300">0%</span>
-              <span className="px-1.5 py-0.2 rounded bg-emerald-800 text-emerald-200">+2%</span>
-              <span className="px-1.5 py-0.2 rounded bg-emerald-600 text-white font-bold">&ge; +4%</span>
-            </>
-          ) : (
-            <>
-              <span className="px-1.5 py-0.2 rounded bg-rose-600 text-white font-bold">&le; -20%</span>
-              <span className="px-1.5 py-0.2 rounded bg-rose-800 text-rose-200">-10%</span>
-              <span className="px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300">0%</span>
-              <span className="px-1.5 py-0.2 rounded bg-emerald-800 text-emerald-200">+10%</span>
-              <span className="px-1.5 py-0.2 rounded bg-emerald-700 text-white">+20%</span>
-              <span className="px-1.5 py-0.2 rounded bg-emerald-600 text-white font-bold">&ge; +40%</span>
-            </>
+        {/* Right side legends: Performance Scale & Volume Border Gauge */}
+        <div className="flex items-center gap-3 flex-wrap">
+          {/* Volume Border & Liquidity Gauge Legend */}
+          {liquidityMode !== 'off' && (
+            <div
+              id="treemap-volume-border-legend"
+              className="flex items-center gap-1.5 text-[10px] font-mono bg-neutral-900/90 border border-neutral-800 px-2 py-0.5 rounded-lg text-neutral-300"
+              title="Border thickness represents relative trading volume (liquidity gauge). Thicker borders indicate higher liquidity."
+            >
+              <span className="text-sky-400 font-medium flex items-center gap-1 font-sans">
+                <Droplets className="w-3 h-3" />
+                <span className="hidden sm:inline">Volume Border:</span>
+              </span>
+              <div className="flex items-center gap-2 text-neutral-400">
+                <span className="flex items-center gap-1" title="Light Liquidity (<8M shares, 1px border)">
+                  <span className="inline-block w-2.5 h-2.5 rounded-[2px] border border-white/20 bg-neutral-800" />
+                  <span className="text-[9px]">1px Light</span>
+                </span>
+                <span className="flex items-center gap-1 text-neutral-300" title="Moderate Liquidity (8M–22M shares, 2px border)">
+                  <span className="inline-block w-2.5 h-2.5 rounded-[2px] border-2 border-white/50 bg-neutral-800" />
+                  <span className="text-[9px]">2px Mod</span>
+                </span>
+                <span className="flex items-center gap-1 text-sky-200" title="High Liquidity (22M–45M shares, 3.5px border)">
+                  <span className="inline-block w-2.5 h-2.5 rounded-[2px] border-[3px] border-sky-300/80 bg-neutral-800" />
+                  <span className="text-[9px]">3.5px High</span>
+                </span>
+                <span className="flex items-center gap-1 text-sky-300 font-bold" title="Ultra / Mega Liquidity (45M+ shares or 1.4x 30D avg, 5px border with luminous halo)">
+                  <span className="inline-block w-2.5 h-2.5 rounded-[2px] border-[4px] border-sky-400 bg-neutral-800 shadow-[0_0_5px_rgba(56,189,248,0.7)]" />
+                  <span className="text-[9px]">5px Ultra</span>
+                </span>
+              </div>
+            </div>
           )}
+
+          {/* Performance Heatmap Scale Legend */}
+          <div className="flex items-center gap-1 text-[10px] font-mono">
+            <span className="text-neutral-500 mr-1 hidden sm:inline font-sans">
+              {metricMode === 'daily' ? 'Daily Scale:' : 'YTD Scale:'}
+            </span>
+            {metricMode === 'daily' ? (
+              <>
+                <span className="px-1.5 py-0.2 rounded bg-rose-600 text-white font-bold">&le; -4%</span>
+                <span className="px-1.5 py-0.2 rounded bg-rose-800 text-rose-200">-2%</span>
+                <span className="px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300">0%</span>
+                <span className="px-1.5 py-0.2 rounded bg-emerald-800 text-emerald-200">+2%</span>
+                <span className="px-1.5 py-0.2 rounded bg-emerald-600 text-white font-bold">&ge; +4%</span>
+              </>
+            ) : (
+              <>
+                <span className="px-1.5 py-0.2 rounded bg-rose-600 text-white font-bold">&le; -20%</span>
+                <span className="px-1.5 py-0.2 rounded bg-rose-800 text-rose-200">-10%</span>
+                <span className="px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300">0%</span>
+                <span className="px-1.5 py-0.2 rounded bg-emerald-800 text-emerald-200">+10%</span>
+                <span className="px-1.5 py-0.2 rounded bg-emerald-700 text-white">+20%</span>
+                <span className="px-1.5 py-0.2 rounded bg-emerald-600 text-white font-bold">&ge; +40%</span>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -1141,6 +1361,36 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                 const isMedium = !isVerySmall && !isSmall && (w < 140 || h < 85);
                 const isLarge = !isVerySmall && !isSmall && !isMedium;
 
+                // Liquidity overlay & border thickness calculations
+                const showBorders = liquidityMode === 'both' || liquidityMode === 'borders';
+                const showOverlay = liquidityMode === 'both' || liquidityMode === 'overlay';
+                const tier = data.liquidityTier || 'low';
+                const rawBorderWidth = data.borderWidthPx || 1;
+                const effectiveBorderWidth = showBorders ? rawBorderWidth : 1;
+
+                // Border color & luminous glow based on liquidity tier
+                let borderStroke = colors.hex;
+                let insetGlow = '';
+
+                if (showBorders) {
+                  if (tier === 'ultra') {
+                    borderStroke = '#38bdf8'; // Sky-400 vivid highlight
+                    insetGlow = ', 0 0 10px rgba(56, 189, 248, 0.45)';
+                  } else if (tier === 'high') {
+                    borderStroke = 'rgba(186, 230, 253, 0.8)'; // Sky-200 crisp bright outline
+                    insetGlow = ', 0 0 5px rgba(56, 189, 248, 0.2)';
+                  } else if (tier === 'moderate') {
+                    borderStroke = 'rgba(255, 255, 255, 0.45)';
+                  } else {
+                    borderStroke = 'rgba(255, 255, 255, 0.15)';
+                  }
+                }
+
+                let cellBoxShadow = `inset 0 0 0 ${effectiveBorderWidth}px ${borderStroke}${insetGlow}`;
+                if (isSelected) {
+                  cellBoxShadow = `0 0 0 2px #60a5fa, inset 0 0 0 ${Math.max(2, effectiveBorderWidth)}px ${borderStroke}${insetGlow}`;
+                }
+
                 return (
                   <div
                     key={symbol}
@@ -1158,6 +1408,14 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                           displayPercent: activePct,
                           marketCap: data.marketCap ?? 0,
                           volume: data.volume ?? 0,
+                          avgVolume: data.avgVolume,
+                          volRatioToAvg: data.volRatioToAvg,
+                          volumeScore: data.volumeScore,
+                          liquidityTier: data.liquidityTier,
+                          liquidityLabel: data.liquidityLabel,
+                          borderWidthPx: data.borderWidthPx,
+                          volumeRank: data.volumeRank,
+                          volumePercentile: data.volumePercentile,
                           sector: data.sector ?? 'General',
                           aiSignal: data.aiSignal,
                           value: data.value ?? 1,
@@ -1178,7 +1436,8 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                       width: `${w}px`,
                       height: `${h}px`,
                       backgroundColor: colors.hex,
-                      borderColor: isSelected ? '#ffffff' : colors.hex,
+                      borderColor: isSelected ? '#ffffff' : (showBorders && tier === 'ultra' ? '#38bdf8' : colors.hex),
+                      boxShadow: cellBoxShadow,
                     }}
                     className={`absolute cursor-pointer treemap-cell-transition rounded-lg p-1.5 flex flex-col justify-between overflow-hidden shadow-sm hover:z-30 hover:scale-[1.015] hover:shadow-xl hover:brightness-110 border ${
                       isSelected
@@ -1186,7 +1445,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                         : `${colors.border}/60`
                     }`}
                   >
-                    {/* Top Row: Symbol & Alert indicator */}
+                    {/* Top Row: Symbol, Liquidity Badge & Alert indicator */}
                     <div className="flex items-start justify-between gap-1 w-full overflow-hidden">
                       <div className="flex items-center gap-1 overflow-hidden">
                         <span
@@ -1211,6 +1470,37 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                             className="w-1.5 h-1.5 rounded-full bg-blue-300 animate-ping flex-shrink-0"
                             title="Currently Selected in Dashboard"
                           />
+                        )}
+
+                        {/* Relative Volume Liquidity Badge (Overlay Mode) */}
+                        {showOverlay && !isVerySmall && (
+                          <div
+                            className={`flex items-center gap-0.5 px-1 py-0.5 rounded font-mono font-bold leading-none select-none transition-colors ${
+                              tier === 'ultra'
+                                ? 'bg-sky-950/90 text-sky-200 border border-sky-400/50 shadow-[0_0_6px_rgba(56,189,248,0.4)]'
+                                : tier === 'high'
+                                ? 'bg-black/50 text-sky-200 border border-sky-500/30'
+                                : tier === 'moderate'
+                                ? 'bg-black/40 text-neutral-300 border border-white/10'
+                                : 'bg-black/30 text-neutral-400 border border-white/5'
+                            } ${isSmall ? 'text-[8px]' : 'text-[9px]'}`}
+                            title={`Trading Volume: ${(data.volume! / 1e6).toFixed(1)}M shares (${(data.volRatioToAvg || 1).toFixed(1)}x 30D avg)`}
+                          >
+                            <Activity className="w-2.5 h-2.5 text-sky-400 flex-shrink-0" />
+                            <span>{(data.volume! / 1e6).toFixed(1)}M</span>
+                          </div>
+                        )}
+
+                        {/* Very Small tile volume indicator */}
+                        {showOverlay && isVerySmall && w >= 46 && (
+                          <span
+                            className={`text-[7px] font-mono leading-none ${
+                              tier === 'ultra' ? 'text-sky-300 font-bold' : tier === 'high' ? 'text-sky-200' : 'text-neutral-400 opacity-80'
+                            }`}
+                            title={`Volume: ${(data.volume! / 1e6).toFixed(0)}M`}
+                          >
+                            {(data.volume! / 1e6).toFixed(0)}M
+                          </span>
                         )}
                       </div>
 
@@ -1274,6 +1564,29 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                         </span>
                       </div>
                     </div>
+
+                    {/* Ultra Liquidity Radiant Sheen Overlay */}
+                    {showOverlay && tier === 'ultra' && (
+                      <div className="absolute top-0 right-0 w-12 h-12 pointer-events-none bg-gradient-to-bl from-sky-400/25 via-sky-400/5 to-transparent rounded-tr-lg" />
+                    )}
+
+                    {/* Bottom Liquidity Meter Progress Line */}
+                    {showOverlay && (
+                      <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-black/50 overflow-hidden pointer-events-none z-10">
+                        <div
+                          className={`h-full transition-all duration-500 ${
+                            tier === 'ultra'
+                              ? 'bg-gradient-to-r from-cyan-400 to-sky-300 shadow-[0_0_8px_rgba(56,189,248,0.9)]'
+                              : tier === 'high'
+                              ? 'bg-gradient-to-r from-sky-400 to-blue-400'
+                              : tier === 'moderate'
+                              ? 'bg-neutral-300/80'
+                              : 'bg-neutral-600/50'
+                          }`}
+                          style={{ width: `${Math.max(8, Math.min(100, (data.volumeScore || 0.1) * 100))}%` }}
+                        />
+                      </div>
+                    )}
 
                     {/* Live Tick Flash Indicator */}
                     {tickDir === 'up' && (
@@ -1393,8 +1706,69 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Relative Volume & Liquidity Gauge Breakdown */}
+                <div className="py-2 border-t border-neutral-800/80 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1 text-[10px] text-neutral-400 font-medium">
+                      <Droplets className="w-3 h-3 text-sky-400" />
+                      <span>Liquidity Gauge</span>
+                    </div>
+                    <span
+                      className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded border ${
+                        hoveredNode.leaf.liquidityTier === 'ultra'
+                          ? 'bg-sky-500/20 text-sky-300 border-sky-400/40 shadow-[0_0_6px_rgba(56,189,248,0.3)]'
+                          : hoveredNode.leaf.liquidityTier === 'high'
+                          ? 'bg-blue-500/20 text-blue-300 border-blue-400/30'
+                          : hoveredNode.leaf.liquidityTier === 'moderate'
+                          ? 'bg-neutral-800 text-neutral-300 border-neutral-700'
+                          : 'bg-neutral-800 text-neutral-400 border-neutral-700'
+                      }`}
+                    >
+                      {hoveredNode.leaf.liquidityLabel || 'Light Liquidity'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between font-mono text-[11px]">
+                    <div className="text-white font-bold">
+                      {(hoveredNode.leaf.volume / 1e6).toFixed(1)}M{' '}
+                      <span className="text-[9px] text-neutral-400 font-normal">shares</span>
+                    </div>
+                    <div className="text-[10px] text-neutral-400">
+                      {hoveredNode.leaf.volRatioToAvg ? (
+                        <span className={hoveredNode.leaf.volRatioToAvg >= 1.2 ? 'text-sky-300 font-semibold' : ''}>
+                          {hoveredNode.leaf.volRatioToAvg}x vs 30D avg
+                        </span>
+                      ) : (
+                        <span>Rank #{hoveredNode.leaf.volumeRank || 1}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Volume Meter Progress Bar */}
+                  <div className="space-y-0.5">
+                    <div className="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          hoveredNode.leaf.liquidityTier === 'ultra'
+                            ? 'bg-gradient-to-r from-cyan-400 to-sky-300 shadow-[0_0_8px_rgba(56,189,248,0.8)]'
+                            : hoveredNode.leaf.liquidityTier === 'high'
+                            ? 'bg-gradient-to-r from-sky-400 to-blue-400'
+                            : hoveredNode.leaf.liquidityTier === 'moderate'
+                            ? 'bg-neutral-400'
+                            : 'bg-neutral-600'
+                        }`}
+                        style={{ width: `${Math.max(8, Math.min(100, (hoveredNode.leaf.volumeScore || 0.1) * 100))}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[9px] text-neutral-500 font-mono">
+                      <span>Border: {hoveredNode.leaf.borderWidthPx || 1}px gauge</span>
+                      <span>Top {hoveredNode.leaf.volumePercentile || 50}% volume</span>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Metadata Details */}
-                <div className="grid grid-cols-2 gap-1.5 py-1 text-[11px] text-neutral-300 font-sans">
+                <div className="grid grid-cols-2 gap-1.5 py-1 text-[11px] text-neutral-300 font-sans border-t border-neutral-800/80">
                   <div>
                     <span className="text-neutral-500 block text-[10px]">Sector</span>
                     <span className="font-semibold truncate block">
@@ -1446,6 +1820,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                 ? `Real-time squarified daily treemap. Color-mapped from deep red (-4%) to vibrant emerald (+4%).`
                 : `Macro Year-to-Date trend treemap. Color-mapped from deep red (-35%) to outperforming emerald (+40%+).`}{' '}
               Sized by {sizingMode === 'marketCap' ? 'market cap' : sizingMode === 'volume' ? 'trading volume' : 'equal weight'}.
+              {liquidityMode !== 'off' && ` Border thickness (1px–5px) indicates relative trading volume & liquidity.`}
             </span>
           </div>
           <span className="text-neutral-600 hidden md:inline">&bull;</span>

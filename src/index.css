@@ -35,10 +35,10 @@
               height 600ms cubic-bezier(0.4, 0, 0.2, 1),
               background-color 600ms cubic-bezier(0.4, 0, 0.2, 1),
               border-color 600ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 400ms cubic-bezier(0.4, 0, 0.2, 1),
               color 450ms ease,
-              box-shadow 250ms ease,
               transform 200ms ease;
-  will-change: left, top, width, height, background-color;
+  will-change: left, top, width, height, background-color, box-shadow;
 }
 
 .treemap-sector-transition {
