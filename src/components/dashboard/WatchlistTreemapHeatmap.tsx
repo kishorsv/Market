@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import * as d3 from 'd3';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
@@ -23,6 +23,8 @@ import {
   RefreshCw,
   Clock,
   Calendar,
+  Search,
+  X,
 } from 'lucide-react';
 
 export type MetricMode = 'daily' | 'ytd';
@@ -91,6 +93,8 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
     addToWatchlist,
     setIsSearchOpen,
     isLiveTickerActive,
+    refreshStockData,
+    addNotification,
   } = useApp();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -103,35 +107,84 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
   const [sizingMode, setSizingMode] = useState<SizingMode>('marketCap');
   const [groupingMode, setGroupingMode] = useState<GroupingMode>('sector');
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedSectorFilter, setSelectedSectorFilter] = useState<string>('ALL');
   const [allStocks, setAllStocks] = useState<StockSummary[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
+  const [timeAgo, setTimeAgo] = useState<string>('Just now');
   const [hoveredNode, setHoveredNode] = useState<{
     leaf: LeafData;
     x: number;
     y: number;
   } | null>(null);
 
-  // Load stock catalog data to enrich watchlist items with sector, market cap, AI signals, YTD
-  useEffect(() => {
-    let isMounted = true;
-    const loadCatalog = async () => {
+  // Load / manually refresh stock catalog data to update heatmap metrics without reloading the dashboard
+  const fetchTreemapData = useCallback(async (isManual: boolean = false) => {
+    if (isManual) {
+      setIsRefreshing(true);
+    } else {
       setIsLoading(true);
-      try {
-        const catalog = await api.searchStocks('');
-        if (isMounted) {
-          setAllStocks(catalog);
-        }
-      } catch (err) {
-        console.error('Failed to load catalog for treemap:', err);
-      } finally {
-        if (isMounted) setIsLoading(false);
+    }
+
+    try {
+      // 1. Fetch fresh stock catalog with latest prices, market caps, and AI signals
+      const catalog = await api.searchStocks('');
+      setAllStocks(catalog);
+
+      // 2. Also trigger active stock refresh in context if manual refresh
+      if (isManual && refreshStockData) {
+        await refreshStockData(selectedSymbol);
+      }
+
+      // 3. Update timestamp
+      const now = new Date();
+      setLastRefreshed(now);
+
+      if (isManual && addNotification) {
+        addNotification(
+          'success',
+          'Heatmap Refreshed',
+          `Treemap data updated at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+        );
+      }
+    } catch (err) {
+      console.error('Failed to load/refresh catalog for treemap:', err);
+      if (isManual && addNotification) {
+        addNotification('error', 'Refresh Failed', 'Unable to retrieve latest heatmap data.');
+      }
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, [refreshStockData, selectedSymbol, addNotification]);
+
+  // Initial data load on mount
+  useEffect(() => {
+    fetchTreemapData(false);
+  }, [fetchTreemapData]);
+
+  // Dynamic relative timestamp ticker (e.g. "Just now", "15s ago", "2m ago")
+  useEffect(() => {
+    const updateRelativeTime = () => {
+      const diffSeconds = Math.floor((Date.now() - lastRefreshed.getTime()) / 1000);
+      if (diffSeconds < 5) {
+        setTimeAgo('Just now');
+      } else if (diffSeconds < 60) {
+        setTimeAgo(`${diffSeconds}s ago`);
+      } else if (diffSeconds < 3600) {
+        const mins = Math.floor(diffSeconds / 60);
+        setTimeAgo(`${mins}m ago`);
+      } else {
+        setTimeAgo(lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       }
     };
-    loadCatalog();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+
+    updateRelativeTime();
+    const timer = setInterval(updateRelativeTime, 2000);
+    return () => clearInterval(timer);
+  }, [lastRefreshed]);
 
   // Monitor container dimensions with ResizeObserver
   useEffect(() => {
@@ -218,21 +271,53 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
     });
   }, [watchlist, allStocks, livePrices, sizingMode, selectedSymbol, alerts, metricMode]);
 
-  // Summary stats for the active watchlist based on selected horizon mode
+  // Extract unique sectors from watchlist
+  const uniqueSectors = useMemo(() => {
+    const sectors = new Set<string>();
+    enrichedWatchlist.forEach((item) => {
+      if (item.sector) sectors.add(item.sector);
+    });
+    return Array.from(sectors).sort();
+  }, [enrichedWatchlist]);
+
+  // Filtered watchlist based on search input (ticker symbol, sector name, or company name) and selected sector pill
+  const filteredWatchlist: LeafData[] = useMemo(() => {
+    let list = enrichedWatchlist;
+
+    // Filter by sector pill if not 'ALL'
+    if (selectedSectorFilter !== 'ALL') {
+      list = list.filter(
+        (item) => item.sector.toLowerCase() === selectedSectorFilter.toLowerCase()
+      );
+    }
+
+    // Filter by search bar query: matches ticker symbol, sector name, or company name
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return list;
+
+    return list.filter((item) => {
+      const symMatch = item.symbol.toLowerCase().includes(q);
+      const secMatch = item.sector.toLowerCase().includes(q);
+      const nameMatch = item.name.toLowerCase().includes(q);
+      return symMatch || secMatch || nameMatch;
+    });
+  }, [enrichedWatchlist, searchQuery, selectedSectorFilter]);
+
+  // Summary stats for the active watchlist based on selected horizon mode and filtered stocks
   const stats = useMemo(() => {
-    if (enrichedWatchlist.length === 0) {
+    if (filteredWatchlist.length === 0) {
       return { avgReturn: 0, gainers: 0, losers: 0, flat: 0, topPerformer: null, worstPerformer: null };
     }
     let totalReturn = 0;
     let gainers = 0;
     let losers = 0;
     let flat = 0;
-    let top = enrichedWatchlist[0];
-    let worst = enrichedWatchlist[0];
+    let top = filteredWatchlist[0];
+    let worst = filteredWatchlist[0];
 
     const flatThreshold = metricMode === 'daily' ? 0.05 : 0.5;
 
-    enrichedWatchlist.forEach((item) => {
+    filteredWatchlist.forEach((item) => {
       const val = item.displayPercent;
       totalReturn += val;
       if (val > flatThreshold) gainers++;
@@ -243,7 +328,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
       if (val < worst.displayPercent) worst = item;
     });
 
-    const avgReturn = totalReturn / enrichedWatchlist.length;
+    const avgReturn = totalReturn / filteredWatchlist.length;
     return {
       avgReturn,
       gainers,
@@ -252,18 +337,18 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
       topPerformer: top,
       worstPerformer: worst,
     };
-  }, [enrichedWatchlist, metricMode]);
+  }, [filteredWatchlist, metricMode]);
 
   // D3 Squarified Treemap Layout Calculation
   const treemapLayout = useMemo(() => {
-    if (enrichedWatchlist.length === 0 || dimensions.width <= 0) return null;
+    if (filteredWatchlist.length === 0 || dimensions.width <= 0) return null;
 
     let rootData: TreeNodeData;
 
     if (groupingMode === 'sector') {
       // Group by sector
       const sectorMap = new Map<string, LeafData[]>();
-      enrichedWatchlist.forEach((item) => {
+      filteredWatchlist.forEach((item) => {
         const current = sectorMap.get(item.sector) || [];
         current.push(item);
         sectorMap.set(item.sector, current);
@@ -305,7 +390,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
       // Flat hierarchy
       rootData = {
         name: 'Watchlist Root',
-        children: enrichedWatchlist.map((item) => ({
+        children: filteredWatchlist.map((item) => ({
           name: item.symbol,
           symbol: item.symbol,
           stockName: item.name,
@@ -345,7 +430,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
     treemap(hierarchyRoot);
 
     return hierarchyRoot;
-  }, [enrichedWatchlist, dimensions, groupingMode]);
+  }, [filteredWatchlist, dimensions, groupingMode]);
 
   // Color-coded styling based on performance percentage and active horizon mode
   const getColorStyle = (percent: number, mode: MetricMode = metricMode) => {
@@ -543,7 +628,9 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                 </span>
               </h2>
               <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[11px] font-mono font-semibold">
-                {enrichedWatchlist.length} Securities
+                {filteredWatchlist.length !== enrichedWatchlist.length
+                  ? `${filteredWatchlist.length} / ${enrichedWatchlist.length} Securities`
+                  : `${enrichedWatchlist.length} Securities`}
               </span>
               {isLiveTickerActive && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
@@ -677,6 +764,138 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
           >
             {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
+
+          {/* Manual Refresh Button & Timestamp Indicator */}
+          <div className="flex items-center gap-1.5 pl-1.5 border-l border-neutral-800">
+            <button
+              id="treemap-manual-refresh-btn"
+              onClick={() => fetchTreemapData(true)}
+              disabled={isRefreshing}
+              className="px-2.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 disabled:opacity-50 text-neutral-300 hover:text-white border border-neutral-800 hover:border-blue-500/40 transition-all flex items-center gap-1.5 text-xs font-semibold shadow-sm group"
+              title={`Trigger immediate update of heatmap data without reloading dashboard (Last: ${lastRefreshed.toLocaleTimeString()})`}
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-blue-400 transition-transform ${
+                  isRefreshing ? 'animate-spin text-blue-300' : 'group-hover:rotate-180 duration-500'
+                }`}
+              />
+              <span>{isRefreshing ? 'Updating...' : 'Refresh'}</span>
+            </button>
+
+            {/* Timestamp Indicator */}
+            <div
+              id="treemap-timestamp-indicator"
+              className="flex items-center gap-1.5 text-[11px] font-mono text-neutral-400 bg-neutral-900/90 border border-neutral-800 px-2.5 py-1 rounded-xl cursor-default"
+              title={`Heatmap data synchronized on ${lastRefreshed.toLocaleDateString()} at ${lastRefreshed.toLocaleTimeString()}`}
+            >
+              <Clock className="w-3 h-3 text-blue-400" />
+              <span className="text-neutral-500 hidden sm:inline">Updated:</span>
+              <span className="text-neutral-200 font-semibold">{timeAgo}</span>
+              <span className="text-neutral-500 text-[10px] hidden lg:inline">
+                ({lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Search Input Bar & Sector Filter Toolbar */}
+      <div className="px-4 sm:px-5 py-3 bg-neutral-950/60 border-b border-neutral-800/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        {/* Search Input Bar */}
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
+          <input
+            id="treemap-stock-search-input"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setSearchQuery('');
+            }}
+            placeholder="Filter stocks by ticker symbol (e.g. NVDA, AAPL) or sector name..."
+            className="w-full pl-9 pr-9 py-2 bg-neutral-900 border border-neutral-800 focus:border-blue-500 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all font-sans"
+          />
+          {searchQuery && (
+            <button
+              id="treemap-clear-search-btn"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-white rounded-lg hover:bg-neutral-800 transition-colors"
+              title="Clear search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Sector Quick Filter Pills & Result Counter */}
+        <div className="flex items-center gap-2 flex-wrap text-xs">
+          {/* Active Filter Counter Badge */}
+          {(searchQuery.trim() || selectedSectorFilter !== 'ALL') ? (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/25 text-blue-300 font-mono text-[11px]">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+              <span>
+                Filtered: {filteredWatchlist.length} of {enrichedWatchlist.length}
+              </span>
+              <button
+                id="treemap-reset-filters-pill"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedSectorFilter('ALL');
+                }}
+                className="ml-1 text-neutral-400 hover:text-white p-0.5 rounded transition-colors"
+                title="Reset filter"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          ) : (
+            <span className="text-[11px] text-neutral-500 font-mono hidden sm:inline">
+              {enrichedWatchlist.length} securities in treemap
+            </span>
+          )}
+
+          {/* Quick Sector Filter Pills */}
+          {uniqueSectors.length > 0 && (
+            <div className="flex items-center gap-1 overflow-x-auto py-0.5 no-scrollbar max-w-full">
+              <span className="text-[10px] text-neutral-500 uppercase font-mono tracking-wider hidden lg:inline mr-1">
+                Sectors:
+              </span>
+              <button
+                id="treemap-sector-pill-all"
+                onClick={() => setSelectedSectorFilter('ALL')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+                  selectedSectorFilter === 'ALL'
+                    ? 'bg-neutral-800 text-white font-semibold'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-850'
+                }`}
+              >
+                All
+              </button>
+              {uniqueSectors.map((sec) => {
+                const isSelected = selectedSectorFilter.toLowerCase() === sec.toLowerCase();
+                return (
+                  <button
+                    id={`treemap-sector-pill-${sec.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                    key={sec}
+                    onClick={() => {
+                      if (isSelected) {
+                        setSelectedSectorFilter('ALL');
+                      } else {
+                        setSelectedSectorFilter(sec);
+                      }
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${
+                      isSelected
+                        ? 'bg-blue-600 text-white font-semibold shadow-sm'
+                        : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-850'
+                    }`}
+                  >
+                    {sec}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
@@ -797,6 +1016,34 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Search All Securities</span>
+              </button>
+            </div>
+          </div>
+        ) : filteredWatchlist.length === 0 ? (
+          <div className="py-16 text-center text-neutral-400 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-neutral-800/80 border border-neutral-700/60 flex items-center justify-center mx-auto text-neutral-400">
+              <Filter className="w-6 h-6" />
+            </div>
+            <h3 className="text-sm font-bold text-white">No Matching Stocks in Watchlist</h3>
+            <p className="text-xs text-neutral-400 max-w-md mx-auto">
+              No securities match {searchQuery ? (
+                <>query &ldquo;<span className="text-blue-400 font-semibold">{searchQuery}</span>&rdquo;</>
+              ) : ''}
+              {selectedSectorFilter !== 'ALL' ? (
+                <> {searchQuery ? 'in ' : ''}sector &ldquo;<span className="text-blue-400 font-semibold">{selectedSectorFilter}</span>&rdquo;</>
+              ) : ''} by ticker symbol or sector name.
+            </p>
+            <div className="pt-2">
+              <button
+                id="treemap-reset-search-btn"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedSectorFilter('ALL');
+                }}
+                className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 border border-neutral-700 shadow-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Clear Search Filter</span>
               </button>
             </div>
           </div>
@@ -1159,13 +1406,19 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
 
       {/* Heatmap Footer Actions & Quick Add */}
       <div className="px-5 py-3 bg-neutral-950/60 border-t border-neutral-800/80 flex items-center justify-between gap-3 text-xs flex-wrap">
-        <div className="flex items-center gap-2 text-neutral-400">
-          <Info className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-          <span className="text-[11px]">
-            {metricMode === 'daily'
-              ? `Real-time squarified daily treemap. Color-mapped from deep red (-4%) to vibrant emerald (+4%).`
-              : `Macro Year-to-Date trend treemap. Color-mapped from deep red (-35%) to outperforming emerald (+40%+).`}{' '}
-            Sized by {sizingMode === 'marketCap' ? 'market cap' : sizingMode === 'volume' ? 'trading volume' : 'equal weight'}.
+        <div className="flex items-center gap-2 text-neutral-400 flex-wrap">
+          <div className="flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
+            <span className="text-[11px]">
+              {metricMode === 'daily'
+                ? `Real-time squarified daily treemap. Color-mapped from deep red (-4%) to vibrant emerald (+4%).`
+                : `Macro Year-to-Date trend treemap. Color-mapped from deep red (-35%) to outperforming emerald (+40%+).`}{' '}
+              Sized by {sizingMode === 'marketCap' ? 'market cap' : sizingMode === 'volume' ? 'trading volume' : 'equal weight'}.
+            </span>
+          </div>
+          <span className="text-neutral-600 hidden md:inline">&bull;</span>
+          <span className="text-[11px] font-mono text-neutral-500 hidden md:inline">
+            Synced: {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </span>
         </div>
 
