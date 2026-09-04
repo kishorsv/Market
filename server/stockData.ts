@@ -224,6 +224,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 146.50,
       expectedReturn30d: 10.28,
     },
+    ytdChangePercent: 138.45,
   },
   {
     symbol: 'AAPL',
@@ -262,6 +263,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 241.00,
       expectedReturn30d: 5.52,
     },
+    ytdChangePercent: 18.90,
   },
   {
     symbol: 'MSFT',
@@ -300,6 +302,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 458.00,
       expectedReturn30d: 5.99,
     },
+    ytdChangePercent: 19.45,
   },
   {
     symbol: 'TSLA',
@@ -338,6 +341,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 252.00,
       expectedReturn30d: 1.37,
     },
+    ytdChangePercent: -11.20,
   },
   {
     symbol: 'AMZN',
@@ -376,6 +380,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 205.00,
       expectedReturn30d: 8.90,
     },
+    ytdChangePercent: 26.80,
   },
   {
     symbol: 'GOOGL',
@@ -414,6 +419,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 182.00,
       expectedReturn30d: 8.72,
     },
+    ytdChangePercent: 21.15,
   },
   {
     symbol: 'META',
@@ -452,6 +458,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 565.00,
       expectedReturn30d: 7.76,
     },
+    ytdChangePercent: 48.70,
   },
   {
     symbol: 'AMD',
@@ -490,6 +497,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 172.00,
       expectedReturn30d: 11.25,
     },
+    ytdChangePercent: 14.20,
   },
   {
     symbol: 'RELIANCE',
@@ -528,6 +536,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 3180.00,
       expectedReturn30d: 6.51,
     },
+    ytdChangePercent: 16.80,
   },
   {
     symbol: 'TCS',
@@ -566,6 +575,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 4320.00,
       expectedReturn30d: 3.34,
     },
+    ytdChangePercent: 11.35,
   },
   {
     symbol: 'INFY',
@@ -604,6 +614,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 2020.00,
       expectedReturn30d: 7.71,
     },
+    ytdChangePercent: 24.60,
   },
   {
     symbol: 'SPY',
@@ -642,6 +653,7 @@ export const STOCKS_CATALOG: StockSummary[] = [
       targetPrice30d: 578.00,
       expectedReturn30d: 2.77,
     },
+    ytdChangePercent: 18.75,
   },
 ];
 

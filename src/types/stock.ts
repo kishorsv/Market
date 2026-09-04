@@ -70,6 +70,7 @@ export interface StockSummary {
     targetPrice30d: number;
     expectedReturn30d: number;
   };
+  ytdChangePercent?: number;
 }
 
 export interface PredictionPoint {
