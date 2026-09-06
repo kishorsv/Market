@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { MarketIndex, SectorPerformance, StockSummary } from '../../types/stock';
+import { MarketSentimentGauge } from '../dashboard/MarketSentimentGauge';
 import {
   Activity,
   TrendingUp,
@@ -103,6 +104,9 @@ export const MarketOverviewPage: React.FC = () => {
           );
         })}
       </div>
+
+      {/* Real-Time Market Sentiment Gauge (Fear & Greed Index) */}
+      <MarketSentimentGauge />
 
       {/* Sector Performance Heatmap */}
       <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">

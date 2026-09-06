@@ -235,6 +235,43 @@ export interface SentimentData {
   }[];
 }
 
+export type FearGreedClassification = 'Extreme Fear' | 'Fear' | 'Neutral' | 'Greed' | 'Extreme Greed';
+
+export interface FearAndGreedHistoricalPoint {
+  date: string;
+  score: number;
+  rating: FearGreedClassification;
+}
+
+export interface FearAndGreedMarketDriver {
+  name: string;
+  category: string;
+  value: string;
+  sentiment: 'BULLISH' | 'NEUTRAL' | 'BEARISH';
+  impact: string;
+  description: string;
+}
+
+export interface FearAndGreedData {
+  score: number; // 0 to 100
+  rating: FearGreedClassification;
+  timestamp: string;
+  previousClose: number;
+  oneWeekAgo: number;
+  oneMonthAgo: number;
+  oneYearAgo: number;
+  timeUntilNextUpdate?: string;
+  source: string;
+  isRealTime: boolean;
+  historicalData: FearAndGreedHistoricalPoint[];
+  marketDrivers: FearAndGreedMarketDriver[];
+  contrarianSignal: {
+    bias: 'OVERSOLD_ACCUMULATION' | 'BALANCED' | 'OVERBOUGHT_DEFENSIVE';
+    headline: string;
+    advice: string;
+  };
+}
+
 export interface SectorPerformance {
   sector: string;
   change1D: number;

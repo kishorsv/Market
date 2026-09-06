@@ -8,6 +8,7 @@ import {
   SentimentData,
   SectorPerformance,
   MarketIndex,
+  FearAndGreedData,
   AIReport,
   ModelType,
   PredictionHorizon,
@@ -52,6 +53,13 @@ export const api = {
   }> {
     const res = await fetch('/api/market/overview');
     if (!res.ok) throw new Error('Failed to load market overview');
+    return res.json();
+  },
+
+  // Fear & Greed Index from external API
+  async getFearAndGreedIndex(forceRefresh: boolean = false): Promise<FearAndGreedData> {
+    const res = await fetch(`/api/market/fear-and-greed${forceRefresh ? '?fresh=true' : ''}`);
+    if (!res.ok) throw new Error('Failed to load Fear & Greed index');
     return res.json();
   },
 

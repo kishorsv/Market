@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { InteractiveStockChart } from '../charts/InteractiveStockChart';
 import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
+import { MarketSentimentGauge } from './MarketSentimentGauge';
 import {
   Brain,
   TrendingUp,
@@ -268,6 +269,9 @@ export const StockIntelligenceDashboard: React.FC = () => {
 
       {/* Watchlist Real-Time Treemap Heatmap */}
       <WatchlistTreemapHeatmap />
+
+      {/* Real-Time Market Sentiment Gauge (Fear & Greed Index) */}
+      <MarketSentimentGauge />
 
       {/* Main Interactive Chart with Overlay Controls */}
       <InteractiveStockChart
