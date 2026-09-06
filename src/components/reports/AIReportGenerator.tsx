@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { AIReport } from '../../types/stock';
+import { exportReportToPdf } from '../../utils/exportReportPdf';
 import {
   FileText,
   Download,
@@ -13,12 +14,14 @@ import {
   Cpu,
   Target,
   CheckCircle,
+  Loader2,
 } from 'lucide-react';
 
 export const AIReportGenerator: React.FC = () => {
   const { selectedStock, selectedModel, selectedHorizon, addNotification } = useApp();
   const [report, setReport] = useState<AIReport | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     if (selectedStock) {
@@ -37,6 +40,27 @@ export const AIReportGenerator: React.FC = () => {
       addNotification('error', 'Report Error', 'Failed to compile AI research report.');
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleExportPdf = () => {
+    if (!report) {
+      addNotification('warning', 'No Report', 'Please wait for the report to generate before exporting.');
+      return;
+    }
+    setIsExporting(true);
+    try {
+      exportReportToPdf(report, selectedStock);
+      addNotification(
+        'success',
+        'Report Exported',
+        `Downloaded institutional PDF dossier for ${report.symbol}.`
+      );
+    } catch (err) {
+      console.error('Error generating PDF report:', err);
+      addNotification('error', 'Export Failed', 'Unable to create PDF. Please try again.');
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -63,8 +87,30 @@ export const AIReportGenerator: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          {/* Export Report PDF Button */}
           <button
+            id="btn-export-report"
+            onClick={handleExportPdf}
+            disabled={!report || isGenerating || isExporting}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-md shadow-emerald-950/40 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            title="Download current AI analysis as a PDF document"
+          >
+            {isExporting ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Exporting...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-3.5 h-3.5" />
+                <span>Export Report</span>
+              </>
+            )}
+          </button>
+
+          <button
+            id="btn-regenerate-report"
             onClick={loadReport}
             disabled={isGenerating}
             className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-2 transition-colors disabled:opacity-50"
@@ -74,11 +120,12 @@ export const AIReportGenerator: React.FC = () => {
           </button>
 
           <button
+            id="btn-print-report"
             onClick={handlePrint}
             className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-white text-xs font-semibold border border-neutral-700 flex items-center gap-2 transition-colors"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>Print / PDF</span>
+            <span>Print</span>
           </button>
         </div>
       </div>
@@ -105,9 +152,19 @@ export const AIReportGenerator: React.FC = () => {
               </p>
             </div>
 
-            <div className="text-right font-mono">
+            <div className="flex flex-col sm:items-end font-mono">
               <span className="text-xs text-neutral-400 block">Current Reference Price</span>
               <span className="text-3xl font-black text-white">${report.currentPrice.toFixed(2)}</span>
+              <button
+                id="btn-export-report-inline"
+                onClick={handleExportPdf}
+                disabled={isExporting}
+                className="mt-2 text-xs font-sans font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 transition-colors print:hidden cursor-pointer"
+                title="Download this dossier as a PDF"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download PDF Dossier</span>
+              </button>
             </div>
           </div>
 
