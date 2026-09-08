@@ -166,7 +166,7 @@ export const StockIntelligenceDashboard: React.FC = () => {
                   <div className="flex items-baseline gap-3">
                     <span className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight">
                       {selectedStock.currency === 'INR' ? '₹' : '$'}
-                      {displayPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {(displayPrice ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                     <div
                       className={`flex items-center gap-1 text-sm sm:text-base font-mono font-bold ${

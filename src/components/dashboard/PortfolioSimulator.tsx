@@ -127,14 +127,15 @@ export const PortfolioSimulator: React.FC = () => {
     let totalCostBasis = 0;
     let todayPnl = 0;
 
-    const detailedPositions = paperPortfolio.positions.map((pos) => {
+    const positions = paperPortfolio?.positions || [];
+    const detailedPositions = positions.map((pos) => {
       const live = livePrices[pos.symbol];
       const curPrice = live?.price ?? pos.averageEntryPrice;
-      const curValue = pos.shares * curPrice;
-      const cost = pos.totalCost;
+      const curValue = (pos.shares || 0) * curPrice;
+      const cost = pos.totalCost || 0;
       const unrlPnl = curValue - cost;
       const unrlPnlPct = cost > 0 ? (unrlPnl / cost) * 100 : 0;
-      const dayChange = live ? pos.shares * live.change : 0;
+      const dayChange = live ? (pos.shares || 0) * (live.change || 0) : 0;
 
       totalMarketValue += curValue;
       totalCostBasis += cost;
@@ -151,12 +152,14 @@ export const PortfolioSimulator: React.FC = () => {
       };
     });
 
-    const totalPortfolioEquity = paperPortfolio.cashBalance + totalMarketValue;
+    const cash = paperPortfolio?.cashBalance ?? 0;
+    const initialCap = paperPortfolio?.initialCapital ?? 100000;
+    const totalPortfolioEquity = cash + totalMarketValue;
     const totalUnrealizedPnl = totalMarketValue - totalCostBasis;
     const totalUnrealizedPnlPct = totalCostBasis > 0 ? (totalUnrealizedPnl / totalCostBasis) * 100 : 0;
-    const totalReturnDollars = totalPortfolioEquity - paperPortfolio.initialCapital;
+    const totalReturnDollars = totalPortfolioEquity - initialCap;
     const totalReturnPercent =
-      paperPortfolio.initialCapital > 0 ? (totalReturnDollars / paperPortfolio.initialCapital) * 100 : 0;
+      initialCap > 0 ? (totalReturnDollars / initialCap) * 100 : 0;
 
     return {
       detailedPositions,
@@ -173,7 +176,8 @@ export const PortfolioSimulator: React.FC = () => {
 
   // Strategy performance breakdown from trade history
   const strategyAnalytics = useMemo(() => {
-    const records = paperPortfolio.tradeHistory.filter((t) => t.side === 'SELL' && t.realizedPnl !== undefined);
+    const tradeHistory = paperPortfolio?.tradeHistory || [];
+    const records = tradeHistory.filter((t) => t.side === 'SELL' && t.realizedPnl !== undefined);
     const tagMap: Record<
       string,
       { totalTrades: number; winningTrades: number; grossProfit: number; grossLoss: number; netPnl: number }
@@ -400,11 +404,11 @@ export const PortfolioSimulator: React.FC = () => {
               Total Net Equity
             </span>
             <div className="text-xl sm:text-2xl font-black font-mono text-white mt-1">
-              ${positionsValuation.totalPortfolioEquity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ${(positionsValuation?.totalPortfolioEquity ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[11px]">
-              <span className={`font-mono font-bold ${positionsValuation.totalReturnDollars >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                {positionsValuation.totalReturnDollars >= 0 ? '+' : ''}${positionsValuation.totalReturnDollars.toFixed(2)} ({positionsValuation.totalReturnPercent >= 0 ? '+' : ''}{positionsValuation.totalReturnPercent.toFixed(2)}%)
+              <span className={`font-mono font-bold ${(positionsValuation?.totalReturnDollars ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {(positionsValuation?.totalReturnDollars ?? 0) >= 0 ? '+' : ''}${(positionsValuation?.totalReturnDollars ?? 0).toFixed(2)} ({(positionsValuation?.totalReturnPercent ?? 0) >= 0 ? '+' : ''}{(positionsValuation?.totalReturnPercent ?? 0).toFixed(2)}%)
               </span>
               <span className="text-neutral-400">Total Return</span>
             </div>
@@ -416,10 +420,12 @@ export const PortfolioSimulator: React.FC = () => {
               Available Cash
             </span>
             <div className="text-xl sm:text-2xl font-black font-mono text-cyan-300 mt-1">
-              ${paperPortfolio.cashBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <div className="text-[11px] text-neutral-400 mt-1">
-              {((paperPortfolio.cashBalance / positionsValuation.totalPortfolioEquity) * 100).toFixed(1)}% Liquid Reserve
+              {positionsValuation?.totalPortfolioEquity
+                ? (((paperPortfolio?.cashBalance ?? 0) / positionsValuation.totalPortfolioEquity) * 100).toFixed(1)
+                : '100.0'}% Liquid Reserve
             </div>
           </div>
 
@@ -428,14 +434,14 @@ export const PortfolioSimulator: React.FC = () => {
             <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">
               Unrealized P&L
             </span>
-            <div className={`text-xl sm:text-2xl font-black font-mono mt-1 ${positionsValuation.totalUnrealizedPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-              {positionsValuation.totalUnrealizedPnl >= 0 ? '+' : ''}${positionsValuation.totalUnrealizedPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            <div className={`text-xl sm:text-2xl font-black font-mono mt-1 ${(positionsValuation?.totalUnrealizedPnl ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+              {(positionsValuation?.totalUnrealizedPnl ?? 0) >= 0 ? '+' : ''}${(positionsValuation?.totalUnrealizedPnl ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <div className="flex items-center gap-1 text-[11px] text-neutral-400 mt-1">
-              <span className={`font-mono font-bold ${positionsValuation.totalUnrealizedPnlPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                {positionsValuation.totalUnrealizedPnlPct >= 0 ? '+' : ''}{positionsValuation.totalUnrealizedPnlPct.toFixed(2)}%
+              <span className={`font-mono font-bold ${(positionsValuation?.totalUnrealizedPnlPct ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {(positionsValuation?.totalUnrealizedPnlPct ?? 0) >= 0 ? '+' : ''}{(positionsValuation?.totalUnrealizedPnlPct ?? 0).toFixed(2)}%
               </span>
-              <span>across {paperPortfolio.positions.length} holdings</span>
+              <span>across {(paperPortfolio?.positions || []).length} holdings</span>
             </div>
           </div>
 
@@ -445,15 +451,16 @@ export const PortfolioSimulator: React.FC = () => {
               Realized P&L (Audit)
             </span>
             {(() => {
-              const totalRealized = paperPortfolio.tradeHistory.reduce((acc, t) => acc + (t.realizedPnl || 0), 0);
+              const tradeHistory = paperPortfolio?.tradeHistory || [];
+              const totalRealized = tradeHistory.reduce((acc, t) => acc + (t.realizedPnl || 0), 0);
               const isPos = totalRealized >= 0;
               return (
                 <>
                   <div className={`text-xl sm:text-2xl font-black font-mono mt-1 ${isPos ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {isPos ? '+' : ''}${totalRealized.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {isPos ? '+' : ''}${(totalRealized ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <div className="text-[11px] text-neutral-400 mt-1">
-                    {paperPortfolio.tradeHistory.filter((t) => t.side === 'SELL').length} closed paper trades
+                    {tradeHistory.filter((t) => t.side === 'SELL').length} closed paper trades
                   </div>
                 </>
               );
@@ -622,9 +629,9 @@ export const PortfolioSimulator: React.FC = () => {
 
                           {/* Avg Fill */}
                           <td className="py-3 text-right text-neutral-300">
-                            ${pos.averageEntryPrice.toFixed(2)}
+                            ${(pos.averageEntryPrice ?? 0).toFixed(2)}
                             <span className="text-[10px] text-neutral-400 block font-normal">
-                              ${pos.totalCost.toLocaleString('en-US', { minimumFractionDigits: 2 })} cost
+                              ${(pos.totalCost ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} cost
                             </span>
                           </td>
 
@@ -640,7 +647,7 @@ export const PortfolioSimulator: React.FC = () => {
                                     : 'text-white'
                                 }`}
                               >
-                                ${pos.currentPrice.toFixed(2)}
+                                ${(pos.currentPrice ?? 0).toFixed(2)}
                               </span>
                               {pos.tickDirection === 'up' ? (
                                 <ArrowUpRight className="w-3 h-3 text-emerald-400" />
@@ -655,16 +662,16 @@ export const PortfolioSimulator: React.FC = () => {
 
                           {/* Current Value */}
                           <td className="py-3 text-right font-bold text-white">
-                            ${pos.currentValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            ${(pos.currentValue ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
 
                           {/* Unrealized P&L */}
                           <td className="py-3 text-right">
                             <div className={`font-bold ${isProfit ? 'text-emerald-400' : 'text-rose-400'}`}>
-                              {isProfit ? '+' : ''}${pos.unrealizedPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              {isProfit ? '+' : ''}${(pos.unrealizedPnl ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </div>
                             <div className={`text-[10px] font-semibold ${isProfit ? 'text-emerald-400' : 'text-rose-400'}`}>
-                              {isProfit ? '+' : ''}{pos.unrealizedPnlPercent.toFixed(2)}%
+                              {isProfit ? '+' : ''}{(pos.unrealizedPnlPercent ?? 0).toFixed(2)}%
                             </div>
                           </td>
 
@@ -758,7 +765,7 @@ export const PortfolioSimulator: React.FC = () => {
                 </h3>
               </div>
               <span className="text-xs text-neutral-400 font-mono">
-                Buying Power: <strong className="text-white">${paperPortfolio.cashBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+                Buying Power: <strong className="text-white">${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
               </span>
             </div>
 
@@ -940,7 +947,7 @@ export const PortfolioSimulator: React.FC = () => {
                     required
                   />
                   <div className="px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-right font-mono text-xs text-neutral-400 flex items-center justify-end">
-                    ~${estimatedTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    ~${(estimatedTotal ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                 </div>
               </div>
@@ -1044,7 +1051,7 @@ export const PortfolioSimulator: React.FC = () => {
                     : 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/20'
                 }`}
               >
-                Submit Paper {orderSide} Order: {sharesNum} {orderSymbol} (~${estimatedTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+                Submit Paper {orderSide} Order: {sharesNum} {orderSymbol} (~${(estimatedTotal ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
               </button>
             </form>
           </div>
@@ -1213,7 +1220,7 @@ export const PortfolioSimulator: React.FC = () => {
                           </td>
 
                           <td className="py-3 text-right font-bold text-white">
-                            ${trade.totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            ${(trade.totalAmount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
 
                           <td className="py-3 text-right font-bold">

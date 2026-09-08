@@ -193,7 +193,7 @@ export const Header: React.FC = () => {
             <div className="flex items-baseline gap-1 font-mono">
               <span className="text-[10px] text-neutral-400 uppercase font-sans">Sim:</span>
               <span className="font-bold text-white">
-                ${paperPortfolio.cashBalance.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                ${(paperPortfolio?.cashBalance ?? 100000).toLocaleString('en-US', { maximumFractionDigits: 0 })}
               </span>
             </div>
           </button>

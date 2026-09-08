@@ -81,7 +81,7 @@ export const TradeModal: React.FC = () => {
                 Paper Trade Ticket: {symbol}
               </h3>
               <p className="text-[11px] text-neutral-400 font-mono">
-                Live Price: <strong className="text-white">${curPrice.toFixed(2)}</strong> • Cash: ${paperPortfolio.cashBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                Live Price: <strong className="text-white">${curPrice.toFixed(2)}</strong> • Cash: ${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </p>
             </div>
           </div>

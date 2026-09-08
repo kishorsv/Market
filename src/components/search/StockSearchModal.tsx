@@ -142,7 +142,7 @@ export const StockSearchModal: React.FC = () => {
                     <div>
                       <div className="font-mono font-semibold text-white text-sm sm:text-base">
                         {stock.currency === 'INR' ? '₹' : '$'}
-                        {stock.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        {(stock.price ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </div>
                       <div className={`text-xs font-mono flex items-center justify-end gap-1 ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
                         {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}

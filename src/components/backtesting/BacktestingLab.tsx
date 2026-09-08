@@ -153,7 +153,7 @@ export const BacktestingLab: React.FC = () => {
             <div className="space-y-2 bg-neutral-950/60 p-4 rounded-xl border border-neutral-800">
               <div className="flex items-center justify-between">
                 <span className="text-neutral-400">Starting Portfolio Capital</span>
-                <span className="font-mono font-bold text-white">${initialCapital.toLocaleString()}</span>
+                <span className="font-mono font-bold text-white">${(initialCapital ?? 0).toLocaleString()}</span>
               </div>
               <input
                 type="range"
@@ -261,7 +261,7 @@ export const BacktestingLab: React.FC = () => {
                 {result.totalReturnPercent}%
               </div>
               <span className="text-[10px] text-neutral-400 font-mono">
-                ${result.finalCapital.toLocaleString()} final
+                ${(result.finalCapital ?? 0).toLocaleString()} final
               </span>
             </div>
 
@@ -418,7 +418,7 @@ export const BacktestingLab: React.FC = () => {
                       </td>
                       <td className="p-2.5 text-white">${t.price.toFixed(2)}</td>
                       <td className="p-2.5 text-neutral-300">{t.shares}</td>
-                      <td className="p-2.5 text-neutral-300">${t.amount.toLocaleString()}</td>
+                      <td className="p-2.5 text-neutral-300">${(t.amount ?? 0).toLocaleString()}</td>
                       <td className="p-2.5 text-neutral-500">${t.fee.toFixed(2)}</td>
                       <td className="p-2.5">
                         {t.pnl !== undefined ? (

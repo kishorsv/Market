@@ -83,10 +83,10 @@ export const MarketOverviewPage: React.FC = () => {
             >
               <div className="flex items-center justify-between text-xs text-neutral-400">
                 <span className="font-semibold text-white">{idx.name}</span>
-                <span>{idx.country}</span>
+                <span className="font-mono text-[11px] text-neutral-400">{idx.symbol}</span>
               </div>
               <div className="text-xl font-black text-white font-mono">
-                {idx.value.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                {(idx.price ?? (idx as any).value ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </div>
               <div
                 className={`text-xs font-mono font-bold flex items-center gap-1 ${

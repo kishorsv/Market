@@ -364,11 +364,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (e) {}
   }, [alertHistory]);
 
-  // Paper Trading Portfolio initialized from localStorage
+  // Paper Trading Portfolio initialized from localStorage with schema fallback
   const [paperPortfolio, setPaperPortfolio] = useState<PaperPortfolio>(() => {
     try {
       const saved = localStorage.getItem('nexora_paper_portfolio');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            ...DEFAULT_PAPER_PORTFOLIO,
+            ...parsed,
+            cashBalance:
+              typeof parsed.cashBalance === 'number' && !isNaN(parsed.cashBalance)
+                ? parsed.cashBalance
+                : DEFAULT_PAPER_PORTFOLIO.cashBalance,
+            initialCapital:
+              typeof parsed.initialCapital === 'number' && !isNaN(parsed.initialCapital)
+                ? parsed.initialCapital
+                : DEFAULT_PAPER_PORTFOLIO.initialCapital,
+            positions: Array.isArray(parsed.positions) ? parsed.positions : DEFAULT_PAPER_PORTFOLIO.positions,
+            tradeHistory: Array.isArray(parsed.tradeHistory) ? parsed.tradeHistory : DEFAULT_PAPER_PORTFOLIO.tradeHistory,
+            pendingOrders: Array.isArray(parsed.pendingOrders) ? parsed.pendingOrders : DEFAULT_PAPER_PORTFOLIO.pendingOrders,
+          };
+        }
+      }
     } catch (e) {}
     return DEFAULT_PAPER_PORTFOLIO;
   });
