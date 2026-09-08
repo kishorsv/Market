@@ -362,3 +362,70 @@ export interface ChatMessage {
   contextSymbol?: string;
   isStreaming?: boolean;
 }
+
+// Portfolio Simulation & Paper Trading Types
+export type OrderType = 'MARKET' | 'LIMIT';
+export type OrderSide = 'BUY' | 'SELL';
+export type StrategyTag =
+  | 'AI Model Signal'
+  | 'Momentum Breakout'
+  | 'Mean Reversion'
+  | 'Trend Following'
+  | 'Earnings / Fundamental'
+  | 'Discretionary';
+
+export interface PaperPosition {
+  id: string;
+  symbol: string;
+  stockName: string;
+  shares: number;
+  averageEntryPrice: number;
+  totalCost: number;
+  openedAt: string;
+  stopLossPrice?: number;
+  takeProfitPrice?: number;
+  strategyTag: StrategyTag;
+  notes?: string;
+}
+
+export interface PaperTradeRecord {
+  id: string;
+  symbol: string;
+  stockName: string;
+  side: OrderSide;
+  orderType: OrderType;
+  shares: number;
+  price: number;
+  totalAmount: number;
+  timestamp: string;
+  realizedPnl?: number;
+  realizedPnlPercent?: number;
+  strategyTag: StrategyTag;
+  reason?: 'MANUAL' | 'TAKE_PROFIT' | 'STOP_LOSS' | 'LIMIT_TRIGGER';
+  notes?: string;
+}
+
+export interface PendingLimitOrder {
+  id: string;
+  symbol: string;
+  stockName: string;
+  side: OrderSide;
+  shares: number;
+  limitPrice: number;
+  createdAt: string;
+  strategyTag: StrategyTag;
+  stopLossPrice?: number;
+  takeProfitPrice?: number;
+  status: 'PENDING' | 'EXECUTED' | 'CANCELLED';
+}
+
+export interface PaperPortfolio {
+  cashBalance: number;
+  initialCapital: number;
+  positions: PaperPosition[];
+  tradeHistory: PaperTradeRecord[];
+  pendingOrders: PendingLimitOrder[];
+  createdAt: string;
+  lastUpdated: string;
+}
+

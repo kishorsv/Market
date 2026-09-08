@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { InteractiveStockChart } from '../charts/InteractiveStockChart';
 import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
 import { MarketSentimentGauge } from './MarketSentimentGauge';
+import { PortfolioSimulator } from './PortfolioSimulator';
 import {
   Brain,
   TrendingUp,
@@ -22,6 +23,7 @@ import {
   Cpu,
   ChevronRight,
   Bell,
+  Briefcase,
 } from 'lucide-react';
 import { ModelType, PredictionHorizon } from '../../types/stock';
 
@@ -44,6 +46,7 @@ export const StockIntelligenceDashboard: React.FC = () => {
     alerts,
     livePrices,
     openAlertModal,
+    openTradeModal,
   } = useApp();
 
   if (isLoadingStock || !selectedStock) {
@@ -227,6 +230,16 @@ export const StockIntelligenceDashboard: React.FC = () => {
               >
                 <Brain className="w-3 h-3" />
                 <span>Ask AI</span>
+              </button>
+
+              <button
+                id="header-paper-trade-btn"
+                onClick={() => openTradeModal(selectedStock.symbol, 'BUY')}
+                className="text-xs px-3 py-1 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 transition-colors font-semibold flex items-center gap-1.5 shadow-sm active:scale-95"
+                title={`Paper trade ${selectedStock.symbol} with simulated cash`}
+              >
+                <Briefcase className="w-3 h-3" />
+                <span>Paper Trade</span>
               </button>
             </div>
           </div>
@@ -559,6 +572,9 @@ export const StockIntelligenceDashboard: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Real-time Portfolio Simulation & Paper Trading Desk */}
+      <PortfolioSimulator />
     </div>
   );
 };

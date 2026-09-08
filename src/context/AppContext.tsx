@@ -11,6 +11,13 @@ import {
   PriceAlert,
   AlertCondition,
   AlertTriggerEvent,
+  PaperPortfolio,
+  PaperPosition,
+  PaperTradeRecord,
+  PendingLimitOrder,
+  OrderSide,
+  OrderType,
+  StrategyTag,
 } from '../types/stock';
 import { api } from '../services/api';
 import {
@@ -129,6 +136,31 @@ interface AppContextType {
   alertModalTargetSymbol: string | null;
   openAlertModal: (symbol?: string) => void;
   closeAlertModal: () => void;
+
+  // Portfolio Simulation & Paper Trading
+  paperPortfolio: PaperPortfolio;
+  executePaperTrade: (order: {
+    symbol: string;
+    stockName: string;
+    side: OrderSide;
+    orderType: OrderType;
+    shares: number;
+    limitPrice?: number;
+    stopLossPrice?: number;
+    takeProfitPrice?: number;
+    strategyTag?: StrategyTag;
+    notes?: string;
+  }) => { success: boolean; message: string };
+  closePaperPosition: (positionId: string, sharesToClose?: number) => { success: boolean; message: string };
+  updatePositionBrackets: (positionId: string, stopLossPrice?: number, takeProfitPrice?: number) => void;
+  cancelPendingOrder: (orderId: string) => void;
+  resetPaperPortfolio: (initialCapital?: number) => void;
+  isTradeModalOpen: boolean;
+  setIsTradeModalOpen: (open: boolean) => void;
+  tradeModalSymbol: string | null;
+  tradeModalSide: OrderSide;
+  openTradeModal: (symbol?: string, side?: OrderSide) => void;
+  closeTradeModal: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -144,6 +176,76 @@ const DEFAULT_INDICATORS: IndicatorSettings = {
   macd: false,
   volume: true,
   atr: false,
+};
+
+const DEFAULT_INITIAL_CASH = 100000;
+
+const DEFAULT_PAPER_PORTFOLIO: PaperPortfolio = {
+  cashBalance: 76545.00,
+  initialCapital: 100000.00,
+  positions: [
+    {
+      id: 'pos-init-1',
+      symbol: 'NVDA',
+      stockName: 'NVIDIA Corporation',
+      shares: 100,
+      averageEntryPrice: 124.50,
+      totalCost: 12450.00,
+      openedAt: new Date(Date.now() - 4 * 86400000).toISOString(),
+      stopLossPrice: 118.00,
+      takeProfitPrice: 155.00,
+      strategyTag: 'AI Model Signal',
+      notes: 'Entered following XGBoost 30D bullish forecast',
+    },
+    {
+      id: 'pos-init-2',
+      symbol: 'AAPL',
+      stockName: 'Apple Inc.',
+      shares: 50,
+      averageEntryPrice: 220.10,
+      totalCost: 11005.00,
+      openedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+      stopLossPrice: 212.00,
+      takeProfitPrice: 245.00,
+      strategyTag: 'Trend Following',
+      notes: 'Breakout above 50-day moving average',
+    },
+  ],
+  tradeHistory: [
+    {
+      id: 'trade-init-1',
+      symbol: 'MSFT',
+      stockName: 'Microsoft Corp.',
+      side: 'SELL',
+      orderType: 'MARKET',
+      shares: 40,
+      price: 448.20,
+      totalAmount: 17928.00,
+      timestamp: new Date(Date.now() - 1 * 86400000).toISOString(),
+      realizedPnl: 960.00,
+      realizedPnlPercent: 5.66,
+      strategyTag: 'Momentum Breakout',
+      reason: 'TAKE_PROFIT',
+      notes: 'Filled take-profit order at resistance target',
+    },
+  ],
+  pendingOrders: [
+    {
+      id: 'order-init-1',
+      symbol: 'TSLA',
+      stockName: 'Tesla, Inc.',
+      side: 'BUY',
+      shares: 30,
+      limitPrice: 205.00,
+      createdAt: new Date(Date.now() - 12 * 3600000).toISOString(),
+      strategyTag: 'Mean Reversion',
+      stopLossPrice: 195.00,
+      takeProfitPrice: 235.00,
+      status: 'PENDING',
+    },
+  ],
+  createdAt: new Date(Date.now() - 7 * 86400000).toISOString(),
+  lastUpdated: new Date().toISOString(),
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -261,6 +363,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       localStorage.setItem('nexora_alert_history', JSON.stringify(alertHistory));
     } catch (e) {}
   }, [alertHistory]);
+
+  // Paper Trading Portfolio initialized from localStorage
+  const [paperPortfolio, setPaperPortfolio] = useState<PaperPortfolio>(() => {
+    try {
+      const saved = localStorage.getItem('nexora_paper_portfolio');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return DEFAULT_PAPER_PORTFOLIO;
+  });
+
+  const paperPortfolioRef = useRef(paperPortfolio);
+  paperPortfolioRef.current = paperPortfolio;
+
+  // Sync paperPortfolio to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('nexora_paper_portfolio', JSON.stringify(paperPortfolio));
+    } catch (e) {}
+  }, [paperPortfolio]);
+
+  // Trade Modal State
+  const [isTradeModalOpen, setIsTradeModalOpen] = useState<boolean>(false);
+  const [tradeModalSymbol, setTradeModalSymbol] = useState<string | null>(null);
+  const [tradeModalSide, setTradeModalSide] = useState<OrderSide>('BUY');
 
   const alertsRef = useRef(alerts);
   alertsRef.current = alerts;
@@ -392,6 +518,191 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     []
   );
 
+  // Evaluate pending paper limit orders and stop-loss / take-profit brackets against real-time market price
+  const evaluatePaperOrdersAndBrackets = useCallback((symbol: string, currentPrice: number) => {
+    const currentPortfolio = paperPortfolioRef.current;
+    let portfolioChanged = false;
+    let nextCash = currentPortfolio.cashBalance;
+    let nextPositions = [...currentPortfolio.positions];
+    let nextTradeHistory = [...currentPortfolio.tradeHistory];
+    let nextPendingOrders = [...currentPortfolio.pendingOrders];
+
+    // 1. Evaluate Pending Limit Orders for this symbol
+    const matchingOrders = nextPendingOrders.filter(
+      (o) => o.symbol === symbol && o.status === 'PENDING'
+    );
+
+    for (const order of matchingOrders) {
+      if (order.side === 'BUY' && currentPrice <= order.limitPrice) {
+        const totalCost = Number((order.shares * currentPrice).toFixed(2));
+        if (nextCash >= totalCost) {
+          nextCash = Number((nextCash - totalCost).toFixed(2));
+          const existingIdx = nextPositions.findIndex((p) => p.symbol === symbol);
+          if (existingIdx >= 0) {
+            const prev = nextPositions[existingIdx];
+            const newShares = prev.shares + order.shares;
+            const newCost = Number((prev.totalCost + totalCost).toFixed(2));
+            nextPositions[existingIdx] = {
+              ...prev,
+              shares: newShares,
+              totalCost: newCost,
+              averageEntryPrice: Number((newCost / newShares).toFixed(2)),
+              stopLossPrice: order.stopLossPrice || prev.stopLossPrice,
+              takeProfitPrice: order.takeProfitPrice || prev.takeProfitPrice,
+            };
+          } else {
+            nextPositions.unshift({
+              id: `pos-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+              symbol: order.symbol,
+              stockName: order.stockName,
+              shares: order.shares,
+              averageEntryPrice: currentPrice,
+              totalCost,
+              openedAt: new Date().toISOString(),
+              stopLossPrice: order.stopLossPrice,
+              takeProfitPrice: order.takeProfitPrice,
+              strategyTag: order.strategyTag,
+              notes: `Limit Buy filled @ $${currentPrice.toFixed(2)}`,
+            });
+          }
+
+          nextTradeHistory.unshift({
+            id: `trade-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+            symbol: order.symbol,
+            stockName: order.stockName,
+            side: 'BUY',
+            orderType: 'LIMIT',
+            shares: order.shares,
+            price: currentPrice,
+            totalAmount: totalCost,
+            timestamp: new Date().toISOString(),
+            strategyTag: order.strategyTag,
+            reason: 'LIMIT_TRIGGER',
+            notes: `Limit Buy triggered at $${order.limitPrice.toFixed(2)}`,
+          });
+
+          nextPendingOrders = nextPendingOrders.filter((o) => o.id !== order.id);
+          portfolioChanged = true;
+
+          playAlertChime('bull');
+          addNotification(
+            'success',
+            `🎯 Limit Buy Filled: ${order.symbol}`,
+            `Bought ${order.shares} shares @ $${currentPrice.toFixed(2)} ($${totalCost.toLocaleString('en-US', { minimumFractionDigits: 2 })})`
+          );
+        }
+      } else if (order.side === 'SELL' && currentPrice >= order.limitPrice) {
+        const posIdx = nextPositions.findIndex((p) => p.symbol === symbol);
+        if (posIdx >= 0 && nextPositions[posIdx].shares >= order.shares) {
+          const pos = nextPositions[posIdx];
+          const proceeds = Number((order.shares * currentPrice).toFixed(2));
+          const costBasis = Number((order.shares * pos.averageEntryPrice).toFixed(2));
+          const realizedPnl = Number((proceeds - costBasis).toFixed(2));
+          const realizedPnlPercent = Number((((currentPrice - pos.averageEntryPrice) / pos.averageEntryPrice) * 100).toFixed(2));
+
+          nextCash = Number((nextCash + proceeds).toFixed(2));
+
+          if (pos.shares === order.shares) {
+            nextPositions.splice(posIdx, 1);
+          } else {
+            nextPositions[posIdx] = {
+              ...pos,
+              shares: pos.shares - order.shares,
+              totalCost: Number((pos.totalCost - costBasis).toFixed(2)),
+            };
+          }
+
+          nextTradeHistory.unshift({
+            id: `trade-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+            symbol: order.symbol,
+            stockName: order.stockName,
+            side: 'SELL',
+            orderType: 'LIMIT',
+            shares: order.shares,
+            price: currentPrice,
+            totalAmount: proceeds,
+            timestamp: new Date().toISOString(),
+            realizedPnl,
+            realizedPnlPercent,
+            strategyTag: order.strategyTag,
+            reason: 'LIMIT_TRIGGER',
+            notes: `Limit Sell triggered at $${order.limitPrice.toFixed(2)}`,
+          });
+
+          nextPendingOrders = nextPendingOrders.filter((o) => o.id !== order.id);
+          portfolioChanged = true;
+
+          playAlertChime(realizedPnl >= 0 ? 'bull' : 'bear');
+          addNotification(
+            realizedPnl >= 0 ? 'success' : 'warning',
+            `🎯 Limit Sell Filled: ${order.symbol}`,
+            `Sold ${order.shares} shares @ $${currentPrice.toFixed(2)} (P&L: ${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)})`
+          );
+        }
+      }
+    }
+
+    // 2. Evaluate Open Position Stop Loss & Take Profit brackets
+    const posToClose: { pos: PaperPosition; reason: 'STOP_LOSS' | 'TAKE_PROFIT' }[] = [];
+    for (const pos of nextPositions) {
+      if (pos.symbol === symbol) {
+        if (pos.stopLossPrice && currentPrice <= pos.stopLossPrice) {
+          posToClose.push({ pos, reason: 'STOP_LOSS' });
+        } else if (pos.takeProfitPrice && currentPrice >= pos.takeProfitPrice) {
+          posToClose.push({ pos, reason: 'TAKE_PROFIT' });
+        }
+      }
+    }
+
+    for (const { pos, reason } of posToClose) {
+      const proceeds = Number((pos.shares * currentPrice).toFixed(2));
+      const costBasis = pos.totalCost;
+      const realizedPnl = Number((proceeds - costBasis).toFixed(2));
+      const realizedPnlPercent = Number((((currentPrice - pos.averageEntryPrice) / pos.averageEntryPrice) * 100).toFixed(2));
+
+      nextCash = Number((nextCash + proceeds).toFixed(2));
+      nextPositions = nextPositions.filter((p) => p.id !== pos.id);
+
+      nextTradeHistory.unshift({
+        id: `trade-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+        symbol: pos.symbol,
+        stockName: pos.stockName,
+        side: 'SELL',
+        orderType: 'MARKET',
+        shares: pos.shares,
+        price: currentPrice,
+        totalAmount: proceeds,
+        timestamp: new Date().toISOString(),
+        realizedPnl,
+        realizedPnlPercent,
+        strategyTag: pos.strategyTag,
+        reason,
+        notes: reason === 'STOP_LOSS'
+          ? `Automatic Stop Loss triggered at $${pos.stopLossPrice?.toFixed(2)}`
+          : `Automatic Take Profit triggered at $${pos.takeProfitPrice?.toFixed(2)}`,
+      });
+
+      portfolioChanged = true;
+      playAlertChime(reason === 'TAKE_PROFIT' ? 'bull' : 'bear');
+      addNotification(
+        reason === 'TAKE_PROFIT' ? 'success' : 'warning',
+        reason === 'TAKE_PROFIT' ? `🎯 Take Profit Triggered: ${pos.symbol}` : `🛑 Stop Loss Triggered: ${pos.symbol}`,
+        `Closed ${pos.shares} shares @ $${currentPrice.toFixed(2)} (${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)} / ${realizedPnlPercent >= 0 ? '+' : ''}${realizedPnlPercent.toFixed(2)}%)`
+      );
+    }
+
+    if (portfolioChanged) {
+      setPaperPortfolio({
+        ...currentPortfolio,
+        cashBalance: nextCash,
+        positions: nextPositions,
+        tradeHistory: nextTradeHistory,
+        pendingOrders: nextPendingOrders,
+        lastUpdated: new Date().toISOString(),
+      });
+    }
+  }, []);
+
   // Apply a manual or simulated price change
   const simulatePriceChange = useCallback(
     (symbol: string, newPrice: number) => {
@@ -433,8 +744,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       checkAlertBreaches(sym, prev.previousClose ? sym : sym, Number(newPrice.toFixed(2)));
+      evaluatePaperOrdersAndBrackets(sym, Number(newPrice.toFixed(2)));
     },
-    [checkAlertBreaches]
+    [checkAlertBreaches, evaluatePaperOrdersAndBrackets]
   );
 
   // Single market tick across all monitored stocks
@@ -445,6 +757,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (selectedStockRef.current) {
       monitoredSymbols.add(selectedStockRef.current.symbol);
     }
+    paperPortfolioRef.current.positions.forEach((p) => monitoredSymbols.add(p.symbol));
+    paperPortfolioRef.current.pendingOrders.forEach((o) => monitoredSymbols.add(o.symbol));
 
     setLivePrices((prevLive) => {
       const nextLive = { ...prevLive };
@@ -480,11 +794,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         // Evaluate breaches
         checkAlertBreaches(sym, sym, newPrice);
+        evaluatePaperOrdersAndBrackets(sym, newPrice);
       });
 
       return nextLive;
     });
-  }, [checkAlertBreaches]);
+  }, [checkAlertBreaches, evaluatePaperOrdersAndBrackets]);
 
   // Real-time interval engine
   useEffect(() => {
@@ -596,6 +911,291 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsAlertModalOpen(false);
     setAlertModalTargetSymbol(null);
   };
+
+  // Trade Modal Control
+  const openTradeModal = useCallback(
+    (symbol?: string, side: OrderSide = 'BUY') => {
+      setTradeModalSymbol(symbol ? symbol.toUpperCase() : selectedSymbol);
+      setTradeModalSide(side);
+      setIsTradeModalOpen(true);
+    },
+    [selectedSymbol]
+  );
+
+  const closeTradeModal = useCallback(() => {
+    setIsTradeModalOpen(false);
+    setTradeModalSymbol(null);
+  }, []);
+
+  // Execute Paper Trade (Market or Limit)
+  const executePaperTrade = useCallback(
+    (order: {
+      symbol: string;
+      stockName: string;
+      side: OrderSide;
+      orderType: OrderType;
+      shares: number;
+      limitPrice?: number;
+      stopLossPrice?: number;
+      takeProfitPrice?: number;
+      strategyTag?: StrategyTag;
+      notes?: string;
+    }) => {
+      const sym = order.symbol.toUpperCase();
+      const currentPrice =
+        livePricesRef.current[sym]?.price || selectedStockRef.current?.price || 150.0;
+      const strategy: StrategyTag = order.strategyTag || 'Discretionary';
+
+      if (order.orderType === 'LIMIT' && order.limitPrice) {
+        const pendingOrder: PendingLimitOrder = {
+          id: `order-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+          symbol: sym,
+          stockName: order.stockName,
+          side: order.side,
+          shares: order.shares,
+          limitPrice: Number(order.limitPrice.toFixed(2)),
+          createdAt: new Date().toISOString(),
+          strategyTag: strategy,
+          stopLossPrice: order.stopLossPrice ? Number(order.stopLossPrice.toFixed(2)) : undefined,
+          takeProfitPrice: order.takeProfitPrice ? Number(order.takeProfitPrice.toFixed(2)) : undefined,
+          status: 'PENDING',
+        };
+
+        setPaperPortfolio((prev) => ({
+          ...prev,
+          pendingOrders: [pendingOrder, ...prev.pendingOrders],
+          lastUpdated: new Date().toISOString(),
+        }));
+
+        addNotification(
+          'info',
+          `📝 Limit ${order.side} Placed`,
+          `${order.shares} ${sym} @ $${order.limitPrice.toFixed(2)} (Current: $${currentPrice.toFixed(2)})`
+        );
+        return {
+          success: true,
+          message: `Limit ${order.side} order placed for ${order.shares} ${sym} @ $${order.limitPrice.toFixed(2)}`,
+        };
+      }
+
+      // Immediate Market Execution
+      const fillPrice = currentPrice;
+      const totalAmount = Number((order.shares * fillPrice).toFixed(2));
+
+      if (order.side === 'BUY') {
+        if (paperPortfolioRef.current.cashBalance < totalAmount) {
+          const msg = `Insufficient Buying Power: Required $${totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}, available cash is $${paperPortfolioRef.current.cashBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+          addNotification('error', 'Order Rejected', msg);
+          return { success: false, message: msg };
+        }
+
+        setPaperPortfolio((prev) => {
+          const nextCash = Number((prev.cashBalance - totalAmount).toFixed(2));
+          const existingIdx = prev.positions.findIndex((p) => p.symbol === sym);
+          let nextPositions = [...prev.positions];
+
+          if (existingIdx >= 0) {
+            const currentPos = prev.positions[existingIdx];
+            const newShares = currentPos.shares + order.shares;
+            const newCost = Number((currentPos.totalCost + totalAmount).toFixed(2));
+            nextPositions[existingIdx] = {
+              ...currentPos,
+              shares: newShares,
+              totalCost: newCost,
+              averageEntryPrice: Number((newCost / newShares).toFixed(2)),
+              stopLossPrice: order.stopLossPrice !== undefined ? order.stopLossPrice : currentPos.stopLossPrice,
+              takeProfitPrice: order.takeProfitPrice !== undefined ? order.takeProfitPrice : currentPos.takeProfitPrice,
+            };
+          } else {
+            nextPositions.unshift({
+              id: `pos-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+              symbol: sym,
+              stockName: order.stockName,
+              shares: order.shares,
+              averageEntryPrice: fillPrice,
+              totalCost: totalAmount,
+              openedAt: new Date().toISOString(),
+              stopLossPrice: order.stopLossPrice,
+              takeProfitPrice: order.takeProfitPrice,
+              strategyTag: strategy,
+              notes: order.notes,
+            });
+          }
+
+          const tradeRecord: PaperTradeRecord = {
+            id: `trade-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+            symbol: sym,
+            stockName: order.stockName,
+            side: 'BUY',
+            orderType: 'MARKET',
+            shares: order.shares,
+            price: fillPrice,
+            totalAmount,
+            timestamp: new Date().toISOString(),
+            strategyTag: strategy,
+            reason: 'MANUAL',
+            notes: order.notes,
+          };
+
+          return {
+            ...prev,
+            cashBalance: nextCash,
+            positions: nextPositions,
+            tradeHistory: [tradeRecord, ...prev.tradeHistory],
+            lastUpdated: new Date().toISOString(),
+          };
+        });
+
+        playAlertChime('bull');
+        addNotification(
+          'success',
+          `✅ Market Buy Filled: ${sym}`,
+          `Bought ${order.shares} shares @ $${fillPrice.toFixed(2)} ($${totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })})`
+        );
+        return { success: true, message: `Bought ${order.shares} ${sym} @ $${fillPrice.toFixed(2)}` };
+      } else {
+        // SELL
+        const pos = paperPortfolioRef.current.positions.find((p) => p.symbol === sym);
+        if (!pos || pos.shares < order.shares) {
+          const msg = `Insufficient Shares: You hold ${pos ? pos.shares : 0} shares of ${sym}, but requested to sell ${order.shares}`;
+          addNotification('error', 'Order Rejected', msg);
+          return { success: false, message: msg };
+        }
+
+        const costBasis = Number((order.shares * pos.averageEntryPrice).toFixed(2));
+        const realizedPnl = Number((totalAmount - costBasis).toFixed(2));
+        const realizedPnlPercent = Number((((fillPrice - pos.averageEntryPrice) / pos.averageEntryPrice) * 100).toFixed(2));
+
+        setPaperPortfolio((prev) => {
+          const nextCash = Number((prev.cashBalance + totalAmount).toFixed(2));
+          const nextPositions = prev.positions
+            .map((p) => {
+              if (p.symbol === sym) {
+                const remShares = p.shares - order.shares;
+                const remCost = Number((p.totalCost - costBasis).toFixed(2));
+                return {
+                  ...p,
+                  shares: remShares,
+                  totalCost: remCost,
+                };
+              }
+              return p;
+            })
+            .filter((p) => p.shares > 0);
+
+          const tradeRecord: PaperTradeRecord = {
+            id: `trade-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+            symbol: sym,
+            stockName: order.stockName,
+            side: 'SELL',
+            orderType: 'MARKET',
+            shares: order.shares,
+            price: fillPrice,
+            totalAmount,
+            timestamp: new Date().toISOString(),
+            realizedPnl,
+            realizedPnlPercent,
+            strategyTag: strategy,
+            reason: 'MANUAL',
+            notes: order.notes,
+          };
+
+          return {
+            ...prev,
+            cashBalance: nextCash,
+            positions: nextPositions,
+            tradeHistory: [tradeRecord, ...prev.tradeHistory],
+            lastUpdated: new Date().toISOString(),
+          };
+        });
+
+        playAlertChime(realizedPnl >= 0 ? 'bull' : 'bear');
+        addNotification(
+          realizedPnl >= 0 ? 'success' : 'warning',
+          `✅ Market Sell Filled: ${sym}`,
+          `Sold ${order.shares} shares @ $${fillPrice.toFixed(2)} (P&L: ${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)} / ${realizedPnlPercent >= 0 ? '+' : ''}${realizedPnlPercent.toFixed(2)}%)`
+        );
+        return { success: true, message: `Sold ${order.shares} ${sym} @ $${fillPrice.toFixed(2)} (P&L: $${realizedPnl.toFixed(2)})` };
+      }
+    },
+    []
+  );
+
+  // Close or trim position
+  const closePaperPosition = useCallback(
+    (positionId: string, sharesToClose?: number) => {
+      const pos = paperPortfolioRef.current.positions.find((p) => p.id === positionId);
+      if (!pos) {
+        return { success: false, message: 'Position not found' };
+      }
+      const qty =
+        sharesToClose && sharesToClose > 0 ? Math.min(sharesToClose, pos.shares) : pos.shares;
+      return executePaperTrade({
+        symbol: pos.symbol,
+        stockName: pos.stockName,
+        side: 'SELL',
+        orderType: 'MARKET',
+        shares: qty,
+        strategyTag: pos.strategyTag,
+        notes:
+          sharesToClose && sharesToClose < pos.shares
+            ? 'Trimmed 50% position'
+            : 'Closed entire open position',
+      });
+    },
+    [executePaperTrade]
+  );
+
+  // Update position stop loss & take profit
+  const updatePositionBrackets = useCallback(
+    (positionId: string, stopLossPrice?: number, takeProfitPrice?: number) => {
+      setPaperPortfolio((prev) => ({
+        ...prev,
+        positions: prev.positions.map((p) => {
+          if (p.id === positionId) {
+            return {
+              ...p,
+              stopLossPrice: stopLossPrice !== undefined ? stopLossPrice : p.stopLossPrice,
+              takeProfitPrice: takeProfitPrice !== undefined ? takeProfitPrice : p.takeProfitPrice,
+            };
+          }
+          return p;
+        }),
+        lastUpdated: new Date().toISOString(),
+      }));
+      addNotification('info', 'Risk Brackets Updated', 'Updated Stop Loss / Take Profit thresholds for position.');
+    },
+    []
+  );
+
+  // Cancel pending order
+  const cancelPendingOrder = useCallback((orderId: string) => {
+    setPaperPortfolio((prev) => ({
+      ...prev,
+      pendingOrders: prev.pendingOrders.filter((o) => o.id !== orderId),
+      lastUpdated: new Date().toISOString(),
+    }));
+    addNotification('info', 'Order Cancelled', 'Pending limit order removed.');
+  }, []);
+
+  // Reset portfolio
+  const resetPaperPortfolio = useCallback((initialCapital: number = 100000) => {
+    const resetState: PaperPortfolio = {
+      cashBalance: initialCapital,
+      initialCapital,
+      positions: [],
+      tradeHistory: [],
+      pendingOrders: [],
+      createdAt: new Date().toISOString(),
+      lastUpdated: new Date().toISOString(),
+    };
+    setPaperPortfolio(resetState);
+    addNotification(
+      'success',
+      'Portfolio Reset',
+      `Paper account restored to clean cash balance of $${initialCapital.toLocaleString('en-US')}.`
+    );
+  }, []);
 
   const addToWatchlist = (symbol: string, name: string) => {
     if (!watchlist.some((w) => w.symbol === symbol.toUpperCase())) {
@@ -740,6 +1340,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         alertModalTargetSymbol,
         openAlertModal,
         closeAlertModal,
+
+        // Portfolio Simulation & Paper Trading
+        paperPortfolio,
+        executePaperTrade,
+        closePaperPosition,
+        updatePositionBrackets,
+        cancelPendingOrder,
+        resetPaperPortfolio,
+        isTradeModalOpen,
+        setIsTradeModalOpen,
+        tradeModalSymbol,
+        tradeModalSide,
+        openTradeModal,
+        closeTradeModal,
       }}
     >
       <div className={theme === 'dark' ? 'dark' : ''}>{children}</div>

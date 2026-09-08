@@ -15,6 +15,7 @@ import { NEXORAAnalystChat } from './components/chat/NEXORAAnalystChat';
 import { AIReportGenerator } from './components/reports/AIReportGenerator';
 import { AboutMethodologyPage } from './components/about/AboutMethodologyPage';
 import { PriceAlertModal } from './components/alerts/PriceAlertModal';
+import { TradeModal } from './components/dashboard/TradeModal';
 import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 const AppContent: React.FC = () => {
@@ -70,6 +71,7 @@ const AppContent: React.FC = () => {
         onClose={closeAlertModal}
         targetSymbol={alertModalTargetSymbol}
       />
+      <TradeModal />
 
       {/* Toast Notification Container */}
       <div className="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none">

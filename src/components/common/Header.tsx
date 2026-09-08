@@ -20,6 +20,7 @@ import {
   Cpu,
   ShieldCheck,
   Zap,
+  Briefcase,
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -41,6 +42,8 @@ export const Header: React.FC = () => {
     openAlertModal,
     triggerInstantAlertBreach,
     rearmPriceAlert,
+    paperPortfolio,
+    openTradeModal,
   } = useApp();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -175,6 +178,24 @@ export const Header: React.FC = () => {
             <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-neutral-800 text-neutral-400 rounded border border-neutral-700">
               ⌘K
             </kbd>
+          </button>
+
+          {/* Paper Portfolio Quick Status Button */}
+          <button
+            id="header-paper-portfolio-btn"
+            onClick={() => {
+              setActivePage('dashboard');
+            }}
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border bg-neutral-900 border-neutral-800 hover:bg-neutral-800 text-neutral-300 transition-colors shadow-sm"
+            title="Paper Trading Portfolio Desk"
+          >
+            <Briefcase className="w-3.5 h-3.5 text-blue-400" />
+            <div className="flex items-baseline gap-1 font-mono">
+              <span className="text-[10px] text-neutral-400 uppercase font-sans">Sim:</span>
+              <span className="font-bold text-white">
+                ${paperPortfolio.cashBalance.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+              </span>
+            </div>
           </button>
 
           {/* Demo Mode Toggle with Clear Disclaimer Label */}
