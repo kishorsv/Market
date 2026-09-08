@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Zap,
   Briefcase,
+  ShoppingBag,
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -57,6 +58,7 @@ export const Header: React.FC = () => {
     { page: 'dashboard', label: 'Dashboard', icon: <Layers className="w-4 h-4" /> },
     { page: 'predictor', label: 'AI Predictor', icon: <Brain className="w-4 h-4" /> },
     { page: 'market', label: 'Market', icon: <Activity className="w-4 h-4" /> },
+    { page: 'marketplace', label: 'Store', icon: <ShoppingBag className="w-4 h-4" /> },
     { page: 'technicals', label: 'Technicals', icon: <BarChart3 className="w-4 h-4" /> },
     { page: 'models', label: 'Model Center', icon: <Cpu className="w-4 h-4" /> },
     { page: 'backtest', label: 'Backtesting', icon: <SlidersHorizontal className="w-4 h-4" /> },

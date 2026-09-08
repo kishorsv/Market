@@ -16,6 +16,8 @@ import { AIReportGenerator } from './components/reports/AIReportGenerator';
 import { AboutMethodologyPage } from './components/about/AboutMethodologyPage';
 import { PriceAlertModal } from './components/alerts/PriceAlertModal';
 import { TradeModal } from './components/dashboard/TradeModal';
+import { MarketplaceProvider } from './context/MarketplaceContext';
+import { MarketplaceContainer } from './components/marketplace/MarketplaceContainer';
 import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 const AppContent: React.FC = () => {
@@ -53,6 +55,8 @@ const AppContent: React.FC = () => {
         return <AIReportGenerator />;
       case 'about':
         return <AboutMethodologyPage />;
+      case 'marketplace':
+        return <MarketplaceContainer />;
       default:
         return <StockIntelligenceDashboard />;
     }
@@ -109,7 +113,9 @@ const AppContent: React.FC = () => {
 export default function App() {
   return (
     <AppProvider>
-      <AppContent />
+      <MarketplaceProvider>
+        <AppContent />
+      </MarketplaceProvider>
     </AppProvider>
   );
 }

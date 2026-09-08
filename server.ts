@@ -18,12 +18,25 @@ import {
   generateFullStockReport,
 } from './server/geminiService';
 import { ModelType, PredictionHorizon, BacktestConfig } from './src/types/stock';
+import { initDatabase } from './server/db/marketplaceDb';
+import { marketplaceRouter } from './server/routes/marketplaceRoutes';
 
 async function startServer() {
+  // Initialize SQLite database and seed initial catalog
+  try {
+    initDatabase();
+    console.log('[Marketplace] Database initialized and verified.');
+  } catch (dbErr) {
+    console.error('[Marketplace] DB initialization error:', dbErr);
+  }
+
   const app = express();
   const PORT = 3000;
 
   app.use(express.json());
+
+  // Mount Marketplace API routes
+  app.use('/api', marketplaceRouter);
 
   // Health check endpoint
   app.get('/api/health', (req, res) => {

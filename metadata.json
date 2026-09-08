@@ -1,6 +1,6 @@
 {
   "name": "NEXORA AI",
-  "description": "Premium AI-Powered Stock Intelligence & Prediction Platform with ML forecasting, technical indicators, backtesting lab, and real-time market signals.",
+  "description": "NEXORA AI - Full-Stack E-Commerce Marketplace & Stock Intelligence Platform with AI-powered discovery, real-time inventory, multi-vendor commerce, and financial analytics.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

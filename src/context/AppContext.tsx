@@ -39,7 +39,8 @@ export type AppPage =
   | 'watchlist'
   | 'analyst'
   | 'reports'
-  | 'about';
+  | 'about'
+  | 'marketplace';
 
 interface IndicatorSettings {
   sma20: boolean;
