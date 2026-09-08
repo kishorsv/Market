@@ -123,6 +123,17 @@ interface AppContextType {
     condition: AlertCondition;
     note?: string;
   }) => PriceAlert;
+  addBatchPriceAlerts: (
+    alertList: Array<{
+      symbol: string;
+      stockName: string;
+      targetPrice: number;
+      condition: AlertCondition;
+      note?: string;
+    }>,
+    options?: { replaceExisting?: boolean; strategyLabel?: string }
+  ) => PriceAlert[];
+  clearAlertsForSymbols: (symbols: string[]) => void;
   updatePriceAlert: (id: string, updates: Partial<PriceAlert>) => void;
   removePriceAlert: (id: string) => void;
   rearmPriceAlert: (id: string) => void;
@@ -887,6 +898,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return newAlert;
   };
 
+  const addBatchPriceAlerts = (
+    alertList: Array<{
+      symbol: string;
+      stockName: string;
+      targetPrice: number;
+      condition: AlertCondition;
+      note?: string;
+    }>,
+    options: { replaceExisting?: boolean; strategyLabel?: string } = {}
+  ): PriceAlert[] => {
+    if (!alertList || alertList.length === 0) return [];
+
+    const newAlerts: PriceAlert[] = alertList.map((item, idx) => ({
+      id: `alert-${Date.now()}-${idx}-${Math.random().toString(36).substring(2, 6)}`,
+      symbol: item.symbol.toUpperCase(),
+      stockName: item.stockName,
+      targetPrice: Number(item.targetPrice.toFixed(2)),
+      condition: item.condition,
+      createdAt: new Date().toISOString(),
+      status: 'ACTIVE',
+      note: item.note,
+    }));
+
+    setAlerts((prev) => {
+      let base = prev;
+      if (options.replaceExisting) {
+        const incomingSymbols = new Set(newAlerts.map((a) => a.symbol));
+        // Remove existing ACTIVE alerts for these symbols to avoid cluttered duplicates
+        base = prev.filter((a) => !(incomingSymbols.has(a.symbol) && a.status === 'ACTIVE'));
+      }
+      return [...newAlerts, ...base];
+    });
+
+    const strategyText = options.strategyLabel ? ` (${options.strategyLabel})` : '';
+    addNotification(
+      'success',
+      'Watchlist Target Alerts Active',
+      `Armed price target alerts for ${newAlerts.length} stock${newAlerts.length > 1 ? 's' : ''}${strategyText}. Real-time monitoring enabled.`
+    );
+
+    return newAlerts;
+  };
+
+  const clearAlertsForSymbols = (symbols: string[]) => {
+    if (!symbols || symbols.length === 0) return;
+    const targetSet = new Set(symbols.map((s) => s.toUpperCase()));
+    setAlerts((prev) => prev.filter((a) => !targetSet.has(a.symbol)));
+    addNotification('info', 'Alerts Cleared', `Removed all price thresholds for ${symbols.length} assets.`);
+  };
+
   const updatePriceAlert = (id: string, updates: Partial<PriceAlert>) => {
     setAlerts((prev) =>
       prev.map((a) => (a.id === id ? { ...a, ...updates } : a))
@@ -1346,6 +1407,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         requestNotificationPermission,
         sendTestNotification,
         addPriceAlert,
+        addBatchPriceAlerts,
+        clearAlertsForSymbols,
         updatePriceAlert,
         removePriceAlert,
         rearmPriceAlert,

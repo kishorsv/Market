@@ -25,6 +25,11 @@ import {
   Filter,
   Check,
   Layers,
+  Target,
+  CheckCheck,
+  Sparkles,
+  Sliders,
+  BellRing,
 } from 'lucide-react';
 
 export const WatchlistPage: React.FC = () => {
@@ -44,6 +49,9 @@ export const WatchlistPage: React.FC = () => {
     browserNotificationPermission,
     requestNotificationPermission,
     sendTestNotification,
+    addPriceAlert,
+    addBatchPriceAlerts,
+    clearAlertsForSymbols,
     removePriceAlert,
     rearmPriceAlert,
     toggleMuteAlert,
@@ -60,6 +68,170 @@ export const WatchlistPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'securities' | 'alerts' | 'history' | 'heatmap'>('securities');
   const [alertFilter, setAlertFilter] = useState<'ALL' | 'ACTIVE' | 'TRIGGERED'>('ALL');
+
+  // 1-Click Price Target configuration & state
+  type TargetStrategy = 'AI_30D' | 'BREAKOUT_5' | 'BREAKOUT_10' | 'SUPPORT_5' | 'HIGH_52W';
+  const [selectedStrategy, setSelectedStrategy] = useState<TargetStrategy>('AI_30D');
+  const [replaceExistingTargets, setReplaceExistingTargets] = useState<boolean>(true);
+  const [isApplyingBatch, setIsApplyingBatch] = useState<boolean>(false);
+  const [justApplied, setJustApplied] = useState<boolean>(false);
+
+  const strategyOptions: {
+    id: TargetStrategy;
+    label: string;
+    description: string;
+    badge: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    {
+      id: 'AI_30D',
+      label: 'AI 30D Consensus',
+      description: 'Model-driven forecast target from 30-day predictive engine',
+      badge: 'Smart ML',
+      icon: Sparkles,
+    },
+    {
+      id: 'BREAKOUT_5',
+      label: '+5% Breakout',
+      description: 'Upside momentum target set 5% above live price',
+      badge: '+5% Target',
+      icon: TrendingUp,
+    },
+    {
+      id: 'BREAKOUT_10',
+      label: '+10% Rally Peak',
+      description: 'Extended expansion target set 10% above live price',
+      badge: '+10% Target',
+      icon: Zap,
+    },
+    {
+      id: 'SUPPORT_5',
+      label: '-5% Support Floor',
+      description: 'Risk floor / stop breach alert set 5% below live price',
+      badge: '-5% Floor',
+      icon: ShieldCheck,
+    },
+    {
+      id: 'HIGH_52W',
+      label: '52-Week High Breakout',
+      description: 'Resistance alert set at annual 52-week peak price',
+      badge: '52W Peak',
+      icon: Target,
+    },
+  ];
+
+  const computeTargetForStock = (stock: StockSummary, strategy: TargetStrategy) => {
+    const live = livePrices[stock.symbol];
+    const currentPrice = live?.price ?? stock.price;
+    let targetPrice = currentPrice;
+    let condition: AlertCondition = 'ABOVE';
+    let note = '';
+
+    switch (strategy) {
+      case 'AI_30D': {
+        const aiTarget = stock.aiSignal?.targetPrice30d;
+        if (aiTarget && aiTarget > 0 && Math.abs(aiTarget - currentPrice) > 0.05) {
+          targetPrice = aiTarget;
+          condition = aiTarget >= currentPrice ? 'ABOVE' : 'BELOW';
+        } else {
+          targetPrice = currentPrice * 1.05;
+          condition = 'ABOVE';
+        }
+        note = `AI 30D Consensus ($${targetPrice.toFixed(2)})`;
+        break;
+      }
+      case 'BREAKOUT_5': {
+        targetPrice = currentPrice * 1.05;
+        condition = 'ABOVE';
+        note = `+5% Watchlist Upside Target`;
+        break;
+      }
+      case 'BREAKOUT_10': {
+        targetPrice = currentPrice * 1.10;
+        condition = 'ABOVE';
+        note = `+10% Watchlist Rally Target`;
+        break;
+      }
+      case 'SUPPORT_5': {
+        targetPrice = currentPrice * 0.95;
+        condition = 'BELOW';
+        note = `-5% Watchlist Support Floor`;
+        break;
+      }
+      case 'HIGH_52W': {
+        targetPrice =
+          stock.fiftyTwoWeekHigh && stock.fiftyTwoWeekHigh > currentPrice
+            ? stock.fiftyTwoWeekHigh
+            : currentPrice * 1.12;
+        condition = 'ABOVE';
+        note = `52W High Breakout Target`;
+        break;
+      }
+    }
+
+    const diff = targetPrice - currentPrice;
+    const diffPct = currentPrice > 0 ? (diff / currentPrice) * 100 : 0;
+
+    return {
+      symbol: stock.symbol,
+      stockName: stock.name,
+      currentPrice,
+      targetPrice: Number(targetPrice.toFixed(2)),
+      condition,
+      note,
+      diff,
+      diffPct,
+    };
+  };
+
+  const handleOneClickSetTargets = async (overrideStrategy?: TargetStrategy) => {
+    if (stocks.length === 0) return;
+    const strategyToUse = overrideStrategy || selectedStrategy;
+    setIsApplyingBatch(true);
+
+    try {
+      if (browserNotificationPermission === 'default') {
+        requestNotificationPermission().catch(() => {});
+      }
+
+      const alertList = stocks.map((stock) => {
+        const computed = computeTargetForStock(stock, strategyToUse);
+        return {
+          symbol: computed.symbol,
+          stockName: computed.stockName,
+          targetPrice: computed.targetPrice,
+          condition: computed.condition,
+          note: computed.note,
+        };
+      });
+
+      const stratMeta = strategyOptions.find((s) => s.id === strategyToUse);
+
+      addBatchPriceAlerts(alertList, {
+        replaceExisting: replaceExistingTargets,
+        strategyLabel: stratMeta?.label || 'Watchlist Targets',
+      });
+
+      setJustApplied(true);
+      setTimeout(() => {
+        setJustApplied(false);
+      }, 3500);
+    } catch (err) {
+      console.error('Failed to set batch price alerts:', err);
+    } finally {
+      setIsApplyingBatch(false);
+    }
+  };
+
+  const handleClearWatchlistTargets = () => {
+    if (stocks.length === 0) return;
+    clearAlertsForSymbols(stocks.map((s) => s.symbol));
+  };
+
+  const watchlistSymbols = new Set(stocks.map((s) => s.symbol));
+  const watchlistAlertsCount = alerts.filter(
+    (a) => watchlistSymbols.has(a.symbol) && a.status === 'ACTIVE'
+  ).length;
 
   useEffect(() => {
     loadWatchlistStocks();
@@ -157,11 +329,35 @@ export const WatchlistPage: React.FC = () => {
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
+            id="btn-one-click-targets-header"
+            onClick={() => handleOneClickSetTargets()}
+            disabled={stocks.length === 0 || isApplyingBatch}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md ${
+              justApplied
+                ? 'bg-emerald-600 text-white shadow-emerald-500/30 ring-2 ring-emerald-400/40'
+                : 'bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-500 text-white shadow-emerald-950/40 hover:shadow-emerald-500/20'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+            title="1-Click: Set target price alerts for every stock in your watchlist"
+          >
+            {isApplyingBatch ? (
+              <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+            ) : justApplied ? (
+              <CheckCheck className="w-4 h-4 text-emerald-100 animate-bounce" />
+            ) : (
+              <Target className="w-4 h-4 text-emerald-200" />
+            )}
+            <span>{justApplied ? 'All Targets Armed!' : '1-Click Price Targets'}</span>
+            <span className="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-mono font-semibold">
+              {stocks.length}
+            </span>
+          </button>
+
+          <button
             onClick={() => openAlertModal()}
             className="px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors"
           >
             <Bell className="w-4 h-4" />
-            <span>Set Price Alert</span>
+            <span>Custom Alert</span>
           </button>
 
           <button
@@ -356,7 +552,197 @@ export const WatchlistPage: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
+            <>
+              {/* 1-Click Watchlist Price Target Automation Panel */}
+              <div className="bg-gradient-to-br from-neutral-900 via-neutral-900 to-neutral-950 border border-neutral-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mt-0.5">
+                      <Target className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-sm font-black text-white">1-Click Watchlist Price Targets</h3>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold font-mono">
+                          All {stocks.length} Monitored Stocks
+                        </span>
+                        {watchlistAlertsCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[11px] font-medium">
+                            {watchlistAlertsCount} active alert{watchlistAlertsCount > 1 ? 's' : ''} armed
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-neutral-400 mt-1">
+                        Instantly arm real-time desktop price target breach notifications for every stock in your watchlist with a single click.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      id="btn-one-click-targets-panel"
+                      onClick={() => handleOneClickSetTargets()}
+                      disabled={isApplyingBatch}
+                      className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-lg ${
+                        justApplied
+                          ? 'bg-emerald-600 text-white shadow-emerald-500/30 ring-2 ring-emerald-400/40'
+                          : 'bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-500 text-white shadow-emerald-950/40 hover:scale-[1.02]'
+                      }`}
+                      title="Apply price target alerts to all stocks in your watchlist"
+                    >
+                      {isApplyingBatch ? (
+                        <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                      ) : justApplied ? (
+                        <CheckCheck className="w-4 h-4 text-emerald-100 animate-bounce" />
+                      ) : (
+                        <Zap className="w-4 h-4 text-emerald-200" />
+                      )}
+                      <span>
+                        {justApplied
+                          ? 'All Watchlist Targets Set!'
+                          : `⚡ 1-Click Set All Targets (${stocks.length})`}
+                      </span>
+                    </button>
+
+                    {watchlistAlertsCount > 0 && (
+                      <button
+                        onClick={handleClearWatchlistTargets}
+                        className="px-3 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-neutral-400 hover:text-rose-400 border border-neutral-700 text-xs font-semibold transition-colors"
+                        title="Clear all alerts for currently watchlisted stocks"
+                      >
+                        Clear Watchlist Alerts
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Target Formula / Strategy Presets */}
+                <div className="pt-2 border-t border-neutral-800/80">
+                  <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                    <div className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <Sliders className="w-3.5 h-3.5 text-neutral-500" />
+                      <span>Choose Target Formula (Applied on 1-Click)</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-neutral-400">
+                      <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={replaceExistingTargets}
+                          onChange={(e) => setReplaceExistingTargets(e.target.checked)}
+                          className="rounded border-neutral-700 bg-neutral-950 text-blue-600 focus:ring-0 w-3.5 h-3.5"
+                        />
+                        <span className="text-[11px] text-neutral-400">Replace existing active targets</span>
+                      </label>
+                      <span className="text-neutral-700">•</span>
+                      {browserNotificationPermission === 'granted' ? (
+                        <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          Desktop Popups Active
+                        </span>
+                      ) : (
+                        <button
+                          onClick={requestNotificationPermission}
+                          className="text-[11px] text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 transition-colors"
+                        >
+                          <BellRing className="w-3 h-3" />
+                          Enable Browser Alerts
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                    {strategyOptions.map((strat) => {
+                      const Icon = strat.icon;
+                      const isSelected = selectedStrategy === strat.id;
+
+                      return (
+                        <button
+                          key={strat.id}
+                          onClick={() => {
+                            setSelectedStrategy(strat.id);
+                          }}
+                          className={`p-3 rounded-xl text-left border transition-all flex flex-col justify-between ${
+                            isSelected
+                              ? 'bg-blue-600/15 border-blue-500/60 text-white ring-1 ring-blue-500/30 shadow-sm'
+                              : 'bg-neutral-950/60 border-neutral-800/80 text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/40 hover:border-neutral-700'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1 mb-1">
+                            <div className="flex items-center gap-1.5">
+                              <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-blue-400' : 'text-neutral-500'}`} />
+                              <span className="font-bold text-xs">{strat.label}</span>
+                            </div>
+                            <span
+                              className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${
+                                isSelected
+                                  ? 'bg-blue-500/25 text-blue-300'
+                                  : 'bg-neutral-800 text-neutral-400'
+                              }`}
+                            >
+                              {strat.badge}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-neutral-500 leading-tight">
+                            {strat.description}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Live Preview Target Badges */}
+                <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800/80 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-neutral-400">
+                    <span className="font-semibold text-neutral-300">
+                      Target Price Preview for {strategyOptions.find((s) => s.id === selectedStrategy)?.label}:
+                    </span>
+                    <span className="text-[10px] text-neutral-500">
+                      Calculated against current live market stream
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+                    {stocks.map((stock) => {
+                      const computed = computeTargetForStock(stock, selectedStrategy);
+                      const isAbove = computed.condition === 'ABOVE';
+                      const isUp = computed.diff >= 0;
+
+                      return (
+                        <div
+                          key={stock.symbol}
+                          className="flex-shrink-0 px-2.5 py-1 rounded-lg bg-neutral-900 border border-neutral-800 text-[11px] font-mono flex items-center gap-1.5"
+                        >
+                          <span className="font-bold text-white">{stock.symbol}</span>
+                          <span className="text-neutral-500 text-[10px]">
+                            ${computed.currentPrice.toFixed(2)}
+                          </span>
+                          <span className="text-neutral-600">→</span>
+                          <span
+                            className={`font-bold flex items-center gap-0.5 ${
+                              isAbove ? 'text-emerald-400' : 'text-rose-400'
+                            }`}
+                          >
+                            <span>{isAbove ? '≥' : '≤'}</span>
+                            <span>${computed.targetPrice.toFixed(2)}</span>
+                          </span>
+                          <span
+                            className={`text-[10px] font-semibold ${
+                              isUp ? 'text-emerald-500' : 'text-rose-500'
+                            }`}
+                          >
+                            ({isUp ? '+' : ''}
+                            {computed.diffPct.toFixed(1)}%)
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-neutral-950 text-neutral-400 border-b border-neutral-800">
@@ -537,6 +923,7 @@ export const WatchlistPage: React.FC = () => {
                 </table>
               </div>
             </div>
+            </>
           )}
         </>
       )}
@@ -619,6 +1006,25 @@ export const WatchlistPage: React.FC = () => {
                 </button>
               )}
               <button
+                onClick={() => handleOneClickSetTargets()}
+                disabled={stocks.length === 0 || isApplyingBatch}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm ${
+                  justApplied
+                    ? 'bg-emerald-600 text-white shadow-emerald-500/30'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                } disabled:opacity-50`}
+                title="1-Click: Arm targets for all watchlist assets"
+              >
+                {isApplyingBatch ? (
+                  <div className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                ) : justApplied ? (
+                  <CheckCheck className="w-3.5 h-3.5" />
+                ) : (
+                  <Target className="w-3.5 h-3.5" />
+                )}
+                <span>1-Click Arm All ({stocks.length})</span>
+              </button>
+              <button
                 onClick={() => openAlertModal()}
                 className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1 transition-colors"
               >
@@ -636,12 +1042,22 @@ export const WatchlistPage: React.FC = () => {
               <p className="text-xs text-neutral-400">
                 Set price target thresholds above resistance or below support floors for stocks in your watchlist.
               </p>
-              <button
-                onClick={() => openAlertModal()}
-                className="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold mt-2"
-              >
-                Create Target Alert
-              </button>
+              <div className="flex items-center justify-center gap-2 pt-2 flex-wrap">
+                <button
+                  onClick={() => handleOneClickSetTargets()}
+                  disabled={stocks.length === 0 || isApplyingBatch}
+                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Target className="w-3.5 h-3.5" />
+                  <span>1-Click Arm All Watchlist Targets ({stocks.length})</span>
+                </button>
+                <button
+                  onClick={() => openAlertModal()}
+                  className="px-3.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-white text-xs font-semibold"
+                >
+                  Custom Target Alert
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
