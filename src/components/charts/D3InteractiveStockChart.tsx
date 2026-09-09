@@ -1,0 +1,1336 @@
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import * as d3 from 'd3';
+import { useApp } from '../../context/AppContext';
+import { PricePoint, PredictionPoint, TimeFrame, ChartType } from '../../types/stock';
+import { api } from '../../services/api';
+import {
+  CandlestickChart as CandleIcon,
+  LineChart as LineIcon,
+  AreaChart as AreaIcon,
+  Sparkles,
+  Sliders,
+  TrendingUp,
+  TrendingDown,
+  RefreshCw,
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+  Database,
+  ShieldAlert,
+  BarChart3,
+  Calendar,
+  Activity,
+  Layers,
+  HelpCircle,
+  Maximize2,
+} from 'lucide-react';
+
+export interface D3ChartProps {
+  history?: PricePoint[];
+  forecastPoints?: PredictionPoint[];
+  symbol: string;
+  currency?: string;
+  onExplainChart?: () => void;
+}
+
+interface ParsedPoint extends PricePoint {
+  parsedDate: Date;
+  isForecast?: boolean;
+  estimatedPrice?: number;
+  upperBand80?: number;
+  lowerBand80?: number;
+  upperBand95?: number;
+  lowerBand95?: number;
+}
+
+export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
+  history: propHistory,
+  forecastPoints = [],
+  symbol,
+  currency = 'USD',
+}) => {
+  const {
+    timeframe,
+    setTimeframe,
+    chartType,
+    setChartType,
+    indicators,
+    toggleIndicator,
+    addNotification,
+  } = useApp();
+
+  // Local state for direct backend fetching and timeframe customization
+  const [backendHistory, setBackendHistory] = useState<PricePoint[] | null>(null);
+  const [isFetchingBackend, setIsFetchingBackend] = useState<boolean>(false);
+  const [backendFetchTime, setBackendFetchTime] = useState<string | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  // AI Explain Chart modal state
+  const [isExplaining, setIsExplaining] = useState(false);
+  const [chartExplanation, setChartExplanation] = useState<string | null>(null);
+
+  // SVG & Container Dimensions
+  const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [containerWidth, setContainerWidth] = useState<number>(900);
+
+  // Zoom Transform state
+  const [zoomTransform, setZoomTransform] = useState<d3.ZoomTransform>(d3.zoomIdentity);
+  const zoomBehaviorRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+
+  // Hover Crosshair state
+  const [hoveredPoint, setHoveredPoint] = useState<ParsedPoint | null>(null);
+  const [hoverCoords, setHoverCoords] = useState<{ x: number; y: number } | null>(null);
+
+  // Days needed based on timeframe
+  const timeframeDaysMap: Record<TimeFrame, number> = {
+    '1D': 30, // API minimum is 30 days
+    '1W': 30,
+    '1M': 45,
+    '3M': 90,
+    '6M': 180,
+    '1Y': 365,
+    '5Y': 1825,
+    'ALL': 1825,
+  };
+
+  // Direct backend API fetch for historical data
+  const fetchHistoricalDataFromAPI = useCallback(
+    async (targetDays?: number) => {
+      setIsFetchingBackend(true);
+      setFetchError(null);
+      const days = targetDays || timeframeDaysMap[timeframe] || 365;
+      try {
+        const start = performance.now();
+        const data = await api.getStockHistory(symbol, days);
+        const duration = Math.round(performance.now() - start);
+        setBackendHistory(data);
+        setBackendFetchTime(`${duration}ms • ${new Date().toLocaleTimeString()}`);
+      } catch (err: any) {
+        console.error('Failed to fetch stock history from backend API:', err);
+        setFetchError(err?.message || 'Failed to fetch historical data from backend');
+      } finally {
+        setIsFetchingBackend(false);
+      }
+    },
+    [symbol, timeframe]
+  );
+
+  // Fetch when symbol or high-depth timeframe changes
+  useEffect(() => {
+    // If timeframe is 5Y or ALL, ensure we have full depth from backend
+    if (timeframe === '5Y' || timeframe === 'ALL') {
+      fetchHistoricalDataFromAPI(1825);
+    } else if (!backendHistory && (!propHistory || propHistory.length === 0)) {
+      fetchHistoricalDataFromAPI();
+    }
+  }, [symbol, timeframe, fetchHistoricalDataFromAPI]);
+
+  // Primary dataset: backend history if freshly loaded, else propHistory
+  const activeRawHistory = useMemo(() => {
+    if (backendHistory && backendHistory.length > 0) return backendHistory;
+    return propHistory || [];
+  }, [backendHistory, propHistory]);
+
+  // Filter dataset according to timeframe
+  const filteredHistory = useMemo(() => {
+    if (!activeRawHistory || activeRawHistory.length === 0) return [];
+    const countMap: Record<TimeFrame, number> = {
+      '1D': 1,
+      '1W': 5,
+      '1M': 22,
+      '3M': 65,
+      '6M': 130,
+      '1Y': 252,
+      '5Y': 1260,
+      'ALL': activeRawHistory.length,
+    };
+    const count = countMap[timeframe] || 130;
+    return activeRawHistory.slice(-count);
+  }, [activeRawHistory, timeframe]);
+
+  // Prepare points with parsed Date objects and attached forecast points
+  const combinedPoints: ParsedPoint[] = useMemo(() => {
+    const points: ParsedPoint[] = filteredHistory.map((h) => {
+      // Add T00:00:00 to avoid timezone offset
+      const dateStr = h.timestamp.includes('T') ? h.timestamp : `${h.timestamp}T00:00:00`;
+      return {
+        ...h,
+        parsedDate: new Date(dateStr),
+        isForecast: false,
+      };
+    });
+
+    if (forecastPoints && forecastPoints.length > 0) {
+      const future = forecastPoints.slice(1).map((f) => {
+        const dateStr = f.date.includes('T') ? f.date : `${f.date}T00:00:00`;
+        return {
+          timestamp: f.date,
+          parsedDate: new Date(dateStr),
+          open: f.estimatedPrice,
+          high: f.upperBand95 || f.estimatedPrice,
+          low: f.lowerBand95 || f.estimatedPrice,
+          close: f.estimatedPrice,
+          volume: 0,
+          isForecast: true,
+          estimatedPrice: f.estimatedPrice,
+          upperBand80: f.upperBand80,
+          lowerBand80: f.lowerBand80,
+          upperBand95: f.upperBand95,
+          lowerBand95: f.lowerBand95,
+        };
+      });
+      points.push(...future);
+    }
+    return points;
+  }, [filteredHistory, forecastPoints]);
+
+  const historicalOnly = useMemo(() => combinedPoints.filter((p) => !p.isForecast), [combinedPoints]);
+  const forecastStartIndex = Math.max(0, historicalOnly.length - 1);
+
+  // Performance calculations for HUD
+  const performanceStats = useMemo(() => {
+    if (historicalOnly.length === 0) return null;
+    const first = historicalOnly[0];
+    const last = historicalOnly[historicalOnly.length - 1];
+    const change = last.close - first.close;
+    const changePercent = first.close !== 0 ? (change / first.close) * 100 : 0;
+    let high = -Infinity;
+    let low = Infinity;
+    let totalVol = 0;
+
+    historicalOnly.forEach((p) => {
+      if (p.high > high) high = p.high;
+      if (p.low < low) low = p.low;
+      totalVol += p.volume || 0;
+    });
+
+    return {
+      firstPrice: first.close,
+      lastPrice: last.close,
+      change,
+      changePercent,
+      periodHigh: high === -Infinity ? last.close : high,
+      periodLow: low === Infinity ? last.close : low,
+      avgVolume: Math.round(totalVol / historicalOnly.length),
+      barsCount: historicalOnly.length,
+      isPositive: change >= 0,
+    };
+  }, [historicalOnly]);
+
+  // Responsive container observer
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.contentRect.width > 0) {
+          setContainerWidth(Math.floor(entry.contentRect.width));
+        }
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Layout Dimensions
+  const margins = { top: 20, right: 65, bottom: 28, left: 16 };
+  const mainChartHeight = 340;
+  const rsiPanelHeight = indicators.rsi ? 90 : 0;
+  const rsiGap = indicators.rsi ? 16 : 0;
+  const totalHeight = mainChartHeight + rsiPanelHeight + rsiGap + margins.top + margins.bottom;
+
+  // Compute Base D3 Scales
+  const { xScale, yScale, volScale, rsiYScale, minPrice, maxPrice, maxVol } = useMemo(() => {
+    if (combinedPoints.length === 0) {
+      const now = new Date();
+      return {
+        xScale: d3.scaleTime().domain([now, now]).range([margins.left, containerWidth - margins.right]),
+        yScale: d3.scaleLinear().domain([0, 100]).range([mainChartHeight - margins.bottom, margins.top]),
+        volScale: d3.scaleLinear().domain([0, 1000]).range([mainChartHeight - margins.bottom, mainChartHeight - margins.bottom - 60]),
+        rsiYScale: d3.scaleLinear().domain([0, 100]).range([totalHeight - margins.bottom, totalHeight - rsiPanelHeight]),
+        minPrice: 0,
+        maxPrice: 100,
+        maxVol: 1000,
+      };
+    }
+
+    // X Domain
+    const xExtent = d3.extent(combinedPoints, (d) => d.parsedDate) as [Date, Date];
+    const xSc = d3.scaleTime().domain(xExtent).range([margins.left, containerWidth - margins.right]);
+
+    // Y Domain (Price)
+    let yMin = Infinity;
+    let yMax = -Infinity;
+    let highestVol = 0;
+
+    combinedPoints.forEach((p) => {
+      const candidates = [
+        p.low,
+        p.high,
+        p.close,
+        p.open,
+        p.lowerBand95,
+        p.upperBand95,
+        p.bbLower,
+        p.bbUpper,
+      ].filter((v): v is number => typeof v === 'number' && !isNaN(v));
+
+      candidates.forEach((val) => {
+        if (val < yMin) yMin = val;
+        if (val > yMax) yMax = val;
+      });
+
+      if (p.volume && p.volume > highestVol) highestVol = p.volume;
+    });
+
+    if (yMin === Infinity) yMin = 0;
+    if (yMax === -Infinity) yMax = 100;
+    const padding = (yMax - yMin) * 0.08 || 2;
+    const ySc = d3
+      .scaleLinear()
+      .domain([Math.max(0, yMin - padding), yMax + padding])
+      .range([mainChartHeight - margins.bottom, margins.top]);
+
+    // Volume Scale (placed at bottom 60px of main chart)
+    const vSc = d3
+      .scaleLinear()
+      .domain([0, highestVol || 1000000])
+      .range([mainChartHeight - margins.bottom, mainChartHeight - margins.bottom - 65]);
+
+    // RSI Scale
+    const rSc = d3
+      .scaleLinear()
+      .domain([0, 100])
+      .range([totalHeight - margins.bottom, mainChartHeight + margins.top + rsiGap]);
+
+    return {
+      xScale: xSc,
+      yScale: ySc,
+      volScale: vSc,
+      rsiYScale: rSc,
+      minPrice: Math.max(0, yMin - padding),
+      maxPrice: yMax + padding,
+      maxVol: highestVol,
+    };
+  }, [combinedPoints, containerWidth, mainChartHeight, margins, totalHeight, rsiPanelHeight, rsiGap]);
+
+  // Rescaled X Scale based on D3 Zoom Transform
+  const currentXScale = useMemo(() => {
+    return zoomTransform.rescaleX(xScale);
+  }, [zoomTransform, xScale]);
+
+  // Set up D3 Zoom Behavior
+  useEffect(() => {
+    const svg = d3.select(svgRef.current);
+    if (!svg.node()) return;
+
+    const zoom = d3
+      .zoom<SVGSVGElement, unknown>()
+      .scaleExtent([1, 10])
+      .translateExtent([
+        [margins.left, 0],
+        [containerWidth - margins.right, totalHeight],
+      ])
+      .extent([
+        [margins.left, 0],
+        [containerWidth - margins.right, totalHeight],
+      ])
+      .on('zoom', (event) => {
+        setZoomTransform(event.transform);
+      });
+
+    zoomBehaviorRef.current = zoom;
+    svg.call(zoom);
+
+    return () => {
+      svg.on('.zoom', null);
+    };
+  }, [containerWidth, totalHeight, margins]);
+
+  // Reset Zoom handler
+  const handleResetZoom = () => {
+    if (svgRef.current && zoomBehaviorRef.current) {
+      d3.select(svgRef.current)
+        .transition()
+        .duration(450)
+        .call(zoomBehaviorRef.current.transform, d3.zoomIdentity);
+    }
+  };
+
+  // Zoom In / Out Buttons
+  const handleZoomBy = (factor: number) => {
+    if (svgRef.current && zoomBehaviorRef.current) {
+      d3.select(svgRef.current)
+        .transition()
+        .duration(300)
+        .call(zoomBehaviorRef.current.scaleBy, factor);
+    }
+  };
+
+  // D3 Area & Line Generators
+  const { areaPath, linePath, forecastLinePath, cone95Path, cone80Path, sma20Path, sma50Path, bbAreaPath, rsiPath } = useMemo(() => {
+    if (historicalOnly.length === 0) {
+      return {
+        areaPath: '',
+        linePath: '',
+        forecastLinePath: '',
+        cone95Path: '',
+        cone80Path: '',
+        sma20Path: '',
+        sma50Path: '',
+        bbAreaPath: '',
+        rsiPath: '',
+      };
+    }
+
+    // Historical Area Generator
+    const areaGen = d3
+      .area<ParsedPoint>()
+      .x((d) => currentXScale(d.parsedDate))
+      .y0(mainChartHeight - margins.bottom)
+      .y1((d) => yScale(d.close))
+      .curve(d3.curveMonotoneX);
+
+    // Historical Line Generator
+    const lineGen = d3
+      .line<ParsedPoint>()
+      .x((d) => currentXScale(d.parsedDate))
+      .y((d) => yScale(d.close))
+      .curve(d3.curveMonotoneX);
+
+    // SMA20 Line Generator
+    const sma20Gen = d3
+      .line<ParsedPoint>()
+      .defined((d) => typeof d.sma20 === 'number' && !isNaN(d.sma20))
+      .x((d) => currentXScale(d.parsedDate))
+      .y((d) => yScale(d.sma20!))
+      .curve(d3.curveMonotoneX);
+
+    // SMA50 Line Generator
+    const sma50Gen = d3
+      .line<ParsedPoint>()
+      .defined((d) => typeof d.sma50 === 'number' && !isNaN(d.sma50))
+      .x((d) => currentXScale(d.parsedDate))
+      .y((d) => yScale(d.sma50!))
+      .curve(d3.curveMonotoneX);
+
+    // Bollinger Band Area Ribbon
+    const bbAreaGen = d3
+      .area<ParsedPoint>()
+      .defined((d) => typeof d.bbUpper === 'number' && typeof d.bbLower === 'number')
+      .x((d) => currentXScale(d.parsedDate))
+      .y0((d) => yScale(d.bbLower!))
+      .y1((d) => yScale(d.bbUpper!))
+      .curve(d3.curveMonotoneX);
+
+    // RSI Line Generator
+    const rsiGen = d3
+      .line<ParsedPoint>()
+      .defined((d) => typeof d.rsi === 'number' && !isNaN(d.rsi))
+      .x((d) => currentXScale(d.parsedDate))
+      .y((d) => rsiYScale(d.rsi!))
+      .curve(d3.curveMonotoneX);
+
+    // Forecast Path & Confidence Cones
+    let fcLine = '';
+    let c95 = '';
+    let c80 = '';
+
+    if (combinedPoints.length > historicalOnly.length) {
+      const forecastSlice = combinedPoints.slice(forecastStartIndex);
+
+      const fcGen = d3
+        .line<ParsedPoint>()
+        .x((d) => currentXScale(d.parsedDate))
+        .y((d) => yScale(d.estimatedPrice || d.close))
+        .curve(d3.curveMonotoneX);
+      fcLine = fcGen(forecastSlice) || '';
+
+      // 95% Confidence Cone Area
+      const cone95Gen = d3
+        .area<ParsedPoint>()
+        .x((d) => currentXScale(d.parsedDate))
+        .y0((d) => yScale(d.lowerBand95 || d.close))
+        .y1((d) => yScale(d.upperBand95 || d.close))
+        .curve(d3.curveMonotoneX);
+      c95 = cone95Gen(forecastSlice) || '';
+
+      // 80% Confidence Cone Area
+      const cone80Gen = d3
+        .area<ParsedPoint>()
+        .x((d) => currentXScale(d.parsedDate))
+        .y0((d) => yScale(d.lowerBand80 || d.close))
+        .y1((d) => yScale(d.upperBand80 || d.close))
+        .curve(d3.curveMonotoneX);
+      c80 = cone80Gen(forecastSlice) || '';
+    }
+
+    return {
+      areaPath: areaGen(historicalOnly) || '',
+      linePath: lineGen(historicalOnly) || '',
+      forecastLinePath: fcLine,
+      cone95Path: c95,
+      cone80Path: c80,
+      sma20Path: sma20Gen(historicalOnly) || '',
+      sma50Path: sma50Gen(historicalOnly) || '',
+      bbAreaPath: bbAreaGen(historicalOnly) || '',
+      rsiPath: rsiGen(historicalOnly) || '',
+    };
+  }, [historicalOnly, combinedPoints, currentXScale, yScale, rsiYScale, mainChartHeight, margins, forecastStartIndex]);
+
+  // Compute D3 X Axis Ticks
+  const xTicks = useMemo(() => {
+    const tickCount = Math.max(4, Math.floor(containerWidth / 110));
+    const dates = currentXScale.ticks(tickCount);
+
+    // Format depending on duration
+    const formatYear = d3.timeFormat("%b '%y");
+    const formatDate = d3.timeFormat('%b %d');
+    const formatTime = d3.timeFormat('%H:%M');
+
+    return dates.map((date) => {
+      let label = formatDate(date);
+      if (timeframe === '5Y' || timeframe === 'ALL') {
+        label = formatYear(date);
+      } else if (timeframe === '1D') {
+        label = formatTime(date);
+      }
+      return {
+        x: currentXScale(date),
+        label,
+        date,
+      };
+    });
+  }, [currentXScale, containerWidth, timeframe]);
+
+  // Compute D3 Y Axis Ticks (Price)
+  const yTicks = useMemo(() => {
+    const ticks = yScale.ticks(6);
+    return ticks.map((price) => ({
+      y: yScale(price),
+      label: `$${price.toFixed(price < 10 ? 2 : 1)}`,
+      price,
+    }));
+  }, [yScale]);
+
+  // Interactive Hover Handler using D3 Bisector
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!svgRef.current || combinedPoints.length === 0) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    const pointerX = e.clientX - rect.left;
+    const pointerY = e.clientY - rect.top;
+
+    if (pointerX < margins.left || pointerX > containerWidth - margins.right) {
+      setHoveredPoint(null);
+      setHoverCoords(null);
+      return;
+    }
+
+    // Invert X position to Date
+    const hoveredDate = currentXScale.invert(pointerX);
+
+    // Find nearest point via D3 Bisector
+    const bisectDate = d3.bisector((d: ParsedPoint) => d.parsedDate).center;
+    const idx = bisectDate(combinedPoints, hoveredDate);
+    const point = combinedPoints[idx];
+
+    if (point) {
+      setHoveredPoint(point);
+      setHoverCoords({
+        x: currentXScale(point.parsedDate),
+        y: yScale(point.estimatedPrice || point.close),
+      });
+    }
+  };
+
+  const handlePointerLeave = () => {
+    setHoveredPoint(null);
+    setHoverCoords(null);
+  };
+
+  // AI Chart Diagnosis Handler
+  const handleExplainChartClick = async () => {
+    setIsExplaining(true);
+    try {
+      const res = await api.explainChart(symbol, chartType, timeframe);
+      setChartExplanation(res.text);
+      addNotification('success', 'Chart Analysis Ready', `AI has diagnosed ${symbol} chart dynamics.`);
+    } catch (err) {
+      console.error(err);
+      addNotification('error', 'Analysis Error', 'Failed to generate chart explanation.');
+    } finally {
+      setIsExplaining(false);
+    }
+  };
+
+  // Dynamic candle width calculation taking zoom into account
+  const candleBarWidth = useMemo(() => {
+    if (combinedPoints.length === 0) return 6;
+    const count = Math.max(1, historicalOnly.length);
+    const availableWidth = (containerWidth - margins.left - margins.right) * zoomTransform.k;
+    const raw = (availableWidth / count) * 0.72;
+    return Math.max(2, Math.min(26, raw));
+  }, [combinedPoints.length, historicalOnly.length, containerWidth, margins, zoomTransform.k]);
+
+  // Active Point to inspect (hovered point or latest historical point)
+  const inspectPoint = hoveredPoint || (historicalOnly.length > 0 ? historicalOnly[historicalOnly.length - 1] : null);
+
+  return (
+    <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xl relative flex flex-col gap-4">
+      {/* 1. Header Toolbar: Mode Selector, Timeframes, Indicators, Backend Sync Status */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800/80 pb-4">
+        {/* Left: Chart Mode & Technical Indicator Toggles */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Chart Type Selector (Candlestick / Area / Line) */}
+          <div className="flex items-center bg-neutral-950 p-1 rounded-xl border border-neutral-800 shadow-inner">
+            <button
+              id="chart-mode-candlestick-btn"
+              onClick={() => setChartType('candlestick')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                chartType === 'candlestick'
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+              title="D3 Candlestick OHLC Chart"
+            >
+              <CandleIcon className="w-3.5 h-3.5" />
+              <span>Candles</span>
+            </button>
+            <button
+              id="chart-mode-area-btn"
+              onClick={() => setChartType('area')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                chartType === 'area'
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+              title="D3 Gradient Area Chart"
+            >
+              <AreaIcon className="w-3.5 h-3.5" />
+              <span>Area</span>
+            </button>
+            <button
+              id="chart-mode-line-btn"
+              onClick={() => setChartType('line')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                chartType === 'line'
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+              title="D3 Technical Line Chart"
+            >
+              <LineIcon className="w-3.5 h-3.5" />
+              <span>Line</span>
+            </button>
+          </div>
+
+          {/* D3 Indicator Pills */}
+          <div className="hidden sm:flex items-center gap-1 bg-neutral-950 p-1 rounded-xl border border-neutral-800 text-xs">
+            <button
+              id="toggle-sma20-btn"
+              onClick={() => toggleIndicator('sma20')}
+              className={`px-2 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                indicators.sma20
+                  ? 'bg-blue-500/20 text-blue-400 border border-blue-500/40 font-semibold'
+                  : 'text-neutral-400 hover:text-neutral-200'
+              }`}
+            >
+              SMA 20
+            </button>
+            <button
+              id="toggle-sma50-btn"
+              onClick={() => toggleIndicator('sma50')}
+              className={`px-2 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                indicators.sma50
+                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold'
+                  : 'text-neutral-400 hover:text-neutral-200'
+              }`}
+            >
+              SMA 50
+            </button>
+            <button
+              id="toggle-bollinger-btn"
+              onClick={() => toggleIndicator('bollinger')}
+              className={`px-2 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                indicators.bollinger
+                  ? 'bg-purple-500/20 text-purple-400 border border-purple-500/40 font-semibold'
+                  : 'text-neutral-400 hover:text-neutral-200'
+              }`}
+            >
+              Bollinger
+            </button>
+            <button
+              id="toggle-volume-btn"
+              onClick={() => toggleIndicator('volume')}
+              className={`px-2 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                indicators.volume
+                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 font-semibold'
+                  : 'text-neutral-400 hover:text-neutral-200'
+              }`}
+            >
+              Volume
+            </button>
+            <button
+              id="toggle-rsi-btn"
+              onClick={() => toggleIndicator('rsi')}
+              className={`px-2 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                indicators.rsi
+                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-semibold'
+                  : 'text-neutral-400 hover:text-neutral-200'
+              }`}
+            >
+              RSI (14)
+            </button>
+          </div>
+        </div>
+
+        {/* Right: Timeframe Switcher & Zoom / AI Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Timeframe Presets */}
+          <div className="flex items-center bg-neutral-950 p-1 rounded-xl border border-neutral-800 text-xs">
+            {(['1W', '1M', '3M', '6M', '1Y', '5Y', 'ALL'] as TimeFrame[]).map((tf) => (
+              <button
+                key={tf}
+                id={`timeframe-${tf.toLowerCase()}-btn`}
+                onClick={() => setTimeframe(tf)}
+                className={`px-2.5 py-1 rounded-lg font-mono text-xs transition-all ${
+                  timeframe === tf
+                    ? 'bg-neutral-800 text-white font-bold shadow-sm'
+                    : 'text-neutral-400 hover:text-neutral-200'
+                }`}
+              >
+                {tf}
+              </button>
+            ))}
+          </div>
+
+          {/* D3 Zoom Controls */}
+          <div className="flex items-center gap-0.5 bg-neutral-950 p-1 rounded-xl border border-neutral-800">
+            <button
+              onClick={() => handleZoomBy(1.3)}
+              className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+              title="Zoom In (+)"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => handleZoomBy(0.75)}
+              className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+              title="Zoom Out (-)"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            {zoomTransform.k !== 1 && (
+              <button
+                onClick={handleResetZoom}
+                className="px-1.5 py-0.5 rounded text-[10px] font-mono text-cyan-400 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 flex items-center gap-1 transition-all"
+                title="Reset Zoom Scale (1x)"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+
+          {/* Backend API Refresh Button */}
+          <button
+            onClick={() => fetchHistoricalDataFromAPI()}
+            disabled={isFetchingBackend}
+            className="p-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white transition-all disabled:opacity-50"
+            title="Refresh Historical Performance Data from Backend API (/api/stocks/:symbol/history)"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetchingBackend ? 'animate-spin text-blue-400' : ''}`} />
+          </button>
+
+          {/* AI Explain My Chart Button */}
+          <button
+            onClick={handleExplainChartClick}
+            disabled={isExplaining}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-blue-500/20 transition-all disabled:opacity-50"
+          >
+            <Sparkles className={`w-3.5 h-3.5 ${isExplaining ? 'animate-spin' : ''}`} />
+            <span className="hidden md:inline">{isExplaining ? 'Diagnosing...' : 'Explain Chart'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 2. Real-Time HUD / D3 Bisector Data Ribbon */}
+      <div className="flex flex-wrap items-center justify-between text-xs font-mono bg-neutral-950/80 p-3 rounded-xl border border-neutral-800/80 gap-3">
+        {inspectPoint ? (
+          <>
+            {/* Left: Timestamp & OHLC */}
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-neutral-400 font-semibold flex items-center gap-1">
+                <Calendar className="w-3 h-3 text-blue-400" />
+                {inspectPoint.timestamp}
+              </span>
+
+              {inspectPoint.isForecast ? (
+                <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px] font-bold animate-pulse">
+                  AI PROJECTION POINT
+                </span>
+              ) : (
+                <>
+                  <span className="text-neutral-300">
+                    O: <span className="text-white font-semibold">${inspectPoint.open?.toFixed(2)}</span>
+                  </span>
+                  <span className="text-neutral-300">
+                    H: <span className="text-emerald-400 font-semibold">${inspectPoint.high?.toFixed(2)}</span>
+                  </span>
+                  <span className="text-neutral-300">
+                    L: <span className="text-rose-400 font-semibold">${inspectPoint.low?.toFixed(2)}</span>
+                  </span>
+                  <span className="text-neutral-300">
+                    C: <span className="text-white font-bold">${inspectPoint.close.toFixed(2)}</span>
+                  </span>
+                  {inspectPoint.changePercent !== undefined && (
+                    <span
+                      className={`font-bold ${
+                        inspectPoint.changePercent >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {inspectPoint.changePercent >= 0 ? '+' : ''}
+                      {inspectPoint.changePercent.toFixed(2)}%
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Right: Technicals or Confidence Intervals */}
+            <div className="flex flex-wrap items-center gap-3 text-neutral-400 text-[11px]">
+              {inspectPoint.isForecast ? (
+                <>
+                  <span className="text-cyan-400 font-bold">
+                    Target: ${inspectPoint.estimatedPrice?.toFixed(2)}
+                  </span>
+                  <span className="text-neutral-300">
+                    80% CI: ${inspectPoint.lowerBand80?.toFixed(2)} - ${inspectPoint.upperBand80?.toFixed(2)}
+                  </span>
+                  <span className="text-neutral-300">
+                    95% CI: ${inspectPoint.lowerBand95?.toFixed(2)} - ${inspectPoint.upperBand95?.toFixed(2)}
+                  </span>
+                </>
+              ) : (
+                <>
+                  {indicators.sma20 && inspectPoint.sma20 && (
+                    <span className="text-blue-400">SMA20: ${inspectPoint.sma20.toFixed(2)}</span>
+                  )}
+                  {indicators.sma50 && inspectPoint.sma50 && (
+                    <span className="text-amber-400">SMA50: ${inspectPoint.sma50.toFixed(2)}</span>
+                  )}
+                  {indicators.rsi && inspectPoint.rsi && (
+                    <span
+                      className={`font-semibold ${
+                        inspectPoint.rsi >= 70 ? 'text-rose-400' : inspectPoint.rsi <= 30 ? 'text-emerald-400' : 'text-neutral-300'
+                      }`}
+                    >
+                      RSI: {inspectPoint.rsi.toFixed(1)}
+                    </span>
+                  )}
+                  {indicators.volume && inspectPoint.volume !== undefined && (
+                    <span>Vol: {(inspectPoint.volume / 1e6).toFixed(1)}M</span>
+                  )}
+                </>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="flex items-center justify-between w-full text-neutral-400 text-xs">
+            <span className="flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5 text-blue-400" />
+              Interactive D3 Canvas: Drag to pan, scroll to zoom, hover for price inspection
+            </span>
+            <span className="text-neutral-500 font-mono">D3.js v7 Core Engine</span>
+          </div>
+        )}
+      </div>
+
+      {/* 3. D3 Main Interactive Canvas Stage */}
+      <div
+        ref={containerRef}
+        className="w-full relative select-none cursor-crosshair overflow-hidden rounded-xl bg-neutral-950/90 border border-neutral-800/80 shadow-inner"
+      >
+        <svg
+          ref={svgRef}
+          width={containerWidth}
+          height={totalHeight}
+          className="block w-full h-auto"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
+          <defs>
+            {/* Area Gradient for Bullish / Bearish */}
+            <linearGradient id="d3AreaGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0%"
+                stopColor={performanceStats?.isPositive ? '#10b981' : '#3b82f6'}
+                stopOpacity="0.35"
+              />
+              <stop
+                offset="50%"
+                stopColor={performanceStats?.isPositive ? '#10b981' : '#3b82f6'}
+                stopOpacity="0.10"
+              />
+              <stop
+                offset="100%"
+                stopColor={performanceStats?.isPositive ? '#10b981' : '#3b82f6'}
+                stopOpacity="0.0"
+              />
+            </linearGradient>
+
+            {/* AI Prediction Cone 95% Interval */}
+            <linearGradient id="d3Cone95" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.15" />
+              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.05" />
+            </linearGradient>
+
+            {/* AI Prediction Cone 80% Interval */}
+            <linearGradient id="d3Cone80" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.10" />
+            </linearGradient>
+
+            {/* Bollinger Band Cloud */}
+            <linearGradient id="d3BollingerGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#a855f7" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#a855f7" stopOpacity="0.03" />
+            </linearGradient>
+
+            {/* Clip path for zoomed content area */}
+            <clipPath id="chart-area-clip">
+              <rect
+                x={margins.left}
+                y={margins.top}
+                width={Math.max(0, containerWidth - margins.left - margins.right)}
+                height={mainChartHeight - margins.top - margins.bottom}
+              />
+            </clipPath>
+          </defs>
+
+          {/* Horizontal Gridlines & Price Ticks */}
+          <g className="y-gridlines" opacity="0.6">
+            {yTicks.map(({ y, label, price }) => (
+              <g key={`y-tick-${price}`}>
+                <line
+                  x1={margins.left}
+                  y1={y}
+                  x2={containerWidth - margins.right}
+                  y2={y}
+                  stroke="#262626"
+                  strokeDasharray="3 3"
+                  strokeWidth="1"
+                />
+                <text
+                  x={containerWidth - margins.right + 8}
+                  y={y + 3.5}
+                  fill="#737373"
+                  fontSize="10"
+                  fontFamily="monospace"
+                >
+                  {label}
+                </text>
+              </g>
+            ))}
+          </g>
+
+          {/* Vertical Gridlines & Date Ticks */}
+          <g className="x-gridlines" opacity="0.6">
+            {xTicks.map(({ x, label }, idx) => {
+              if (x < margins.left || x > containerWidth - margins.right) return null;
+              return (
+                <g key={`x-tick-${idx}`}>
+                  <line
+                    x1={x}
+                    y1={margins.top}
+                    x2={x}
+                    y2={mainChartHeight - margins.bottom}
+                    stroke="#262626"
+                    strokeDasharray="3 3"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={x}
+                    y={mainChartHeight - margins.bottom + 18}
+                    fill="#737373"
+                    fontSize="10"
+                    fontFamily="monospace"
+                    textAnchor="middle"
+                  >
+                    {label}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+
+          {/* CLIPPED PLOT AREA: Candlesticks, Area, Lines, Forecasts */}
+          <g clipPath="url(#chart-area-clip)">
+            {/* 1. Volume Sub-Bars */}
+            {indicators.volume && (
+              <g className="volume-bars">
+                {historicalOnly.map((p, i) => {
+                  if (!p.volume) return null;
+                  const x = currentXScale(p.parsedDate);
+                  if (x < margins.left - 20 || x > containerWidth - margins.right + 20) return null;
+                  const volH = Math.max(2, (mainChartHeight - margins.bottom) - volScale(p.volume));
+                  const y = (mainChartHeight - margins.bottom) - volH;
+                  const isUp = p.close >= (p.open ?? p.close);
+                  return (
+                    <rect
+                      key={`vol-${i}`}
+                      x={x - candleBarWidth / 2}
+                      y={y}
+                      width={candleBarWidth}
+                      height={volH}
+                      fill={isUp ? '#10b981' : '#f43f5e'}
+                      opacity={0.3}
+                      rx={0.5}
+                    />
+                  );
+                })}
+              </g>
+            )}
+
+            {/* 2. Bollinger Bands Ribbon */}
+            {indicators.bollinger && bbAreaPath && (
+              <path d={bbAreaPath} fill="url(#d3BollingerGradient)" stroke="#a855f7" strokeWidth="0.8" strokeDasharray="3 2" opacity="0.7" />
+            )}
+
+            {/* 3. Area Chart Mode */}
+            {chartType === 'area' && areaPath && (
+              <g className="d3-area-layer">
+                <path d={areaPath} fill="url(#d3AreaGradient)" />
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke={performanceStats?.isPositive ? '#10b981' : '#3b82f6'}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
+
+            {/* 4. Line Chart Mode */}
+            {chartType === 'line' && linePath && (
+              <path
+                d={linePath}
+                fill="none"
+                stroke="#3b82f6"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            )}
+
+            {/* 5. Candlestick Chart Mode (D3 OHLC Bars) */}
+            {chartType === 'candlestick' && (
+              <g className="d3-candlestick-layer">
+                {historicalOnly.map((p, i) => {
+                  const x = currentXScale(p.parsedDate);
+                  // Viewport culling for 60fps performance
+                  if (x < margins.left - 30 || x > containerWidth - margins.right + 30) return null;
+
+                  const highY = yScale(p.high);
+                  const lowY = yScale(p.low);
+                  const openY = yScale(p.open ?? p.close);
+                  const closeY = yScale(p.close);
+                  const isUp = p.close >= (p.open ?? p.close);
+                  const color = isUp ? '#10b981' : '#f43f5e';
+                  const bodyTop = Math.min(openY, closeY);
+                  const bodyHeight = Math.max(1.5, Math.abs(closeY - openY));
+
+                  return (
+                    <g key={`d3-candle-${i}`} className="candle-group">
+                      {/* High-Low Wick */}
+                      <line
+                        x1={x}
+                        y1={highY}
+                        x2={x}
+                        y2={lowY}
+                        stroke={color}
+                        strokeWidth={Math.max(1, candleBarWidth > 6 ? 1.5 : 1)}
+                      />
+                      {/* Real Body */}
+                      <rect
+                        x={x - candleBarWidth / 2}
+                        y={bodyTop}
+                        width={candleBarWidth}
+                        height={bodyHeight}
+                        fill={color}
+                        stroke={color}
+                        strokeWidth="0.5"
+                        rx="1"
+                      />
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+
+            {/* 6. Technical Moving Averages */}
+            {indicators.sma20 && sma20Path && (
+              <path
+                d={sma20Path}
+                fill="none"
+                stroke="#60a5fa"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
+            )}
+            {indicators.sma50 && sma50Path && (
+              <path
+                d={sma50Path}
+                fill="none"
+                stroke="#f59e0b"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
+            )}
+
+            {/* 7. AI Prediction Confidence Cones */}
+            {cone95Path && <path d={cone95Path} fill="url(#d3Cone95)" />}
+            {cone80Path && <path d={cone80Path} fill="url(#d3Cone80)" />}
+
+            {/* 8. AI Forecast Line */}
+            {forecastLinePath && (
+              <path
+                d={forecastLinePath}
+                fill="none"
+                stroke="#06b6d4"
+                strokeWidth="2.5"
+                strokeDasharray="5 3"
+                strokeLinecap="round"
+              />
+            )}
+
+            {/* Dividing Line at Forecast Origin */}
+            {forecastStartIndex > 0 && combinedPoints.length > historicalOnly.length && (
+              <g className="projection-origin">
+                <line
+                  x1={currentXScale(combinedPoints[forecastStartIndex].parsedDate)}
+                  y1={margins.top}
+                  x2={currentXScale(combinedPoints[forecastStartIndex].parsedDate)}
+                  y2={mainChartHeight - margins.bottom}
+                  stroke="#06b6d4"
+                  strokeDasharray="4 4"
+                  strokeWidth="1.5"
+                  opacity="0.8"
+                />
+                <text
+                  x={currentXScale(combinedPoints[forecastStartIndex].parsedDate) + 6}
+                  y={margins.top + 14}
+                  fill="#06b6d4"
+                  fontSize="9"
+                  fontFamily="monospace"
+                  fontWeight="bold"
+                >
+                  AI PROJECTION ORIGIN →
+                </text>
+              </g>
+            )}
+          </g>
+
+          {/* D3 RSI OSCILLATOR SUB-PANEL */}
+          {indicators.rsi && (
+            <g className="rsi-subpanel" transform={`translate(0, ${mainChartHeight + rsiGap})`}>
+              {/* Background */}
+              <rect
+                x={margins.left}
+                y={margins.top}
+                width={containerWidth - margins.left - margins.right}
+                height={rsiPanelHeight}
+                fill="#0a0a0a"
+                rx="4"
+                stroke="#262626"
+                strokeWidth="1"
+              />
+
+              {/* 70 Overbought Threshold */}
+              <line
+                x1={margins.left}
+                y1={margins.top + rsiPanelHeight * 0.3}
+                x2={containerWidth - margins.right}
+                y2={margins.top + rsiPanelHeight * 0.3}
+                stroke="#f43f5e"
+                strokeDasharray="3 3"
+                strokeWidth="1"
+                opacity="0.7"
+              />
+              <text
+                x={containerWidth - margins.right + 8}
+                y={margins.top + rsiPanelHeight * 0.3 + 3.5}
+                fill="#f43f5e"
+                fontSize="9"
+                fontFamily="monospace"
+              >
+                70
+              </text>
+
+              {/* 30 Oversold Threshold */}
+              <line
+                x1={margins.left}
+                y1={margins.top + rsiPanelHeight * 0.7}
+                x2={containerWidth - margins.right}
+                y2={margins.top + rsiPanelHeight * 0.7}
+                stroke="#10b981"
+                strokeDasharray="3 3"
+                strokeWidth="1"
+                opacity="0.7"
+              />
+              <text
+                x={containerWidth - margins.right + 8}
+                y={margins.top + rsiPanelHeight * 0.7 + 3.5}
+                fill="#10b981"
+                fontSize="9"
+                fontFamily="monospace"
+              >
+                30
+              </text>
+
+              {/* RSI Curve */}
+              {rsiPath && (
+                <path
+                  d={rsiPath}
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              )}
+              <text
+                x={margins.left + 8}
+                y={margins.top + 14}
+                fill="#a3a3a3"
+                fontSize="10"
+                fontFamily="sans-serif"
+                fontWeight="bold"
+              >
+                RSI (14-Period Momentum)
+              </text>
+            </g>
+          )}
+
+          {/* D3 INTERACTIVE CROSSHAIR & HOVER POINTER */}
+          {hoverCoords && hoveredPoint && (
+            <g className="d3-crosshair-layer" pointerEvents="none">
+              {/* Vertical Guide Line */}
+              <line
+                x1={hoverCoords.x}
+                y1={margins.top}
+                x2={hoverCoords.x}
+                y2={totalHeight - margins.bottom}
+                stroke="#94a3b8"
+                strokeDasharray="3 3"
+                strokeWidth="1"
+                opacity="0.75"
+              />
+
+              {/* Horizontal Guide Line across Price Axis */}
+              {hoverCoords.y <= mainChartHeight - margins.bottom && (
+                <line
+                  x1={margins.left}
+                  y1={hoverCoords.y}
+                  x2={containerWidth - margins.right}
+                  y2={hoverCoords.y}
+                  stroke="#94a3b8"
+                  strokeDasharray="3 3"
+                  strokeWidth="1"
+                  opacity="0.75"
+                />
+              )}
+
+              {/* Snapping Indicator Circle */}
+              <circle
+                cx={hoverCoords.x}
+                cy={hoverCoords.y}
+                r="4.5"
+                fill="#ffffff"
+                stroke={hoveredPoint.isForecast ? '#06b6d4' : '#3b82f6'}
+                strokeWidth="2.5"
+              />
+
+              {/* Snapped Price Badge on Y-Axis */}
+              <g transform={`translate(${containerWidth - margins.right + 2}, ${hoverCoords.y - 10})`}>
+                <rect width="58" height="20" fill="#2563eb" rx="4" />
+                <text x="29" y="14" fill="#ffffff" fontSize="10" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+                  ${(hoveredPoint.estimatedPrice || hoveredPoint.close).toFixed(2)}
+                </text>
+              </g>
+
+              {/* Snapped Date Badge on X-Axis */}
+              <g transform={`translate(${hoverCoords.x - 42}, ${mainChartHeight - margins.bottom + 4})`}>
+                <rect width="84" height="18" fill="#1e293b" stroke="#334155" rx="4" />
+                <text x="42" y="13" fill="#cbd5e1" fontSize="10" fontFamily="monospace" textAnchor="middle">
+                  {hoveredPoint.timestamp}
+                </text>
+              </g>
+            </g>
+          )}
+        </svg>
+      </div>
+
+      {/* 4. Bottom Information Strip: Backend API Connection Info & Performance Summary */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs border-t border-neutral-800/80 pt-3">
+        {/* Left: Backend API Data Status */}
+        <div className="flex items-center gap-2 text-neutral-400 font-mono text-[11px]">
+          <span className="flex items-center gap-1 text-emerald-400">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            Backend API:
+          </span>
+          <span className="text-neutral-300">/api/stocks/{symbol}/history</span>
+          {backendFetchTime && (
+            <span className="text-neutral-500">({backendFetchTime})</span>
+          )}
+          <span className="text-neutral-500">•</span>
+          <span className="text-neutral-400">{filteredHistory.length} historical bars rendered</span>
+        </div>
+
+        {/* Right: Period Return & High / Low Metrics */}
+        {performanceStats && (
+          <div className="flex items-center gap-4 text-xs font-mono">
+            <div>
+              <span className="text-neutral-500 text-[11px] mr-1">Period Return:</span>
+              <span
+                className={`font-bold ${
+                  performanceStats.isPositive ? 'text-emerald-400' : 'text-rose-400'
+                }`}
+              >
+                {performanceStats.isPositive ? '+' : ''}
+                {performanceStats.changePercent.toFixed(2)}% (${performanceStats.change.toFixed(2)})
+              </span>
+            </div>
+            <div className="hidden sm:block">
+              <span className="text-neutral-500 text-[11px] mr-1">Range:</span>
+              <span className="text-neutral-300">
+                ${performanceStats.periodLow.toFixed(2)} - ${performanceStats.periodHigh.toFixed(2)}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 5. AI Chart Diagnostic Drawer */}
+      {chartExplanation && (
+        <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-500/30 text-neutral-200 text-xs space-y-2 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 font-semibold text-blue-300">
+              <Sparkles className="w-4 h-4 text-blue-400" />
+              <span>NEXORA AI D3 Technical Diagnostic</span>
+            </div>
+            <button
+              onClick={() => setChartExplanation(null)}
+              className="text-neutral-400 hover:text-white text-xs px-2 py-0.5 rounded bg-neutral-800"
+            >
+              Dismiss
+            </button>
+          </div>
+          <p className="leading-relaxed whitespace-pre-line text-neutral-300 font-sans">
+            {chartExplanation}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
