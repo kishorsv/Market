@@ -18,30 +18,54 @@ import {
   generateFullStockReport,
 } from './server/geminiService';
 import { ModelType, PredictionHorizon, BacktestConfig } from './src/types/stock';
-import { initDatabase } from './server/db/marketplaceDb';
+import { initDatabase, checkDatabaseHealth, closeDatabase } from './server/db/marketplaceDb';
 import { marketplaceRouter } from './server/routes/marketplaceRoutes';
 
+// Global Process Exception and Rejection Handling
+process.on('uncaughtException', (err) => {
+  console.error('[NEXORA AI] Uncaught exception:', err?.message || err);
+});
+
+process.on('unhandledRejection', (reason: any) => {
+  console.error('[NEXORA AI] Unhandled promise rejection:', reason?.message || reason);
+});
+
 async function startServer() {
-  // Initialize SQLite database and seed initial catalog
+  // Initialize SQLite database and seed initial catalog with error tolerance
   try {
     initDatabase();
     console.log('[Marketplace] Database initialized and verified.');
-  } catch (dbErr) {
-    console.error('[Marketplace] DB initialization error:', dbErr);
+  } catch (dbErr: any) {
+    console.warn('[Marketplace] DB initialization notice:', dbErr?.message || dbErr);
   }
 
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
+  const HOST = '0.0.0.0';
+  const NODE_ENV = process.env.NODE_ENV || 'development';
 
   app.use(express.json());
 
+  // 1. Lightweight root health check (unauthenticated for Render/Kubernetes/monitoring)
+  app.get('/health', (req, res) => {
+    res.status(200).json({
+      status: 'ok',
+      service: 'NEXORA AI',
+    });
+  });
+
+  // Health check endpoint under /api
+  app.get('/api/health', (req, res) => {
+    res.status(200).json({
+      status: 'ok',
+      service: 'NEXORA AI',
+      database: checkDatabaseHealth() ? 'connected' : 'degraded',
+      time: new Date().toISOString(),
+    });
+  });
+
   // Mount Marketplace API routes
   app.use('/api', marketplaceRouter);
-
-  // Health check endpoint
-  app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', time: new Date().toISOString() });
-  });
 
   // 1. Stock Search & Catalog
   app.get('/api/stocks/search', (req, res) => {
@@ -484,8 +508,20 @@ Provide concise insights on:
     }
   });
 
+  // Global API error-handling middleware (prevents unhandled route crashes and sanitizes errors)
+  app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    console.error('[NEXORA AI] API handler error:', err?.message || err);
+    if (res.headersSent) {
+      return next(err);
+    }
+    res.status(err.status || 500).json({
+      error: NODE_ENV === 'production' ? 'An internal server error occurred.' : (err?.message || 'Internal Server Error'),
+    });
+  });
+
   // Vite middleware for development vs static production serving
-  if (process.env.NODE_ENV !== 'production') {
+  const isProduction = NODE_ENV === 'production' || Boolean(process.env.RENDER) || Boolean(process.env.VERCEL);
+  if (!isProduction) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -499,11 +535,59 @@ Provide concise insights on:
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[NEXORA AI] Full-stack server running on http://localhost:${PORT}`);
+  // Bind to 0.0.0.0 and dynamic environment PORT
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`[NEXORA AI] Server started successfully`);
+    console.log(`[NEXORA AI] Port: ${PORT}`);
+    console.log(`[NEXORA AI] Host: ${HOST}`);
+    console.log(`[NEXORA AI] Environment: ${NODE_ENV}`);
+
+    // Trigger non-blocking pre-warming
+    triggerBackgroundPrewarming();
   });
+
+  // Handle server port conflicts and unexpected socket binding errors
+  server.on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`[NEXORA AI] Port ${PORT} is already in use. Ensure no other instance is running.`);
+    } else {
+      console.error('[NEXORA AI] Server network error:', err?.message || err);
+    }
+  });
+
+  // Non-blocking background pre-warming of critical caches
+  function triggerBackgroundPrewarming() {
+    setTimeout(() => {
+      try {
+        console.log('[NEXORA AI] Initiating non-blocking cache pre-warming...');
+        const catalogCount = STOCKS_CATALOG.length;
+        const dbStatus = checkDatabaseHealth();
+        console.log(`[NEXORA AI] Pre-warming complete (Catalog: ${catalogCount} assets, DB: ${dbStatus ? 'healthy' : 'pending'})`);
+      } catch (warmErr: any) {
+        console.warn('[NEXORA AI] Non-fatal pre-warming notice:', warmErr?.message || warmErr);
+      }
+    }, 150);
+  }
+
+  // Graceful termination handling
+  const handleShutdown = (signal: string) => {
+    console.log(`[NEXORA AI] Received ${signal}. Initiating graceful shutdown...`);
+    server.close(() => {
+      console.log('[NEXORA AI] HTTP server closed cleanly.');
+      closeDatabase();
+      process.exit(0);
+    });
+
+    setTimeout(() => {
+      console.error('[NEXORA AI] Force-closing after timeout.');
+      process.exit(1);
+    }, 5000).unref();
+  };
+
+  process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+  process.on('SIGINT', () => handleShutdown('SIGINT'));
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start server:', err);
+  console.error('[NEXORA AI] Critical failure starting server:', err?.message || err);
 });

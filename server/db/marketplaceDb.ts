@@ -3,22 +3,78 @@ import path from 'path';
 import fs from 'fs';
 import bcrypt from 'bcryptjs';
 
-const DB_PATH = path.join(process.cwd(), 'market.db');
+function resolveDatabasePath(): string {
+  const envUrl = process.env.DATABASE_URL || process.env.DATABASE_PATH;
+  if (envUrl) {
+    // Strip common URI prefixes like 'file:' or 'sqlite:'
+    const cleaned = envUrl.replace(/^(sqlite:|file:\/\/|file:)/, '');
+    return path.isAbsolute(cleaned) ? cleaned : path.resolve(process.cwd(), cleaned);
+  }
+  return path.join(process.cwd(), 'market.db');
+}
+
+const DB_PATH = resolveDatabasePath();
 
 export let db: DatabaseSync;
 
-export function initDatabase() {
-  db = new DatabaseSync(DB_PATH);
+export function checkDatabaseHealth(): boolean {
+  try {
+    if (!db) return false;
+    const res = db.prepare('SELECT 1 as alive').get() as any;
+    return Boolean(res && res.alive === 1);
+  } catch {
+    return false;
+  }
+}
 
-  // Enable WAL mode and foreign keys for high performance and integrity
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
-  `);
+export function closeDatabase(): void {
+  try {
+    if (db) {
+      db.close();
+      console.log('[Marketplace DB] Database connection closed cleanly.');
+    }
+  } catch (err: any) {
+    console.warn('[Marketplace DB] Error closing database connection:', err?.message || err);
+  }
+}
 
-  createTables();
-  seedInitialData();
-  return db;
+export function initDatabase(maxRetries = 3, retryDelayMs = 150): DatabaseSync {
+  let attempt = 0;
+  let lastError: any = null;
+
+  while (attempt < maxRetries) {
+    attempt++;
+    try {
+      // Ensure the parent directory exists
+      const dbDir = path.dirname(DB_PATH);
+      if (!fs.existsSync(dbDir)) {
+        fs.mkdirSync(dbDir, { recursive: true });
+      }
+
+      db = new DatabaseSync(DB_PATH);
+
+      // Enable WAL mode and foreign keys for high performance and integrity
+      db.exec(`
+        PRAGMA journal_mode = WAL;
+        PRAGMA foreign_keys = ON;
+        PRAGMA busy_timeout = 5000;
+      `);
+
+      createTables();
+      seedInitialData();
+      return db;
+    } catch (err: any) {
+      lastError = err;
+      console.warn(`[Marketplace DB] Database connection attempt ${attempt}/${maxRetries} failed:`, err?.message || err);
+      if (attempt < maxRetries) {
+        const sleepDuration = retryDelayMs * attempt;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, sleepDuration);
+      }
+    }
+  }
+
+  console.error('[Marketplace DB] CRITICAL: Could not connect to database after maximum retries. Running in degraded state.');
+  throw lastError;
 }
 
 function createTables() {
