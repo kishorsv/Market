@@ -41,7 +41,15 @@ interface ParsedPoint extends PricePoint {
   lowerBand80?: number;
   upperBand95?: number;
   lowerBand95?: number;
+  volMA20?: number;
 }
+
+const formatVolume = (v: number): string => {
+  if (v >= 1e9) return `${(v / 1e9).toFixed(2)}B`;
+  if (v >= 1e6) return `${(v / 1e6).toFixed(1)}M`;
+  if (v >= 1e3) return `${(v / 1e3).toFixed(0)}K`;
+  return `${Math.round(v)}`;
+};
 
 export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
   history: propHistory,
@@ -68,6 +76,9 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
   // AI Explain Chart modal state
   const [isExplaining, setIsExplaining] = useState(false);
   const [chartExplanation, setChartExplanation] = useState<string | null>(null);
+
+  // Volume Overlay settings
+  const [showVolMA, setShowVolMA] = useState<boolean>(true);
 
   // SVG & Container Dimensions
   const containerRef = useRef<HTMLDivElement>(null);
@@ -151,13 +162,20 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
 
   // Prepare points with parsed Date objects and attached forecast points
   const combinedPoints: ParsedPoint[] = useMemo(() => {
-    const points: ParsedPoint[] = filteredHistory.map((h) => {
+    const points: ParsedPoint[] = filteredHistory.map((h, idx) => {
       // Add T00:00:00 to avoid timezone offset
       const dateStr = h.timestamp.includes('T') ? h.timestamp : `${h.timestamp}T00:00:00`;
+      // Calculate 20-period Volume Moving Average
+      const windowStart = Math.max(0, idx - 19);
+      const slice = filteredHistory.slice(windowStart, idx + 1);
+      const sumVol = slice.reduce((acc, curr) => acc + (curr.volume || 0), 0);
+      const volMA20 = Math.round(sumVol / slice.length);
+
       return {
         ...h,
         parsedDate: new Date(dateStr),
         isForecast: false,
+        volMA20,
       };
     });
 
@@ -236,7 +254,10 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
 
   // Layout Dimensions
   const margins = { top: 20, right: 65, bottom: 28, left: 16 };
-  const mainChartHeight = 340;
+  const mainChartHeight = 360;
+  const volumeOverlayHeight = 78;
+  const volumeBaseY = mainChartHeight - margins.bottom;
+  const volumeTopY = volumeBaseY - volumeOverlayHeight;
   const rsiPanelHeight = indicators.rsi ? 90 : 0;
   const rsiGap = indicators.rsi ? 16 : 0;
   const totalHeight = mainChartHeight + rsiPanelHeight + rsiGap + margins.top + margins.bottom;
@@ -248,7 +269,7 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
       return {
         xScale: d3.scaleTime().domain([now, now]).range([margins.left, containerWidth - margins.right]),
         yScale: d3.scaleLinear().domain([0, 100]).range([mainChartHeight - margins.bottom, margins.top]),
-        volScale: d3.scaleLinear().domain([0, 1000]).range([mainChartHeight - margins.bottom, mainChartHeight - margins.bottom - 60]),
+        volScale: d3.scaleLinear().domain([0, 1000]).range([volumeBaseY, volumeTopY]),
         rsiYScale: d3.scaleLinear().domain([0, 100]).range([totalHeight - margins.bottom, totalHeight - rsiPanelHeight]),
         minPrice: 0,
         maxPrice: 100,
@@ -293,11 +314,11 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
       .domain([Math.max(0, yMin - padding), yMax + padding])
       .range([mainChartHeight - margins.bottom, margins.top]);
 
-    // Volume Scale (placed at bottom 60px of main chart)
+    // Volume Scale (mapped specifically to the bottom volumeOverlayHeight px of the main chart)
     const vSc = d3
       .scaleLinear()
-      .domain([0, highestVol || 1000000])
-      .range([mainChartHeight - margins.bottom, mainChartHeight - margins.bottom - 65]);
+      .domain([0, (highestVol || 1000000) * 1.15])
+      .range([volumeBaseY, volumeTopY]);
 
     // RSI Scale
     const rSc = d3
@@ -314,7 +335,16 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
       maxPrice: yMax + padding,
       maxVol: highestVol,
     };
-  }, [combinedPoints, containerWidth, mainChartHeight, margins, totalHeight, rsiPanelHeight, rsiGap]);
+  }, [combinedPoints, containerWidth, mainChartHeight, margins, totalHeight, rsiPanelHeight, rsiGap, volumeBaseY, volumeTopY]);
+
+  // Volume Axis Ticks for Right Scale
+  const volumeTicks = useMemo(() => {
+    if (!maxVol || maxVol <= 0) return [];
+    return [
+      { val: maxVol, y: volScale(maxVol), label: formatVolume(maxVol) },
+      { val: maxVol * 0.5, y: volScale(maxVol * 0.5), label: formatVolume(maxVol * 0.5) },
+    ];
+  }, [maxVol, volScale]);
 
   // Rescaled X Scale based on D3 Zoom Transform
   const currentXScale = useMemo(() => {
@@ -370,7 +400,7 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
   };
 
   // D3 Area & Line Generators
-  const { areaPath, linePath, forecastLinePath, cone95Path, cone80Path, sma20Path, sma50Path, bbAreaPath, rsiPath } = useMemo(() => {
+  const { areaPath, linePath, forecastLinePath, cone95Path, cone80Path, sma20Path, sma50Path, bbAreaPath, rsiPath, volMAPath } = useMemo(() => {
     if (historicalOnly.length === 0) {
       return {
         areaPath: '',
@@ -382,6 +412,7 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
         sma50Path: '',
         bbAreaPath: '',
         rsiPath: '',
+        volMAPath: '',
       };
     }
 
@@ -467,6 +498,14 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
       c80 = cone80Gen(forecastSlice) || '';
     }
 
+    // 20-Period Volume Moving Average Line Generator
+    const volMAGen = d3
+      .line<ParsedPoint>()
+      .defined((d) => typeof d.volMA20 === 'number' && !isNaN(d.volMA20) && d.volMA20 > 0)
+      .x((d) => currentXScale(d.parsedDate))
+      .y((d) => volScale(d.volMA20!))
+      .curve(d3.curveMonotoneX);
+
     return {
       areaPath: areaGen(historicalOnly) || '',
       linePath: lineGen(historicalOnly) || '',
@@ -477,8 +516,9 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
       sma50Path: sma50Gen(historicalOnly) || '',
       bbAreaPath: bbAreaGen(historicalOnly) || '',
       rsiPath: rsiGen(historicalOnly) || '',
+      volMAPath: volMAGen(historicalOnly) || '',
     };
-  }, [historicalOnly, combinedPoints, currentXScale, yScale, rsiYScale, mainChartHeight, margins, forecastStartIndex]);
+  }, [historicalOnly, combinedPoints, currentXScale, yScale, rsiYScale, volScale, mainChartHeight, margins, forecastStartIndex]);
 
   // Compute D3 X Axis Ticks
   const xTicks = useMemo(() => {
@@ -577,6 +617,40 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
   // Active Point to inspect (hovered point or latest historical point)
   const inspectPoint = hoveredPoint || (historicalOnly.length > 0 ? historicalOnly[historicalOnly.length - 1] : null);
 
+  // Volume Activity metrics for inspected point
+  const volActivityStats = useMemo(() => {
+    if (!inspectPoint || inspectPoint.volume === undefined || inspectPoint.isForecast) return null;
+    const vol = inspectPoint.volume;
+    const baseAvg = inspectPoint.volMA20 || performanceStats?.avgVolume || 1;
+    const ratio = baseAvg > 0 ? vol / baseAvg : 1;
+    const pctDiff = ((vol - baseAvg) / baseAvg) * 100;
+    const turnover = inspectPoint.close ? vol * inspectPoint.close : null;
+
+    let activityLabel = 'Normal Vol';
+    let activityBadge = 'text-neutral-400 bg-neutral-800/80 border-neutral-700';
+
+    if (ratio >= 1.5) {
+      activityLabel = 'Volume Spike ⚡';
+      activityBadge = 'text-amber-300 bg-amber-500/20 border-amber-500/40 font-bold shadow-sm';
+    } else if (ratio >= 1.15) {
+      activityLabel = 'High Activity ↑';
+      activityBadge = 'text-emerald-300 bg-emerald-500/20 border-emerald-500/40 font-semibold';
+    } else if (ratio <= 0.7) {
+      activityLabel = 'Low Activity ↓';
+      activityBadge = 'text-rose-300 bg-rose-500/20 border-rose-500/40 font-semibold';
+    }
+
+    return {
+      vol,
+      baseAvg,
+      ratio,
+      pctDiff,
+      turnover,
+      activityLabel,
+      activityBadge,
+    };
+  }, [inspectPoint, performanceStats?.avgVolume]);
+
   return (
     <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xl relative flex flex-col gap-4">
       {/* 1. Header Toolbar: Mode Selector, Timeframes, Indicators, Backend Sync Status */}
@@ -664,14 +738,30 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
             <button
               id="toggle-volume-btn"
               onClick={() => toggleIndicator('volume')}
-              className={`px-2 py-1 rounded-md text-[11px] font-mono transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-mono flex items-center gap-1.5 transition-colors ${
                 indicators.volume
-                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 font-semibold'
+                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 font-semibold shadow-sm'
                   : 'text-neutral-400 hover:text-neutral-200'
               }`}
+              title="Toggle Volume Overlay at bottom of candlestick chart"
             >
-              Volume
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Vol Overlay</span>
             </button>
+            {indicators.volume && (
+              <button
+                id="toggle-vol-ma-btn"
+                onClick={() => setShowVolMA((prev) => !prev)}
+                className={`px-1.5 py-1 rounded-md text-[10px] font-mono transition-colors ${
+                  showVolMA
+                    ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold'
+                    : 'text-neutral-500 hover:text-neutral-300'
+                }`}
+                title="Toggle 20-Period Volume Moving Average Line"
+              >
+                20-MA
+              </button>
+            )}
             <button
               id="toggle-rsi-btn"
               onClick={() => toggleIndicator('rsi')}
@@ -830,8 +920,23 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
                       RSI: {inspectPoint.rsi.toFixed(1)}
                     </span>
                   )}
-                  {indicators.volume && inspectPoint.volume !== undefined && (
-                    <span>Vol: {(inspectPoint.volume / 1e6).toFixed(1)}M</span>
+                  {indicators.volume && volActivityStats && (
+                    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-neutral-900 border border-neutral-800 text-[11px]">
+                      <BarChart3 className="w-3 h-3 text-cyan-400" />
+                      <span className="text-neutral-400">Vol:</span>
+                      <span className="text-white font-bold">{formatVolume(volActivityStats.vol)}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${volActivityStats.activityBadge}`}>
+                        {volActivityStats.activityLabel}
+                      </span>
+                      <span className="text-neutral-500 hidden xl:inline">
+                        ({volActivityStats.pctDiff >= 0 ? '+' : ''}{volActivityStats.pctDiff.toFixed(1)}% vs 20MA)
+                      </span>
+                      {volActivityStats.turnover && (
+                        <span className="text-neutral-500 hidden 2xl:inline">
+                          (${formatVolume(volActivityStats.turnover)})
+                        </span>
+                      )}
+                    </div>
                   )}
                 </>
               )}
@@ -966,31 +1071,126 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
             })}
           </g>
 
+          {/* Volume Overlay Axis Ticks & Boundary Line */}
+          {indicators.volume && (
+            <g className="volume-axis-layer">
+              {/* Volume Overlay Top Boundary Line */}
+              <line
+                x1={margins.left}
+                y1={volumeTopY}
+                x2={containerWidth - margins.right}
+                y2={volumeTopY}
+                stroke="#27272a"
+                strokeDasharray="3 3"
+                strokeWidth="1"
+              />
+              <text
+                x={margins.left + 4}
+                y={volumeTopY - 4}
+                fill="#71717a"
+                fontSize="9"
+                fontFamily="monospace"
+                fontWeight="600"
+              >
+                VOL OVERLAY {showVolMA ? '(20-MA)' : ''}
+              </text>
+
+              {/* Volume Ticks & Labels on Right Margin */}
+              {volumeTicks.map((vt) => (
+                <g key={`vol-tick-${vt.val}`}>
+                  <line
+                    x1={margins.left}
+                    y1={vt.y}
+                    x2={containerWidth - margins.right}
+                    y2={vt.y}
+                    stroke="#1f2937"
+                    strokeDasharray="2 3"
+                    strokeWidth="0.75"
+                    opacity="0.6"
+                  />
+                  <text
+                    x={containerWidth - margins.right + 8}
+                    y={vt.y + 3}
+                    fill="#38bdf8"
+                    fontSize="9"
+                    fontFamily="monospace"
+                    opacity="0.8"
+                  >
+                    {vt.label}
+                  </text>
+                </g>
+              ))}
+            </g>
+          )}
+
           {/* CLIPPED PLOT AREA: Candlesticks, Area, Lines, Forecasts */}
           <g clipPath="url(#chart-area-clip)">
-            {/* 1. Volume Sub-Bars */}
+            {/* 1. Volume Overlay Sub-Bars & 20-MA Trendline */}
             {indicators.volume && (
-              <g className="volume-bars">
+              <g className="volume-overlay-bars">
+                {/* Volume Overlay Soft Background Tint */}
+                <rect
+                  x={margins.left}
+                  y={volumeTopY}
+                  width={Math.max(0, containerWidth - margins.left - margins.right)}
+                  height={volumeOverlayHeight}
+                  fill="#0c1220"
+                  fillOpacity="0.4"
+                />
+
+                {/* Individual Period Volume Activity Bars */}
                 {historicalOnly.map((p, i) => {
                   if (!p.volume) return null;
                   const x = currentXScale(p.parsedDate);
-                  if (x < margins.left - 20 || x > containerWidth - margins.right + 20) return null;
-                  const volH = Math.max(2, (mainChartHeight - margins.bottom) - volScale(p.volume));
-                  const y = (mainChartHeight - margins.bottom) - volH;
+                  if (x < margins.left - 25 || x > containerWidth - margins.right + 25) return null;
+                  const volH = Math.max(2, volumeBaseY - volScale(p.volume));
+                  const y = volumeBaseY - volH;
                   const isUp = p.close >= (p.open ?? p.close);
+                  const isHovered = hoveredPoint && hoveredPoint.timestamp === p.timestamp;
+                  const barWidth = Math.max(1.5, candleBarWidth);
+                  const fillColor = isUp
+                    ? isHovered ? 'rgba(16, 185, 129, 0.95)' : 'rgba(16, 185, 129, 0.45)'
+                    : isHovered ? 'rgba(244, 63, 94, 0.95)' : 'rgba(244, 63, 94, 0.45)';
+                  const strokeColor = isUp ? '#10b981' : '#f43f5e';
+
                   return (
-                    <rect
-                      key={`vol-${i}`}
-                      x={x - candleBarWidth / 2}
-                      y={y}
-                      width={candleBarWidth}
-                      height={volH}
-                      fill={isUp ? '#10b981' : '#f43f5e'}
-                      opacity={0.3}
-                      rx={0.5}
-                    />
+                    <g key={`vol-${i}`} className="vol-bar-group">
+                      <rect
+                        x={x - barWidth / 2}
+                        y={y}
+                        width={barWidth}
+                        height={volH}
+                        fill={fillColor}
+                        stroke={strokeColor}
+                        strokeWidth={isHovered ? 1.5 : 0.75}
+                        rx={1}
+                      />
+                      {isHovered && (
+                        <line
+                          x1={x}
+                          y1={volumeTopY}
+                          x2={x}
+                          y2={volumeBaseY}
+                          stroke={strokeColor}
+                          strokeWidth="1.5"
+                          opacity="0.8"
+                        />
+                      )}
+                    </g>
                   );
                 })}
+
+                {/* 20-Period Volume Moving Average Line */}
+                {showVolMA && volMAPath && (
+                  <path
+                    d={volMAPath}
+                    fill="none"
+                    stroke="#f59e0b"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 2"
+                    opacity="0.85"
+                  />
+                )}
               </g>
             )}
 
@@ -1259,6 +1459,16 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
                 </text>
               </g>
 
+              {/* Snapped Volume Badge on Volume Y-Axis */}
+              {indicators.volume && hoveredPoint.volume !== undefined && !hoveredPoint.isForecast && (
+                <g transform={`translate(${containerWidth - margins.right + 2}, ${volScale(hoveredPoint.volume) - 9})`}>
+                  <rect width="60" height="18" fill="#0891b2" rx="4" />
+                  <text x="30" y="13" fill="#ffffff" fontSize="9" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+                    {formatVolume(hoveredPoint.volume)}
+                  </text>
+                </g>
+              )}
+
               {/* Snapped Date Badge on X-Axis */}
               <g transform={`translate(${hoverCoords.x - 42}, ${mainChartHeight - margins.bottom + 4})`}>
                 <rect width="84" height="18" fill="#1e293b" stroke="#334155" rx="4" />
@@ -1307,6 +1517,12 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
                 ${performanceStats.periodLow.toFixed(2)} - ${performanceStats.periodHigh.toFixed(2)}
               </span>
             </div>
+            {performanceStats.avgVolume > 0 && (
+              <div className="hidden md:block">
+                <span className="text-neutral-500 text-[11px] mr-1">Avg Vol:</span>
+                <span className="text-neutral-300 font-semibold">{formatVolume(performanceStats.avgVolume)}</span>
+              </div>
+            )}
           </div>
         )}
       </div>
