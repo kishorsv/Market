@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, forwardRef, useImperativeHandle } from 'react';
 import * as d3 from 'd3';
 import { useApp } from '../../context/AppContext';
 import { PricePoint, PredictionPoint, TimeFrame, ChartType } from '../../types/stock';
@@ -23,7 +23,13 @@ import {
   Layers,
   HelpCircle,
   Maximize2,
+  Download,
 } from 'lucide-react';
+
+export interface ChartExportHandle {
+  downloadPNG: () => Promise<void>;
+  isExporting: boolean;
+}
 
 export interface D3ChartProps {
   history?: PricePoint[];
@@ -51,12 +57,13 @@ const formatVolume = (v: number): string => {
   return `${Math.round(v)}`;
 };
 
-export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
+export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProps>(({
   history: propHistory,
   forecastPoints = [],
   symbol,
   currency = 'USD',
-}) => {
+  onExplainChart,
+}, ref) => {
   const {
     timeframe,
     setTimeframe,
@@ -79,6 +86,9 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
 
   // Volume Overlay settings
   const [showVolMA, setShowVolMA] = useState<boolean>(true);
+
+  // High-Resolution PNG Export state
+  const [isExporting, setIsExporting] = useState<boolean>(false);
 
   // SVG & Container Dimensions
   const containerRef = useRef<HTMLDivElement>(null);
@@ -651,6 +661,259 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
     };
   }, [inspectPoint, performanceStats?.avgVolume]);
 
+  // High-Resolution PNG Export
+  const downloadPNG = useCallback(async () => {
+    if (!svgRef.current) {
+      addNotification({
+        type: 'system',
+        title: 'Export Failed',
+        message: 'Chart element not found for image generation.',
+      });
+      return;
+    }
+
+    setIsExporting(true);
+
+    try {
+      const svgElement = svgRef.current;
+      const svgWidth = containerWidth || svgElement.clientWidth || 1000;
+      const svgHeight = totalHeight || svgElement.clientHeight || 450;
+
+      // Clone SVG to modify safely without disrupting active DOM
+      const svgClone = svgElement.cloneNode(true) as SVGSVGElement;
+
+      // Remove interactive crosshairs or hover artifacts from export
+      const crosshair = svgClone.querySelector('.crosshair-layer');
+      if (crosshair) crosshair.remove();
+
+      // Ensure explicit attributes for rasterization
+      svgClone.setAttribute('width', String(svgWidth));
+      svgClone.setAttribute('height', String(svgHeight));
+      svgClone.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
+      svgClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+      // Inject styling for clean typography inside SVG clone
+      const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      styleEl.textContent = `
+        text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace, system-ui, sans-serif; }
+        .y-gridlines, .x-gridlines { stroke: #262626; stroke-dasharray: 3 3; }
+      `;
+      svgClone.insertBefore(styleEl, svgClone.firstChild);
+
+      // Serialize SVG
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgClone);
+
+      // Setup High-Resolution Offscreen Canvas (Scale factor 2.5x for crisp Retina/4K output)
+      const scale = 2.5;
+      const headerH = 76;
+      const footerH = 34;
+      const totalCanvasW = Math.round(svgWidth * scale);
+      const totalCanvasH = Math.round((svgHeight + headerH + footerH) * scale);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = totalCanvasW;
+      canvas.height = totalCanvasH;
+      const ctx = canvas.getContext('2d');
+
+      if (!ctx) {
+        throw new Error('Canvas 2D context could not be initialized.');
+      }
+
+      // Configure high quality scaling
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.scale(scale, scale);
+
+      // 1. Draw Deep Gradient Background
+      const bgGradient = ctx.createLinearGradient(0, 0, 0, svgHeight + headerH + footerH);
+      bgGradient.addColorStop(0, '#0a0e17');
+      bgGradient.addColorStop(0.5, '#070a10');
+      bgGradient.addColorStop(1, '#05070c');
+      ctx.fillStyle = bgGradient;
+      ctx.fillRect(0, 0, svgWidth, svgHeight + headerH + footerH);
+
+      // 2. Draw Subtle Outer Border
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, svgWidth - 1, svgHeight + headerH + footerH - 1);
+
+      // 3. Draw Header Section
+      ctx.strokeStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(0, headerH);
+      ctx.lineTo(svgWidth, headerH);
+      ctx.stroke();
+
+      // Header Brand Accent Line (Cyan to Blue gradient)
+      const accentGrad = ctx.createLinearGradient(0, 0, 240, 0);
+      accentGrad.addColorStop(0, '#06b6d4');
+      accentGrad.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = accentGrad;
+      ctx.fillRect(0, 0, svgWidth, 3);
+
+      // Symbol Title
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(symbol, 20, 36);
+
+      // Currency Badge
+      const symWidth = ctx.measureText(symbol).width;
+      ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#06b6d4';
+      ctx.fillText(currency, 20 + symWidth + 8, 33);
+
+      // Price & Performance stats
+      if (performanceStats) {
+        const lastPriceStr = `$${performanceStats.lastPrice.toFixed(2)}`;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px monospace';
+        const priceX = 20;
+        const priceY = 60;
+        ctx.fillText(lastPriceStr, priceX, priceY);
+
+        const changeSign = performanceStats.isPositive ? '+' : '';
+        const changeStr = `${changeSign}$${performanceStats.change.toFixed(2)} (${changeSign}${performanceStats.changePercent.toFixed(2)}%)`;
+        ctx.fillStyle = performanceStats.isPositive ? '#10b981' : '#f43f5e';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText(changeStr, priceX + ctx.measureText(lastPriceStr).width + 12, priceY);
+      }
+
+      // Timeframe & Chart Type Tag (Top Right)
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
+      const modeText = `${timeframe} • ${chartType.toUpperCase()}`;
+      ctx.fillText(modeText, svgWidth - 20, 32);
+
+      // Active Indicators Tag
+      const activeIndList: string[] = [];
+      if (indicators.sma20) activeIndList.push('SMA 20');
+      if (indicators.sma50) activeIndList.push('SMA 50');
+      if (indicators.bollinger) activeIndList.push('Bollinger Bands');
+      if (indicators.volume) activeIndList.push(showVolMA ? 'Vol (20-MA)' : 'Volume');
+      if (indicators.rsi) activeIndList.push('RSI 14');
+      if (forecastPoints && forecastPoints.length > 0) activeIndList.push('AI Forecast 95% CI');
+
+      const indSummary = activeIndList.length > 0 ? activeIndList.join(' | ') : 'Pure Price Action';
+      ctx.font = '11px monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(indSummary, svgWidth - 20, 56);
+      ctx.textAlign = 'left';
+
+      // 4. Load SVG into Image and Draw onto Offscreen Canvas
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(svgBlob);
+
+      await new Promise<void>((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+
+        img.onload = () => {
+          try {
+            // Draw chart SVG content in the center
+            ctx.drawImage(img, 0, headerH, svgWidth, svgHeight);
+            URL.revokeObjectURL(blobUrl);
+
+            // 5. Draw Footer Section
+            const footerY = headerH + svgHeight;
+            ctx.strokeStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(0, footerY);
+            ctx.lineTo(svgWidth, footerY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px system-ui, -apple-system, sans-serif';
+            ctx.fillText('STOCK INTELLIGENCE PLATFORM • D3.JS INTERACTIVE ENGINE', 20, footerY + 21);
+
+            ctx.textAlign = 'right';
+            const timestampStr = new Date().toLocaleString(undefined, {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            });
+            ctx.fillText(`Exported: ${timestampStr} • High-Res PNG (2.5x)`, svgWidth - 20, footerY + 21);
+            ctx.textAlign = 'left';
+
+            // 6. Convert Canvas to PNG Blob and Trigger Download
+            canvas.toBlob((pngBlob) => {
+              if (!pngBlob) {
+                const dataUrl = canvas.toDataURL('image/png');
+                const downloadLink = document.createElement('a');
+                downloadLink.download = `${symbol}_chart_${timeframe.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.png`;
+                downloadLink.href = dataUrl;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                resolve();
+                return;
+              }
+
+              const pngUrl = URL.createObjectURL(pngBlob);
+              const downloadLink = document.createElement('a');
+              downloadLink.download = `${symbol}_chart_${timeframe.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.png`;
+              downloadLink.href = pngUrl;
+              document.body.appendChild(downloadLink);
+              downloadLink.click();
+              document.body.removeChild(downloadLink);
+
+              setTimeout(() => {
+                URL.revokeObjectURL(pngUrl);
+              }, 2000);
+
+              resolve();
+            }, 'image/png');
+          } catch (err) {
+            reject(err);
+          }
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(blobUrl);
+          reject(new Error('Failed to rasterize SVG image element.'));
+        };
+
+        img.src = blobUrl;
+      });
+
+      addNotification({
+        type: 'system',
+        title: 'Chart Downloaded',
+        message: `High-resolution PNG for ${symbol} (${timeframe}) was exported successfully.`,
+      });
+    } catch (error: any) {
+      console.error('PNG export failed:', error);
+      addNotification({
+        type: 'system',
+        title: 'Export Error',
+        message: error?.message || 'Could not export chart as PNG.',
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  }, [
+    containerWidth,
+    totalHeight,
+    symbol,
+    currency,
+    performanceStats,
+    timeframe,
+    chartType,
+    indicators,
+    showVolMA,
+    forecastPoints,
+    addNotification,
+  ]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      downloadPNG,
+      isExporting,
+    }),
+    [downloadPNG, isExporting]
+  );
+
   return (
     <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xl relative flex flex-col gap-4">
       {/* 1. Header Toolbar: Mode Selector, Timeframes, Indicators, Backend Sync Status */}
@@ -832,6 +1095,18 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
             title="Refresh Historical Performance Data from Backend API (/api/stocks/:symbol/history)"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isFetchingBackend ? 'animate-spin text-blue-400' : ''}`} />
+          </button>
+
+          {/* Download Chart PNG Button */}
+          <button
+            id="chart-download-png-btn"
+            onClick={downloadPNG}
+            disabled={isExporting}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white text-xs font-semibold shadow-sm transition-all disabled:opacity-50"
+            title="Download high-resolution PNG image of current chart view"
+          >
+            <Download className={`w-3.5 h-3.5 ${isExporting ? 'animate-bounce text-cyan-400' : 'text-cyan-400'}`} />
+            <span className="hidden sm:inline">{isExporting ? 'Exporting...' : 'Download Chart'}</span>
           </button>
 
           {/* AI Explain My Chart Button */}
@@ -1549,4 +1824,6 @@ export const D3InteractiveStockChart: React.FC<D3ChartProps> = ({
       )}
     </div>
   );
-};
+});
+
+D3InteractiveStockChart.displayName = 'D3InteractiveStockChart';

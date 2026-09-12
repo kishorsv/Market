@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useApp } from '../../context/AppContext';
-import { InteractiveStockChart } from '../charts/InteractiveStockChart';
+import { InteractiveStockChart, ChartExportHandle } from '../charts/InteractiveStockChart';
 import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
 import { MarketSentimentGauge } from './MarketSentimentGauge';
 import { PortfolioSimulator } from './PortfolioSimulator';
@@ -24,10 +24,12 @@ import {
   ChevronRight,
   Bell,
   Briefcase,
+  Download,
 } from 'lucide-react';
 import { ModelType, PredictionHorizon } from '../../types/stock';
 
 export const StockIntelligenceDashboard: React.FC = () => {
+  const chartRef = useRef<ChartExportHandle>(null);
   const {
     selectedStock,
     stockHistory,
@@ -241,6 +243,16 @@ export const StockIntelligenceDashboard: React.FC = () => {
                 <Briefcase className="w-3 h-3" />
                 <span>Paper Trade</span>
               </button>
+
+              <button
+                id="header-download-chart-btn"
+                onClick={() => chartRef.current?.downloadPNG()}
+                className="text-xs px-3 py-1 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white border border-neutral-700 transition-colors font-semibold flex items-center gap-1.5 shadow-sm active:scale-95"
+                title={`Download high-resolution PNG image of ${selectedStock.symbol} chart`}
+              >
+                <Download className="w-3 h-3 text-cyan-400" />
+                <span>Download Chart</span>
+              </button>
             </div>
           </div>
         </div>
@@ -286,13 +298,42 @@ export const StockIntelligenceDashboard: React.FC = () => {
       {/* Real-Time Market Sentiment Gauge (Fear & Greed Index) */}
       <MarketSentimentGauge />
 
-      {/* Main Interactive Chart with Overlay Controls */}
-      <InteractiveStockChart
-        history={stockHistory}
-        forecastPoints={p ? p.forecastPoints : []}
-        symbol={selectedStock.symbol}
-        currency={selectedStock.currency}
-      />
+      {/* Main Interactive Chart Section with Direct Download Chart Action */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30">
+              <BarChart className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-white tracking-wide">
+                Interactive Technical Chart & Forecast Canvas
+              </h2>
+              <p className="text-[11px] text-neutral-400">
+                Institutional D3.js engine with real-time OHLC candlestick rendering, volume profile & confidence cones
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="download-chart-btn"
+            onClick={() => chartRef.current?.downloadPNG()}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white border border-neutral-700 text-xs font-semibold shadow-sm transition-all active:scale-95"
+            title="Download high-resolution PNG image of current chart view"
+          >
+            <Download className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Download Chart</span>
+          </button>
+        </div>
+
+        <InteractiveStockChart
+          ref={chartRef}
+          history={stockHistory}
+          forecastPoints={p ? p.forecastPoints : []}
+          symbol={selectedStock.symbol}
+          currency={selectedStock.currency}
+        />
+      </div>
 
       {/* AI PREDICTION INTELLIGENCE PANEL */}
       {p && (
