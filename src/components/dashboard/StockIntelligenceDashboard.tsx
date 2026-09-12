@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { InteractiveStockChart, ChartExportHandle } from '../charts/InteractiveStockChart';
 import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
@@ -25,11 +25,15 @@ import {
   Bell,
   Briefcase,
   Download,
+  Save,
+  Check,
+  RotateCcw,
 } from 'lucide-react';
 import { ModelType, PredictionHorizon } from '../../types/stock';
 
 export const StockIntelligenceDashboard: React.FC = () => {
   const chartRef = useRef<ChartExportHandle>(null);
+  const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
   const {
     selectedStock,
     stockHistory,
@@ -38,6 +42,13 @@ export const StockIntelligenceDashboard: React.FC = () => {
     setSelectedModel,
     selectedHorizon,
     setSelectedHorizon,
+    indicators,
+    timeframe,
+    chartType,
+    saveChartSettings,
+    resetChartSettings,
+    lastSavedSettingsTime,
+    hasSavedSettings,
     watchlist,
     addToWatchlist,
     removeFromWatchlist,
@@ -50,6 +61,20 @@ export const StockIntelligenceDashboard: React.FC = () => {
     openAlertModal,
     openTradeModal,
   } = useApp();
+
+  const handleSaveSettings = () => {
+    const success = saveChartSettings({
+      indicators,
+      timeframe,
+      chartType,
+      selectedModel,
+      selectedHorizon,
+    });
+    if (success) {
+      setSavedFeedback(true);
+      setTimeout(() => setSavedFeedback(false), 2500);
+    }
+  };
 
   if (isLoadingStock || !selectedStock) {
     return (
@@ -245,6 +270,24 @@ export const StockIntelligenceDashboard: React.FC = () => {
               </button>
 
               <button
+                id="header-save-settings-btn"
+                onClick={handleSaveSettings}
+                className={`text-xs px-3 py-1 rounded-xl border transition-all font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 ${
+                  savedFeedback
+                    ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/50'
+                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white border-neutral-700'
+                }`}
+                title="Save your preferred technical indicators and chart view state in local storage"
+              >
+                {savedFeedback ? (
+                  <Check className="w-3 h-3 text-emerald-400" />
+                ) : (
+                  <Save className="w-3 h-3 text-cyan-400" />
+                )}
+                <span>{savedFeedback ? 'Settings Saved' : 'Save Settings'}</span>
+              </button>
+
+              <button
                 id="header-download-chart-btn"
                 onClick={() => chartRef.current?.downloadPNG()}
                 className="text-xs px-3 py-1 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white border border-neutral-700 transition-colors font-semibold flex items-center gap-1.5 shadow-sm active:scale-95"
@@ -315,15 +358,49 @@ export const StockIntelligenceDashboard: React.FC = () => {
             </div>
           </div>
 
-          <button
-            id="download-chart-btn"
-            onClick={() => chartRef.current?.downloadPNG()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white border border-neutral-700 text-xs font-semibold shadow-sm transition-all active:scale-95"
-            title="Download high-resolution PNG image of current chart view"
-          >
-            <Download className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Download Chart</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {lastSavedSettingsTime && (
+              <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Saved Preset Active</span>
+                <button
+                  onClick={resetChartSettings}
+                  title="Reset to default chart and indicator settings"
+                  className="ml-1 text-neutral-400 hover:text-white transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3 inline" />
+                </button>
+              </div>
+            )}
+
+            <button
+              id="save-settings-btn"
+              onClick={handleSaveSettings}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-sm transition-all active:scale-95 ${
+                savedFeedback
+                  ? 'bg-emerald-600/20 border-emerald-500/50 text-emerald-300'
+                  : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white border-neutral-700'
+              }`}
+              title="Persist current technical indicators and chart view state in local storage"
+            >
+              {savedFeedback ? (
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <Save className="w-3.5 h-3.5 text-cyan-400" />
+              )}
+              <span>{savedFeedback ? 'Settings Saved!' : 'Save Settings'}</span>
+            </button>
+
+            <button
+              id="download-chart-btn"
+              onClick={() => chartRef.current?.downloadPNG()}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white border border-neutral-700 text-xs font-semibold shadow-sm transition-all active:scale-95"
+              title="Download high-resolution PNG image of current chart view"
+            >
+              <Download className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Download Chart</span>
+            </button>
+          </div>
         </div>
 
         <InteractiveStockChart

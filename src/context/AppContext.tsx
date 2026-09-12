@@ -55,6 +55,16 @@ interface IndicatorSettings {
   atr: boolean;
 }
 
+export interface SavedChartSettings {
+  indicators: IndicatorSettings;
+  chartType: ChartType;
+  timeframe: TimeFrame;
+  selectedModel: ModelType;
+  selectedHorizon: PredictionHorizon;
+  showVolMA?: boolean;
+  savedAt: string;
+}
+
 interface ToastNotification {
   id: string;
   type: 'info' | 'success' | 'warning' | 'error';
@@ -89,6 +99,10 @@ interface AppContextType {
   setSelectedHorizon: (h: PredictionHorizon) => void;
   indicators: IndicatorSettings;
   toggleIndicator: (key: keyof IndicatorSettings) => void;
+  saveChartSettings: (custom?: Partial<SavedChartSettings>) => boolean;
+  resetChartSettings: () => void;
+  lastSavedSettingsTime: string | null;
+  hasSavedSettings: boolean;
   watchlist: WatchlistItem[];
   addToWatchlist: (symbol: string, name: string) => void;
   removeFromWatchlist: (symbol: string) => void;
@@ -266,11 +280,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedStock, setSelectedStock] = useState<StockSummary | null>(null);
   const [stockHistory, setStockHistory] = useState<PricePoint[]>([]);
   const [currentPrediction, setCurrentPrediction] = useState<StockPredictionResult | null>(null);
-  const [timeframe, setTimeframe] = useState<TimeFrame>('6M');
-  const [chartType, setChartType] = useState<ChartType>('candlestick');
-  const [selectedModel, setSelectedModel] = useState<ModelType>('xgboost');
-  const [selectedHorizon, setSelectedHorizon] = useState<PredictionHorizon>('30D');
-  const [indicators, setIndicators] = useState<IndicatorSettings>(DEFAULT_INDICATORS);
+
+  // Load saved technical indicators and chart view state from localStorage if available
+  const [initialSavedSettings] = useState<SavedChartSettings | null>(() => {
+    try {
+      const raw = localStorage.getItem('nexora_chart_settings');
+      if (raw) {
+        return JSON.parse(raw);
+      }
+    } catch (e) {
+      console.warn('Could not parse saved chart settings from localStorage', e);
+    }
+    return null;
+  });
+
+  const [timeframe, setTimeframe] = useState<TimeFrame>(() => initialSavedSettings?.timeframe || '6M');
+  const [chartType, setChartType] = useState<ChartType>(() => initialSavedSettings?.chartType || 'candlestick');
+  const [selectedModel, setSelectedModel] = useState<ModelType>(() => initialSavedSettings?.selectedModel || 'xgboost');
+  const [selectedHorizon, setSelectedHorizon] = useState<PredictionHorizon>(() => initialSavedSettings?.selectedHorizon || '30D');
+  const [indicators, setIndicators] = useState<IndicatorSettings>(() => ({
+    ...DEFAULT_INDICATORS,
+    ...(initialSavedSettings?.indicators || {}),
+  }));
+  const [lastSavedSettingsTime, setLastSavedSettingsTime] = useState<string | null>(() => initialSavedSettings?.savedAt || null);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [demoMode, setDemoMode] = useState<boolean>(true);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -1306,6 +1338,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIndicators((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const saveChartSettings = useCallback((custom?: Partial<SavedChartSettings>): boolean => {
+    try {
+      const volMAVal = custom?.showVolMA !== undefined
+        ? custom.showVolMA
+        : (localStorage.getItem('nexora_chart_vol_ma') !== 'false');
+
+      const settingsToSave: SavedChartSettings = {
+        indicators: custom?.indicators ? { ...indicators, ...custom.indicators } : indicators,
+        chartType: custom?.chartType || chartType,
+        timeframe: custom?.timeframe || timeframe,
+        selectedModel: custom?.selectedModel || selectedModel,
+        selectedHorizon: custom?.selectedHorizon || selectedHorizon,
+        showVolMA: volMAVal,
+        savedAt: new Date().toISOString(),
+      };
+
+      localStorage.setItem('nexora_chart_settings', JSON.stringify(settingsToSave));
+      setLastSavedSettingsTime(settingsToSave.savedAt);
+      addNotification(
+        'success',
+        'Settings Saved',
+        'Your preferred technical indicators and chart view state have been saved to local storage.'
+      );
+      return true;
+    } catch (err) {
+      console.error('Failed to save chart settings:', err);
+      addNotification(
+        'error',
+        'Save Failed',
+        'Unable to persist chart settings to local storage.'
+      );
+      return false;
+    }
+  }, [indicators, chartType, timeframe, selectedModel, selectedHorizon]);
+
+  const resetChartSettings = useCallback(() => {
+    try {
+      localStorage.removeItem('nexora_chart_settings');
+      setIndicators(DEFAULT_INDICATORS);
+      setChartType('candlestick');
+      setTimeframe('6M');
+      setSelectedModel('xgboost');
+      setSelectedHorizon('30D');
+      setLastSavedSettingsTime(null);
+      addNotification(
+        'info',
+        'Settings Reset',
+        'Chart indicators and view preferences have been restored to defaults.'
+      );
+    } catch (e) {
+      console.error('Failed to reset chart settings:', e);
+    }
+  }, []);
+
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
@@ -1379,6 +1465,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setSelectedHorizon,
         indicators,
         toggleIndicator,
+        saveChartSettings,
+        resetChartSettings,
+        lastSavedSettingsTime,
+        hasSavedSettings: !!lastSavedSettingsTime,
         watchlist,
         addToWatchlist,
         removeFromWatchlist,

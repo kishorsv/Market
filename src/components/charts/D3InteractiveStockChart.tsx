@@ -24,6 +24,8 @@ import {
   HelpCircle,
   Maximize2,
   Download,
+  Save,
+  Check,
 } from 'lucide-react';
 
 export interface ChartExportHandle {
@@ -72,6 +74,9 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
     indicators,
     toggleIndicator,
     addNotification,
+    saveChartSettings,
+    lastSavedSettingsTime,
+    hasSavedSettings,
   } = useApp();
 
   // Local state for direct backend fetching and timeframe customization
@@ -84,8 +89,33 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
   const [isExplaining, setIsExplaining] = useState(false);
   const [chartExplanation, setChartExplanation] = useState<string | null>(null);
 
-  // Volume Overlay settings
-  const [showVolMA, setShowVolMA] = useState<boolean>(true);
+  // Volume Overlay settings with localStorage persistence
+  const [showVolMA, setShowVolMA] = useState<boolean>(() => {
+    try {
+      const raw = localStorage.getItem('nexora_chart_settings');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.showVolMA === 'boolean') return parsed.showVolMA;
+      }
+    } catch (e) {}
+    return true;
+  });
+
+  // Settings Save visual feedback state
+  const [isSettingsSaved, setIsSettingsSaved] = useState<boolean>(false);
+
+  const handleSaveSettings = useCallback(() => {
+    const success = saveChartSettings({
+      showVolMA,
+      timeframe,
+      chartType,
+      indicators,
+    });
+    if (success) {
+      setIsSettingsSaved(true);
+      setTimeout(() => setIsSettingsSaved(false), 2500);
+    }
+  }, [saveChartSettings, showVolMA, timeframe, chartType, indicators]);
 
   // High-Resolution PNG Export state
   const [isExporting, setIsExporting] = useState<boolean>(false);
@@ -1095,6 +1125,25 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
             title="Refresh Historical Performance Data from Backend API (/api/stocks/:symbol/history)"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isFetchingBackend ? 'animate-spin text-blue-400' : ''}`} />
+          </button>
+
+          {/* Save Settings Button */}
+          <button
+            id="chart-save-settings-btn"
+            onClick={handleSaveSettings}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-sm transition-all active:scale-95 ${
+              isSettingsSaved
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                : 'bg-neutral-950 hover:bg-neutral-800 border-neutral-800 text-neutral-300 hover:text-white'
+            }`}
+            title="Save your preferred technical indicators and chart view state in local storage"
+          >
+            {isSettingsSaved ? (
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+            ) : (
+              <Save className="w-3.5 h-3.5 text-cyan-400" />
+            )}
+            <span className="hidden sm:inline">{isSettingsSaved ? 'Saved!' : 'Save Settings'}</span>
           </button>
 
           {/* Download Chart PNG Button */}
