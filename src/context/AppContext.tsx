@@ -42,7 +42,7 @@ export type AppPage =
   | 'about'
   | 'marketplace';
 
-interface IndicatorSettings {
+export interface IndicatorSettings {
   sma20: boolean;
   sma50: boolean;
   sma200: boolean;

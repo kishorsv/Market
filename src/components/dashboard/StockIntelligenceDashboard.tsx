@@ -4,6 +4,7 @@ import { InteractiveStockChart, ChartExportHandle } from '../charts/InteractiveS
 import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
 import { MarketSentimentGauge } from './MarketSentimentGauge';
 import { PortfolioSimulator } from './PortfolioSimulator';
+import { ExportDataButton } from './ExportDataButton';
 import {
   Brain,
   TrendingUp,
@@ -296,6 +297,9 @@ export const StockIntelligenceDashboard: React.FC = () => {
                 <Download className="w-3 h-3 text-cyan-400" />
                 <span>Download Chart</span>
               </button>
+
+              {/* Export Data (CSV / PDF) */}
+              <ExportDataButton />
             </div>
           </div>
         </div>
@@ -400,6 +404,8 @@ export const StockIntelligenceDashboard: React.FC = () => {
               <Download className="w-3.5 h-3.5 text-cyan-400" />
               <span>Download Chart</span>
             </button>
+
+            <ExportDataButton />
           </div>
         </div>
 
