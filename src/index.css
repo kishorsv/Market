@@ -11,6 +11,152 @@
   }
 }
 
+/* ==========================================================================
+   DAY-TRADER LIGHT MODE: High-contrast daylight theme for high-light/sunlit desks
+   ========================================================================== */
+html[data-theme="day-trader"],
+body.theme-day-trader,
+.theme-day-trader {
+  color-scheme: light;
+
+  /* Neutral palette inversion for ultra-clean light mode with high daylight legibility */
+  --color-neutral-950: #ffffff;
+  --color-neutral-900: #ffffff;
+  --color-neutral-850: #f8fafc;
+  --color-neutral-800: #e2e8f0;
+  --color-neutral-750: #cbd5e1;
+  --color-neutral-700: #94a3b8;
+  --color-neutral-600: #64748b;
+  --color-neutral-500: #64748b;
+  --color-neutral-400: #475569;
+  --color-neutral-300: #334155;
+  --color-neutral-200: #1e293b;
+  --color-neutral-100: #0f172a;
+  --color-neutral-50: #020617;
+}
+
+html[data-theme="day-trader"] body {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(37, 99, 235, 0.05), transparent),
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 32px 32px, 32px 32px !important;
+}
+
+/* Base typography contrast in Day-Trader mode */
+html[data-theme="day-trader"] .text-white {
+  color: #0f172a;
+}
+
+/* Ensure vibrant action buttons, badges, and primary pills maintain crisp white text */
+html[data-theme="day-trader"] .bg-blue-600,
+html[data-theme="day-trader"] .bg-blue-500,
+html[data-theme="day-trader"] .bg-emerald-600,
+html[data-theme="day-trader"] .bg-emerald-500,
+html[data-theme="day-trader"] .bg-rose-600,
+html[data-theme="day-trader"] .bg-rose-500,
+html[data-theme="day-trader"] .bg-indigo-600,
+html[data-theme="day-trader"] .bg-purple-600,
+html[data-theme="day-trader"] .bg-amber-600,
+html[data-theme="day-trader"] button[class*="bg-blue-"],
+html[data-theme="day-trader"] button[class*="bg-emerald-"],
+html[data-theme="day-trader"] button[class*="bg-rose-"],
+html[data-theme="day-trader"] button[class*="bg-indigo-"],
+html[data-theme="day-trader"] [class*="bg-blue-600"] > *,
+html[data-theme="day-trader"] [class*="bg-blue-500"] > *,
+html[data-theme="day-trader"] [class*="bg-emerald-600"] > *,
+html[data-theme="day-trader"] [class*="bg-rose-600"] > * {
+  color: #ffffff !important;
+}
+
+html[data-theme="day-trader"] [class*="bg-blue-600"] .text-white,
+html[data-theme="day-trader"] [class*="bg-blue-500"] .text-white,
+html[data-theme="day-trader"] [class*="bg-emerald-600"] .text-white,
+html[data-theme="day-trader"] [class*="bg-rose-600"] .text-white,
+html[data-theme="day-trader"] [class*="bg-indigo-600"] .text-white {
+  color: #ffffff !important;
+}
+
+/* Card surfaces & structural borders in Day-Trader mode */
+html[data-theme="day-trader"] .bg-neutral-900 {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="day-trader"] .bg-neutral-950 {
+  background-color: #f8fafc !important;
+}
+
+html[data-theme="day-trader"] .bg-neutral-900\/60,
+html[data-theme="day-trader"] .bg-neutral-900\/70,
+html[data-theme="day-trader"] .bg-neutral-900\/80,
+html[data-theme="day-trader"] .bg-neutral-900\/90 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+html[data-theme="day-trader"] .bg-neutral-950\/85,
+html[data-theme="day-trader"] .bg-neutral-950\/90,
+html[data-theme="day-trader"] .bg-neutral-950\/95 {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+}
+
+html[data-theme="day-trader"] .border-neutral-800,
+html[data-theme="day-trader"] .border-neutral-800\/80,
+html[data-theme="day-trader"] .border-neutral-850 {
+  border-color: #e2e8f0 !important;
+}
+
+html[data-theme="day-trader"] .border-neutral-700,
+html[data-theme="day-trader"] .border-neutral-700\/70,
+html[data-theme="day-trader"] .border-neutral-750 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Elevated shadows in Day-Trader mode */
+html[data-theme="day-trader"] .shadow-2xl,
+html[data-theme="day-trader"] .shadow-xl {
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Day-Trader scrollbar */
+html[data-theme="day-trader"] ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+html[data-theme="day-trader"] ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+html[data-theme="day-trader"] ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* D3 Financial Chart Day-Trader tuning */
+html[data-theme="day-trader"] .y-gridlines line,
+html[data-theme="day-trader"] .x-gridlines line {
+  stroke: #e2e8f0 !important;
+}
+html[data-theme="day-trader"] .y-gridlines text,
+html[data-theme="day-trader"] .x-gridlines text {
+  fill: #64748b !important;
+}
+html[data-theme="day-trader"] .volume-overlay-bars rect {
+  fill: #e2e8f0 !important;
+  fill-opacity: 0.6 !important;
+}
+
+/* Forms & inputs contrast */
+html[data-theme="day-trader"] input,
+html[data-theme="day-trader"] select,
+html[data-theme="day-trader"] textarea {
+  color: #0f172a !important;
+}
+html[data-theme="day-trader"] input::placeholder,
+html[data-theme="day-trader"] textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
 /* Geometric balance custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

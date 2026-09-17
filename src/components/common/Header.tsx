@@ -23,6 +23,7 @@ import {
   Briefcase,
   ShoppingBag,
 } from 'lucide-react';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 export const Header: React.FC = () => {
   const {
@@ -33,6 +34,7 @@ export const Header: React.FC = () => {
     setDemoMode,
     theme,
     toggleTheme,
+    isDayTrader,
     selectedStock,
     watchlist,
     alerts,
@@ -129,7 +131,7 @@ export const Header: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-lg font-black tracking-wider text-white bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-transparent">
+              <span className={`text-lg font-black tracking-wider ${isDayTrader ? 'text-slate-950 bg-gradient-to-r from-slate-950 via-blue-900 to-slate-800 bg-clip-text text-transparent' : 'text-white bg-gradient-to-r from-white via-neutral-100 to-neutral-400 bg-clip-text text-transparent'}`}>
                 NEXORA
               </span>
               <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">
@@ -393,15 +395,8 @@ export const Header: React.FC = () => {
             )}
           </div>
 
-          {/* Theme Toggle */}
-          <button
-            id="theme-toggle-btn"
-            onClick={toggleTheme}
-            className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-neutral-200 border border-neutral-800 transition-colors"
-            title="Toggle theme"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-400" />}
-          </button>
+          {/* Explicit Theme Switcher */}
+          <ThemeSwitcher variant="header" />
 
           {/* Mobile Menu Button */}
           <button
@@ -438,6 +433,11 @@ export const Header: React.FC = () => {
                 </button>
               );
             })}
+          </div>
+
+          {/* Explicit Mobile Theme Switcher */}
+          <div className="pt-2 border-t border-neutral-800">
+            <ThemeSwitcher variant="drawer" />
           </div>
         </div>
       )}

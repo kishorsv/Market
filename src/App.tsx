@@ -23,6 +23,7 @@ import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
 const AppContent: React.FC = () => {
   const {
     activePage,
+    isDayTrader,
     notifications,
     removeNotification,
     isAlertModalOpen,
@@ -63,7 +64,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-blue-600 selection:text-white font-sans">
+    <div className={`min-h-screen ${isDayTrader ? 'bg-[#f1f5f9] text-slate-900' : 'bg-neutral-950 text-neutral-100'} flex flex-col selection:bg-blue-600 selection:text-white font-sans transition-colors duration-200`}>
       <Header />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {renderActivePage()}

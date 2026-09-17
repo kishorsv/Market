@@ -81,6 +81,8 @@ export interface LivePriceData {
   tickDirection: 'up' | 'down' | 'neutral';
 }
 
+export type ThemeMode = 'deep-space' | 'day-trader';
+
 interface AppContextType {
   activePage: AppPage;
   setActivePage: (page: AppPage) => void;
@@ -111,8 +113,10 @@ interface AppContextType {
   setIsSearchOpen: (open: boolean) => void;
   demoMode: boolean;
   setDemoMode: (val: boolean) => void;
-  theme: 'dark' | 'light';
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+  isDayTrader: boolean;
   isLoadingStock: boolean;
   isLoadingPrediction: boolean;
   refreshStockData: (symbol?: string) => Promise<void>;
@@ -305,7 +309,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [lastSavedSettingsTime, setLastSavedSettingsTime] = useState<string | null>(() => initialSavedSettings?.savedAt || null);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [demoMode, setDemoMode] = useState<boolean>(true);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem('nexora_theme');
+      if (saved === 'day-trader' || saved === 'light') return 'day-trader';
+      if (saved === 'deep-space' || saved === 'dark') return 'deep-space';
+    } catch (e) {
+      // ignore
+    }
+    return 'deep-space';
+  });
   const [isLoadingStock, setIsLoadingStock] = useState<boolean>(false);
   const [isLoadingPrediction, setIsLoadingPrediction] = useState<boolean>(false);
   const [notifications, setNotifications] = useState<ToastNotification[]>([]);
@@ -1392,22 +1405,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, []);
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    if (newTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+  // Sync theme with document attributes and persistence
+  useEffect(() => {
+    try {
+      localStorage.setItem('nexora_theme', theme);
+    } catch (e) {
+      // ignore
     }
-  };
+    document.documentElement.setAttribute('data-theme', theme);
+    if (theme === 'day-trader') {
+      document.documentElement.classList.add('theme-day-trader');
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.remove('theme-deep-space');
+    } else {
+      document.documentElement.classList.add('dark');
+      document.documentElement.classList.add('theme-deep-space');
+      document.documentElement.classList.remove('theme-day-trader');
+    }
+  }, [theme]);
 
-  // Keyboard shortcut Cmd/Ctrl + K for search modal
+  const setTheme = useCallback((newTheme: ThemeMode) => {
+    setThemeState(newTheme);
+    addNotification(
+      'info',
+      newTheme === 'day-trader' ? 'Day-Trader Mode Active' : 'Deep-Space Mode Active',
+      newTheme === 'day-trader'
+        ? 'High-contrast daylight theme enabled for sunlit floors & high-glare setups.'
+        : 'Default institutional deep-space theme enabled for low-light trading sessions.'
+    );
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const nextTheme: ThemeMode = prev === 'deep-space' ? 'day-trader' : 'deep-space';
+      addNotification(
+        'info',
+        nextTheme === 'day-trader' ? 'Day-Trader Mode Active' : 'Deep-Space Mode Active',
+        nextTheme === 'day-trader'
+          ? 'High-contrast daylight theme enabled for sunlit floors & high-glare setups.'
+          : 'Default institutional deep-space theme enabled for low-light trading sessions.'
+      );
+      return nextTheme;
+    });
+  }, []);
+
+  // Keyboard shortcut Cmd/Ctrl + K for search modal, Alt + T for theme switcher
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setIsSearchOpen((prev) => !prev);
+      }
+      if (e.altKey && (e.key === 't' || e.key === 'T')) {
+        e.preventDefault();
+        toggleTheme();
       }
       if (e.key === 'Escape' && isSearchOpen) {
         setIsSearchOpen(false);
@@ -1415,7 +1466,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSearchOpen]);
+  }, [isSearchOpen, toggleTheme]);
 
   // Load stock overview and prediction
   const refreshStockData = async (symbolToLoad: string = selectedSymbol) => {
@@ -1478,7 +1529,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         demoMode,
         setDemoMode,
         theme,
+        setTheme,
         toggleTheme,
+        isDayTrader: theme === 'day-trader',
         isLoadingStock,
         isLoadingPrediction,
         refreshStockData,
@@ -1529,7 +1582,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         closeTradeModal,
       }}
     >
-      <div className={theme === 'dark' ? 'dark' : ''}>{children}</div>
+      <div className={theme === 'day-trader' ? 'theme-day-trader' : 'dark theme-deep-space'}>{children}</div>
     </AppContext.Provider>
   );
 };
