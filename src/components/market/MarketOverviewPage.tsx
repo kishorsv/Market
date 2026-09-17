@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { MarketIndex, SectorPerformance, StockSummary } from '../../types/stock';
 import { MarketSentimentGauge } from '../dashboard/MarketSentimentGauge';
+import { MarketSectorTreemapHeatmap } from '../dashboard/MarketSectorTreemapHeatmap';
 import {
   Activity,
   TrendingUp,
@@ -108,43 +109,8 @@ export const MarketOverviewPage: React.FC = () => {
       {/* Real-Time Market Sentiment Gauge (Fear & Greed Index) */}
       <MarketSentimentGauge />
 
-      {/* Sector Performance Heatmap */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-          <Layers className="w-4 h-4 text-cyan-400" />
-          Sector Performance Heatmap (24h Skew)
-        </h2>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {data.sectors.map((sec) => {
-            const isPos = sec.changePercent >= 0;
-            return (
-              <div
-                key={sec.sector}
-                className={`p-4 rounded-xl border transition-all ${
-                  sec.changePercent >= 1.5
-                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                    : isPos
-                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                    : sec.changePercent <= -1.5
-                    ? 'bg-rose-500/20 border-rose-500/40 text-rose-300'
-                    : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
-                }`}
-              >
-                <div className="text-xs font-bold text-white truncate">{sec.sector}</div>
-                <div className="text-lg font-black font-mono mt-1">
-                  {isPos ? '+' : ''}
-                  {sec.changePercent}%
-                </div>
-                <div className="text-[11px] text-neutral-400 mt-2 font-mono flex items-center justify-between">
-                  <span>Top: {sec.topStock}</span>
-                  <span className="text-white font-bold">{sec.topStockGain}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* Interactive D3.js Sector Treemap Heatmap with Stock Drill-Down */}
+      <MarketSectorTreemapHeatmap />
 
       {/* Top Movers: Gainers, Losers, High Volume */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

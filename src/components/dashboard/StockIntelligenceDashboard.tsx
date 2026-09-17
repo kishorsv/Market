@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { InteractiveStockChart, ChartExportHandle } from '../charts/InteractiveStockChart';
 import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
+import { MarketSectorTreemapHeatmap } from './MarketSectorTreemapHeatmap';
 import { MarketSentimentGauge } from './MarketSentimentGauge';
 import { PortfolioSimulator } from './PortfolioSimulator';
 import { ExportDataButton } from './ExportDataButton';
@@ -35,6 +36,7 @@ import { ModelType, PredictionHorizon } from '../../types/stock';
 export const StockIntelligenceDashboard: React.FC = () => {
   const chartRef = useRef<ChartExportHandle>(null);
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
+  const [heatmapMode, setHeatmapMode] = useState<'sectors' | 'watchlist'>('sectors');
   const {
     selectedStock,
     stockHistory,
@@ -339,8 +341,54 @@ export const StockIntelligenceDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Watchlist Real-Time Treemap Heatmap */}
-      <WatchlistTreemapHeatmap />
+      {/* D3.js Squarified Market Heatmap (Sector Performance with Stock Drill-down & Watchlist) */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-mono font-bold text-neutral-400 uppercase tracking-wider">
+              Heatmap Scope:
+            </span>
+            <div className="flex items-center bg-neutral-900/90 p-0.5 rounded-lg border border-neutral-800 text-xs font-mono">
+              <button
+                id="heatmap-mode-sectors-btn"
+                onClick={() => setHeatmapMode('sectors')}
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-md transition-all font-semibold ${
+                  heatmapMode === 'sectors'
+                    ? 'bg-cyan-500 text-neutral-950 shadow-sm'
+                    : 'text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Sector Performance & Drilldown</span>
+              </button>
+              <button
+                id="heatmap-mode-watchlist-btn"
+                onClick={() => setHeatmapMode('watchlist')}
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-md transition-all font-semibold ${
+                  heatmapMode === 'watchlist'
+                    ? 'bg-cyan-500 text-neutral-950 shadow-sm'
+                    : 'text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Bookmark className="w-3.5 h-3.5" />
+                <span>Personal Watchlist</span>
+              </button>
+            </div>
+          </div>
+
+          <span className="hidden md:inline text-[11px] font-mono text-neutral-500">
+            {heatmapMode === 'sectors'
+              ? 'Click any sector to drill down into constituent stocks'
+              : 'Real-time performance of monitored assets'}
+          </span>
+        </div>
+
+        {heatmapMode === 'sectors' ? (
+          <MarketSectorTreemapHeatmap />
+        ) : (
+          <WatchlistTreemapHeatmap />
+        )}
+      </div>
 
       {/* Real-Time Market Sentiment Gauge (Fear & Greed Index) */}
       <MarketSentimentGauge />
