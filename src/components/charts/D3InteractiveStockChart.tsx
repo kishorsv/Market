@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, forwardRef, useImperativeHandle } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import * as d3 from 'd3';
 import { useApp } from '../../context/AppContext';
 import { PricePoint, PredictionPoint, TimeFrame, ChartType } from '../../types/stock';
@@ -945,7 +946,12 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
   );
 
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xl relative flex flex-col gap-4">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xl relative flex flex-col gap-4"
+    >
       {/* 1. Header Toolbar: Mode Selector, Timeframes, Indicators, Backend Sync Status */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800/80 pb-4">
         {/* Left: Chart Mode & Technical Indicator Toggles */}
@@ -1852,26 +1858,36 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
       </div>
 
       {/* 5. AI Chart Diagnostic Drawer */}
-      {chartExplanation && (
-        <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-500/30 text-neutral-200 text-xs space-y-2 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 font-semibold text-blue-300">
-              <Sparkles className="w-4 h-4 text-blue-400" />
-              <span>NEXORA AI D3 Technical Diagnostic</span>
+      <AnimatePresence>
+        {chartExplanation && (
+          <motion.div
+            initial={{ opacity: 0, height: 0, y: -6 }}
+            animate={{ opacity: 1, height: 'auto', y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-500/30 text-neutral-200 text-xs space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-semibold text-blue-300">
+                  <Sparkles className="w-4 h-4 text-blue-400" />
+                  <span>NEXORA AI D3 Technical Diagnostic</span>
+                </div>
+                <button
+                  onClick={() => setChartExplanation(null)}
+                  className="text-neutral-400 hover:text-white text-xs px-2 py-0.5 rounded bg-neutral-800"
+                >
+                  Dismiss
+                </button>
+              </div>
+              <p className="leading-relaxed whitespace-pre-line text-neutral-300 font-sans">
+                {chartExplanation}
+              </p>
             </div>
-            <button
-              onClick={() => setChartExplanation(null)}
-              className="text-neutral-400 hover:text-white text-xs px-2 py-0.5 rounded bg-neutral-800"
-            >
-              Dismiss
-            </button>
-          </div>
-          <p className="leading-relaxed whitespace-pre-line text-neutral-300 font-sans">
-            {chartExplanation}
-          </p>
-        </div>
-      )}
-    </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 });
 

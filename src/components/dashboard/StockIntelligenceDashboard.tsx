@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../../context/AppContext';
 import { InteractiveStockChart, ChartExportHandle } from '../charts/InteractiveStockChart';
 import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
@@ -6,6 +7,13 @@ import { MarketSectorTreemapHeatmap } from './MarketSectorTreemapHeatmap';
 import { MarketSentimentGauge } from './MarketSentimentGauge';
 import { PortfolioSimulator } from './PortfolioSimulator';
 import { ExportDataButton } from './ExportDataButton';
+import {
+  staggerContainer,
+  fastStaggerContainer,
+  cardEntrance,
+  chartEntrance,
+  metricCardEntrance,
+} from '../../utils/motionVariants';
 import {
   Brain,
   TrendingUp,
@@ -103,9 +111,18 @@ export const StockIntelligenceDashboard: React.FC = () => {
   const horizons: PredictionHorizon[] = ['1D', '7D', '14D', '30D', '90D'];
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      key={selectedStock.symbol}
+      initial="hidden"
+      animate="visible"
+      variants={staggerContainer}
+      className="space-y-6"
+    >
       {/* Top Header Card */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+      <motion.div
+        variants={cardEntrance}
+        className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl relative overflow-hidden"
+      >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           {/* Left: Ticker, Name, Sector, Price */}
           <div className="flex items-start gap-4">
@@ -307,42 +324,45 @@ export const StockIntelligenceDashboard: React.FC = () => {
         </div>
 
         {/* Fundamentals Metric Cards Ribbon */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 mt-6 pt-6 border-t border-neutral-800/80 text-xs">
-          <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800">
+        <motion.div
+          variants={fastStaggerContainer}
+          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 mt-6 pt-6 border-t border-neutral-800/80 text-xs"
+        >
+          <motion.div variants={metricCardEntrance} className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800 hover:border-neutral-700 transition-colors">
             <span className="text-neutral-400 text-[11px] block">Market Cap</span>
             <span className="text-white font-mono font-semibold text-sm">
               ${(selectedStock.marketCap / 1e9).toFixed(2)}B
             </span>
-          </div>
-          <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800">
+          </motion.div>
+          <motion.div variants={metricCardEntrance} className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800 hover:border-neutral-700 transition-colors">
             <span className="text-neutral-400 text-[11px] block">P/E Ratio</span>
             <span className="text-white font-mono font-semibold text-sm">{selectedStock.peRatio.toFixed(1)}</span>
-          </div>
-          <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800">
+          </motion.div>
+          <motion.div variants={metricCardEntrance} className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800 hover:border-neutral-700 transition-colors">
             <span className="text-neutral-400 text-[11px] block">EPS (TTM)</span>
             <span className="text-white font-mono font-semibold text-sm">${selectedStock.eps.toFixed(2)}</span>
-          </div>
-          <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800">
+          </motion.div>
+          <motion.div variants={metricCardEntrance} className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800 hover:border-neutral-700 transition-colors">
             <span className="text-neutral-400 text-[11px] block">Beta (Volatility)</span>
             <span className="text-white font-mono font-semibold text-sm">{selectedStock.beta.toFixed(2)}</span>
-          </div>
-          <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800">
+          </motion.div>
+          <motion.div variants={metricCardEntrance} className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800 hover:border-neutral-700 transition-colors">
             <span className="text-neutral-400 text-[11px] block">Volume / Avg</span>
             <span className="text-white font-mono font-semibold text-sm">
               {(selectedStock.volume / 1e6).toFixed(1)}M / {(selectedStock.avgVolume / 1e6).toFixed(1)}M
             </span>
-          </div>
-          <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800">
+          </motion.div>
+          <motion.div variants={metricCardEntrance} className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800 hover:border-neutral-700 transition-colors">
             <span className="text-neutral-400 text-[11px] block">Profit Margin</span>
             <span className="text-emerald-400 font-mono font-semibold text-sm">
               {selectedStock.profitMargin}%
             </span>
-          </div>
-        </div>
-      </div>
+          </motion.div>
+        </motion.div>
+      </motion.div>
 
       {/* D3.js Squarified Market Heatmap (Sector Performance with Stock Drill-down & Watchlist) */}
-      <div className="space-y-2">
+      <motion.div variants={cardEntrance} className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-mono font-bold text-neutral-400 uppercase tracking-wider">
@@ -388,13 +408,15 @@ export const StockIntelligenceDashboard: React.FC = () => {
         ) : (
           <WatchlistTreemapHeatmap />
         )}
-      </div>
+      </motion.div>
 
       {/* Real-Time Market Sentiment Gauge (Fear & Greed Index) */}
-      <MarketSentimentGauge />
+      <motion.div variants={cardEntrance}>
+        <MarketSentimentGauge />
+      </motion.div>
 
       {/* Main Interactive Chart Section with Direct Download Chart Action */}
-      <div className="space-y-3">
+      <motion.div variants={chartEntrance} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30">
@@ -464,15 +486,15 @@ export const StockIntelligenceDashboard: React.FC = () => {
           symbol={selectedStock.symbol}
           currency={selectedStock.currency}
         />
-      </div>
+      </motion.div>
 
       {/* AI PREDICTION INTELLIGENCE PANEL */}
       {p && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <motion.div variants={cardEntrance} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left 2 Cols: Prediction Configuration & Target Metrics */}
           <div className="lg:col-span-2 space-y-6">
             {/* Control & Forecast Target Card */}
-            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-6">
+            <motion.div variants={cardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-800 pb-4">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
@@ -530,7 +552,7 @@ export const StockIntelligenceDashboard: React.FC = () => {
               {/* Target Price Forecast Box */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Target Price */}
-                <div className="bg-neutral-950/80 border border-neutral-800 p-4 rounded-xl space-y-1">
+                <motion.div variants={metricCardEntrance} className="bg-neutral-950/80 border border-neutral-800 p-4 rounded-xl space-y-1 hover:border-neutral-700 transition-colors">
                   <span className="text-xs text-neutral-400 flex items-center gap-1 font-medium">
                     <Target className="w-3.5 h-3.5 text-cyan-400" />
                     Target Price ({p.horizon})
@@ -546,10 +568,10 @@ export const StockIntelligenceDashboard: React.FC = () => {
                     {p.expectedReturnPercent >= 0 ? '+' : ''}
                     {p.expectedReturnPercent}% expected return
                   </div>
-                </div>
+                </motion.div>
 
                 {/* 80% Confidence Interval */}
-                <div className="bg-neutral-950/80 border border-neutral-800 p-4 rounded-xl space-y-1">
+                <motion.div variants={metricCardEntrance} className="bg-neutral-950/80 border border-neutral-800 p-4 rounded-xl space-y-1 hover:border-neutral-700 transition-colors">
                   <span className="text-xs text-neutral-400 flex items-center gap-1 font-medium">
                     <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
                     80% Probability Interval
@@ -558,10 +580,10 @@ export const StockIntelligenceDashboard: React.FC = () => {
                     ${p.targetPriceRange.min.toFixed(2)} - ${p.targetPriceRange.max.toFixed(2)}
                   </div>
                   <p className="text-[11px] text-neutral-400">Standard deviation confidence cone</p>
-                </div>
+                </motion.div>
 
                 {/* Market Regime */}
-                <div className="bg-neutral-950/80 border border-neutral-800 p-4 rounded-xl space-y-1">
+                <motion.div variants={metricCardEntrance} className="bg-neutral-950/80 border border-neutral-800 p-4 rounded-xl space-y-1 hover:border-neutral-700 transition-colors">
                   <span className="text-xs text-neutral-400 flex items-center gap-1 font-medium">
                     <Activity className="w-3.5 h-3.5 text-amber-400" />
                     Market Regime
@@ -570,7 +592,7 @@ export const StockIntelligenceDashboard: React.FC = () => {
                     {p.marketRegime}
                   </div>
                   <p className="text-[11px] text-neutral-400">Classified by trend volatility ratio</p>
-                </div>
+                </motion.div>
               </div>
 
               {/* Explainable AI: Feature Contributions */}
@@ -583,11 +605,11 @@ export const StockIntelligenceDashboard: React.FC = () => {
                   <span className="text-[11px] text-neutral-400">SHAP / Feature Attribution</span>
                 </div>
 
-                <div className="space-y-2.5">
+                <motion.div variants={fastStaggerContainer} className="space-y-2.5">
                   {p.featureContributions.map((fc, idx) => {
                     const isBull = fc.signal === 'BULLISH';
                     return (
-                      <div key={idx} className="bg-neutral-950/50 p-3 rounded-xl border border-neutral-800/80 space-y-1.5">
+                      <motion.div variants={metricCardEntrance} key={idx} className="bg-neutral-950/50 p-3 rounded-xl border border-neutral-800/80 space-y-1.5 hover:border-neutral-700 transition-colors">
                         <div className="flex items-center justify-between text-xs">
                           <div className="flex items-center gap-2">
                             <span className="font-semibold text-white">{fc.name}</span>
@@ -615,18 +637,18 @@ export const StockIntelligenceDashboard: React.FC = () => {
                           ></div>
                         </div>
                         <p className="text-[11px] text-neutral-400 leading-normal">{fc.description}</p>
-                      </div>
+                      </motion.div>
                     );
                   })}
-                </div>
+                </motion.div>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Right Col: AI Summary & Risk / Anomaly Radar */}
           <div className="space-y-6">
             {/* Confidence & Uncertainty Scorecard */}
-            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
+            <motion.div variants={cardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 Model Confidence & Uncertainty
@@ -693,10 +715,10 @@ export const StockIntelligenceDashboard: React.FC = () => {
                   </div>
                 )}
               </div>
-            </div>
+            </motion.div>
 
             {/* AI Explanation & Narrative Drivers */}
-            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
+            <motion.div variants={cardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
               <div className="flex items-center gap-2 text-blue-400 font-bold text-sm">
                 <Sparkles className="w-4 h-4" />
                 <span>NEXORA AI Executive Thesis</span>
@@ -740,13 +762,15 @@ export const StockIntelligenceDashboard: React.FC = () => {
                 <span>Generate Full Research Report</span>
                 <ChevronRight className="w-4 h-4 text-neutral-400" />
               </button>
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Real-time Portfolio Simulation & Paper Trading Desk */}
-      <PortfolioSimulator />
-    </div>
+      <motion.div variants={cardEntrance}>
+        <PortfolioSimulator />
+      </motion.div>
+    </motion.div>
   );
 };
