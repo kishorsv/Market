@@ -1,5 +1,12 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
+import {
+  staggerContainer,
+  cardEntrance,
+  metricCardEntrance,
+  fastStaggerContainer,
+} from '../../utils/motionVariants';
 import {
   BarChart3,
   TrendingUp,
@@ -49,9 +56,14 @@ export const TechnicalAnalysisStudio: React.FC = () => {
   const neutralCount = indicatorSignals.filter((s) => s.signal === 'NEUTRAL').length;
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={staggerContainer}
+      className="space-y-6"
+    >
       {/* Header */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl">
+      <motion.div variants={cardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
             <Activity className="w-6 h-6" />
@@ -64,12 +76,12 @@ export const TechnicalAnalysisStudio: React.FC = () => {
             </p>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Summary Scorecard Ribbon */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <motion.div variants={fastStaggerContainer} className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         {/* Overall Technical Verdict */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-3">
+        <motion.div variants={metricCardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-3">
           <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">
             Technical Signal Confluence
           </span>
@@ -85,10 +97,10 @@ export const TechnicalAnalysisStudio: React.FC = () => {
             <span>•</span>
             <span className="text-rose-400 font-bold">{bearishCount} Bearish</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* RSI Meter Card */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-3">
+        <motion.div variants={metricCardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-3">
           <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">
             Relative Strength Index (RSI)
           </span>
@@ -102,10 +114,10 @@ export const TechnicalAnalysisStudio: React.FC = () => {
               style={{ width: `${Math.min(100, Math.max(0, rsi))}%` }}
             ></div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Moving Average Alignment */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-3">
+        <motion.div variants={metricCardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-3">
           <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">
             Golden Cross / Trend Filter
           </span>
@@ -117,11 +129,11 @@ export const TechnicalAnalysisStudio: React.FC = () => {
           <p className="text-[11px] text-neutral-400">
             50-day SMA ($ {sma50.toFixed(1)}) is trading {goldenCross ? 'above' : 'below'} 200-day SMA ($ {sma200.toFixed(1)}).
           </p>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Indicator Detailed Table */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
+      <motion.div variants={cardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
         <h2 className="text-sm font-bold text-white uppercase tracking-wider">
           Indicator Signal Matrix
         </h2>
@@ -164,7 +176,7 @@ export const TechnicalAnalysisStudio: React.FC = () => {
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

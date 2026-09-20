@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { AppProvider, useApp, AppPage } from './context/AppContext';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
@@ -67,7 +68,17 @@ const AppContent: React.FC = () => {
     <div className={`min-h-screen ${isDayTrader ? 'bg-[#f1f5f9] text-slate-900' : 'bg-neutral-950 text-neutral-100'} flex flex-col selection:bg-blue-600 selection:text-white font-sans transition-colors duration-200`}>
       <Header />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {renderActivePage()}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activePage}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {renderActivePage()}
+          </motion.div>
+        </AnimatePresence>
       </main>
       <Footer />
       <StockSearchModal />
