@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
+import { PortfolioHoldingsTreemap } from './PortfolioHoldingsTreemap';
 import {
   OrderSide,
   OrderType,
@@ -72,8 +73,9 @@ export const PortfolioSimulator: React.FC = () => {
     setIsLiveTickerActive,
   } = useApp();
 
-  // Active Tab: 'positions' | 'order' | 'pending' | 'history' | 'analytics'
-  const [activeTab, setActiveTab] = useState<'positions' | 'order' | 'pending' | 'history' | 'analytics'>('positions');
+  // Active Tab: 'positions' | 'treemap' | 'order' | 'pending' | 'history' | 'analytics'
+  const [activeTab, setActiveTab] = useState<'positions' | 'treemap' | 'order' | 'pending' | 'history' | 'analytics'>('positions');
+  const [positionsViewMode, setPositionsViewMode] = useState<'table' | 'treemap'>('table');
 
   // Order Ticket State
   const [orderSymbol, setOrderSymbol] = useState<string>(selectedStock?.symbol || 'NVDA');
@@ -507,6 +509,19 @@ export const PortfolioSimulator: React.FC = () => {
           </button>
 
           <button
+            id="portfolio-tab-treemap"
+            onClick={() => setActiveTab('treemap')}
+            className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'treemap'
+                ? 'border-blue-500 text-blue-400 bg-neutral-900'
+                : 'border-transparent text-neutral-400 hover:text-neutral-200'
+            }`}
+          >
+            <PieChart className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Holdings Treemap (D3)</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('order')}
             className={`px-3 py-2 text-xs font-bold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'order'
@@ -580,8 +595,53 @@ export const PortfolioSimulator: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-neutral-300">View Mode:</span>
+                    <div className="flex items-center rounded-lg bg-neutral-950 border border-neutral-800 p-0.5">
+                      <button
+                        id="positions-view-table-btn"
+                        onClick={() => setPositionsViewMode('table')}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                          positionsViewMode === 'table'
+                            ? 'bg-neutral-800 text-white shadow-sm font-bold'
+                            : 'text-neutral-400 hover:text-neutral-200'
+                        }`}
+                      >
+                        <BarChart3 className="w-3.5 h-3.5" />
+                        <span>Table List</span>
+                      </button>
+                      <button
+                        id="positions-view-treemap-btn"
+                        onClick={() => setPositionsViewMode('treemap')}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                          positionsViewMode === 'treemap'
+                            ? 'bg-blue-600 text-white shadow-sm font-bold'
+                            : 'text-neutral-400 hover:text-neutral-200'
+                        }`}
+                      >
+                        <PieChart className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>D3 Treemap Heatmap</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="text-xs text-neutral-400 font-mono">
+                    {paperPortfolio.positions.length} active position{paperPortfolio.positions.length === 1 ? '' : 's'}
+                  </div>
+                </div>
+
+                {positionsViewMode === 'treemap' ? (
+                  <PortfolioHoldingsTreemap
+                    showSummaryBar={false}
+                    height={520}
+                    onSelectStock={(sym) => {
+                      handleSelectSymbol(sym);
+                    }}
+                  />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
                       <th className="pb-3 pl-2">Asset / Strategy</th>
@@ -750,11 +810,27 @@ export const PortfolioSimulator: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+                )}
+              </>
             )}
           </div>
         )}
 
-        {/* TAB 2: ORDER TICKET */}
+        {/* TAB 2: HOLDINGS TREEMAP (D3) */}
+        {activeTab === 'treemap' && (
+          <div className="space-y-4">
+            <PortfolioHoldingsTreemap
+              showControls={true}
+              showSummaryBar={true}
+              height={560}
+              onSelectStock={(sym) => {
+                handleSelectSymbol(sym);
+              }}
+            />
+          </div>
+        )}
+
+        {/* TAB 3: ORDER TICKET */}
         {activeTab === 'order' && (
           <div className="max-w-2xl mx-auto bg-neutral-950/60 p-5 sm:p-6 rounded-2xl border border-neutral-800 shadow-xl space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
@@ -1361,6 +1437,35 @@ export const PortfolioSimulator: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+            </div>
+
+            {/* Holdings Allocation Treemap Section */}
+            <div className="pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                    <PieChart className="w-4 h-4 text-emerald-400" />
+                    <span>Active Capital Allocation & Performance Heatmap</span>
+                  </h4>
+                  <p className="text-xs text-neutral-400 mt-0.5">
+                    Live hierarchical capital exposure sized by market value and color-coded by return
+                  </p>
+                </div>
+                <button
+                  id="analytics-open-treemap-tab-btn"
+                  onClick={() => setActiveTab('treemap')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-800 hover:bg-neutral-700 text-neutral-200 flex items-center gap-1.5 transition-colors border border-neutral-700/60"
+                >
+                  <span>Open Full Treemap Desk</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <PortfolioHoldingsTreemap
+                showSummaryBar={false}
+                showControls={false}
+                height={400}
+                onSelectStock={(sym) => handleSelectSymbol(sym)}
+              />
             </div>
           </div>
         )}

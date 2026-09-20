@@ -185,6 +185,7 @@ interface AppContextType {
   updatePositionBrackets: (positionId: string, stopLossPrice?: number, takeProfitPrice?: number) => void;
   cancelPendingOrder: (orderId: string) => void;
   resetPaperPortfolio: (initialCapital?: number) => void;
+  seedSamplePortfolio: () => void;
   isTradeModalOpen: boolean;
   setIsTradeModalOpen: (open: boolean) => void;
   tradeModalSymbol: string | null;
@@ -1323,6 +1324,152 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   }, []);
 
+  // Seed sample diversified portfolio for rich treemap & analytics
+  const seedSamplePortfolio = useCallback(() => {
+    const samplePositions: PaperPosition[] = [
+      {
+        id: 'sample-pos-1',
+        symbol: 'NVDA',
+        stockName: 'NVIDIA Corporation',
+        shares: 90,
+        averageEntryPrice: 118.50,
+        totalCost: 10665.00,
+        openedAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+        stopLossPrice: 112.00,
+        takeProfitPrice: 155.00,
+        strategyTag: 'AI Model Signal',
+        notes: 'Targeting next-gen Blackwell GPU datacenter demand',
+      },
+      {
+        id: 'sample-pos-2',
+        symbol: 'AAPL',
+        stockName: 'Apple Inc.',
+        shares: 60,
+        averageEntryPrice: 216.00,
+        totalCost: 12960.00,
+        openedAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+        stopLossPrice: 205.00,
+        takeProfitPrice: 245.00,
+        strategyTag: 'Trend Following',
+        notes: 'iPhone 16 AI integration supercycle thesis',
+      },
+      {
+        id: 'sample-pos-3',
+        symbol: 'MSFT',
+        stockName: 'Microsoft Corp.',
+        shares: 35,
+        averageEntryPrice: 456.00,
+        totalCost: 15960.00,
+        openedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+        stopLossPrice: 430.00,
+        takeProfitPrice: 490.00,
+        strategyTag: 'Earnings / Fundamental',
+        notes: 'Azure cloud gross margins acceleration',
+      },
+      {
+        id: 'sample-pos-4',
+        symbol: 'TSLA',
+        stockName: 'Tesla Inc.',
+        shares: 55,
+        averageEntryPrice: 242.00,
+        totalCost: 13310.00,
+        openedAt: new Date(Date.now() - 4 * 86400000).toISOString(),
+        stopLossPrice: 195.00,
+        takeProfitPrice: 280.00,
+        strategyTag: 'Momentum Breakout',
+        notes: 'Robotaxi autonomy catalyst anticipation',
+      },
+      {
+        id: 'sample-pos-5',
+        symbol: 'AMZN',
+        stockName: 'Amazon.com Inc.',
+        shares: 70,
+        averageEntryPrice: 172.50,
+        totalCost: 12075.00,
+        openedAt: new Date(Date.now() - 6 * 86400000).toISOString(),
+        stopLossPrice: 162.00,
+        takeProfitPrice: 205.00,
+        strategyTag: 'Trend Following',
+        notes: 'AWS growth re-acceleration and retail cost efficiencies',
+      },
+      {
+        id: 'sample-pos-6',
+        symbol: 'GOOGL',
+        stockName: 'Alphabet Inc.',
+        shares: 50,
+        averageEntryPrice: 176.80,
+        totalCost: 8840.00,
+        openedAt: new Date(Date.now() - 7 * 86400000).toISOString(),
+        stopLossPrice: 158.00,
+        takeProfitPrice: 195.00,
+        strategyTag: 'Discretionary',
+        notes: 'Search ad durability and Gemini ecosystem moat',
+      },
+      {
+        id: 'sample-pos-7',
+        symbol: 'META',
+        stockName: 'Meta Platforms',
+        shares: 25,
+        averageEntryPrice: 478.00,
+        totalCost: 11950.00,
+        openedAt: new Date(Date.now() - 8 * 86400000).toISOString(),
+        stopLossPrice: 450.00,
+        takeProfitPrice: 560.00,
+        strategyTag: 'AI Model Signal',
+        notes: 'Advantage+ AI advertising conversion lifts',
+      },
+      {
+        id: 'sample-pos-8',
+        symbol: 'AMD',
+        stockName: 'Advanced Micro Devices',
+        shares: 45,
+        averageEntryPrice: 161.50,
+        totalCost: 7267.50,
+        openedAt: new Date(Date.now() - 1 * 86400000).toISOString(),
+        stopLossPrice: 142.00,
+        takeProfitPrice: 185.00,
+        strategyTag: 'Mean Reversion',
+        notes: 'MI300 AI accelerator market share gains',
+      },
+    ];
+
+    const initialCapital = 100000.00;
+    const investedCapital = samplePositions.reduce((acc, p) => acc + p.totalCost, 0);
+    const cashBalance = Number((initialCapital - investedCapital).toFixed(2));
+
+    const samplePortfolio: PaperPortfolio = {
+      cashBalance: Math.max(0, cashBalance),
+      initialCapital,
+      positions: samplePositions,
+      tradeHistory: [
+        {
+          id: 'hist-seed-1',
+          symbol: 'NVDA',
+          stockName: 'NVIDIA Corp.',
+          side: 'BUY',
+          orderType: 'MARKET',
+          shares: 90,
+          price: 118.50,
+          totalAmount: 10665.00,
+          timestamp: new Date(Date.now() - 5 * 86400000).toISOString(),
+          strategyTag: 'AI Model Signal',
+          reason: 'MANUAL',
+          notes: 'Initial position opened',
+        },
+      ],
+      pendingOrders: [],
+      createdAt: new Date(Date.now() - 10 * 86400000).toISOString(),
+      lastUpdated: new Date().toISOString(),
+    };
+
+    setPaperPortfolio(samplePortfolio);
+    addNotification(
+      'success',
+      'Sample Portfolio Loaded',
+      'Loaded 8 diversified positions across Tech, AI, Cloud, and Consumer for treemap analysis.'
+    );
+  }, []);
+
   const addToWatchlist = (symbol: string, name: string) => {
     if (!watchlist.some((w) => w.symbol === symbol.toUpperCase())) {
       const updated = [...watchlist, { symbol: symbol.toUpperCase(), name, addedAt: new Date().toISOString() }];
@@ -1574,6 +1721,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updatePositionBrackets,
         cancelPendingOrder,
         resetPaperPortfolio,
+        seedSamplePortfolio,
         isTradeModalOpen,
         setIsTradeModalOpen,
         tradeModalSymbol,
