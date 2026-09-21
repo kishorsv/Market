@@ -1,6 +1,6 @@
 {
   "name": "NEXORA AI",
-  "description": "NEXORA AI - Full-Stack E-Commerce Marketplace & Stock Intelligence Platform with AI-powered discovery, real-time inventory, multi-vendor commerce, and financial analytics.",
+  "description": "NEXORA AI - Full-Stack E-Commerce Marketplace & Stock Intelligence Platform with AI-powered discovery, dividend yield & historical payout intelligence, and financial analytics.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

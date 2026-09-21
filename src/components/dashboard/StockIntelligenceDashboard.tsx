@@ -6,6 +6,7 @@ import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
 import { MarketSectorTreemapHeatmap } from './MarketSectorTreemapHeatmap';
 import { MarketSentimentGauge } from './MarketSentimentGauge';
 import { PortfolioSimulator } from './PortfolioSimulator';
+import { DividendYieldModule } from './DividendYieldModule';
 import { ExportDataButton } from './ExportDataButton';
 import {
   staggerContainer,
@@ -326,7 +327,7 @@ export const StockIntelligenceDashboard: React.FC = () => {
         {/* Fundamentals Metric Cards Ribbon */}
         <motion.div
           variants={fastStaggerContainer}
-          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 mt-6 pt-6 border-t border-neutral-800/80 text-xs"
+          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-6 pt-6 border-t border-neutral-800/80 text-xs"
         >
           <motion.div variants={metricCardEntrance} className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800 hover:border-neutral-700 transition-colors">
             <span className="text-neutral-400 text-[11px] block">Market Cap</span>
@@ -356,6 +357,12 @@ export const StockIntelligenceDashboard: React.FC = () => {
             <span className="text-neutral-400 text-[11px] block">Profit Margin</span>
             <span className="text-emerald-400 font-mono font-semibold text-sm">
               {selectedStock.profitMargin}%
+            </span>
+          </motion.div>
+          <motion.div variants={metricCardEntrance} className="bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800 hover:border-neutral-700 transition-colors">
+            <span className="text-neutral-400 text-[11px] block">Dividend Yield</span>
+            <span className={`font-mono font-semibold text-sm ${selectedStock.dividendYield > 0 ? 'text-emerald-400' : 'text-neutral-400'}`}>
+              {selectedStock.dividendYield > 0 ? `${selectedStock.dividendYield.toFixed(2)}%` : '0.00%'}
             </span>
           </motion.div>
         </motion.div>
@@ -766,6 +773,11 @@ export const StockIntelligenceDashboard: React.FC = () => {
           </div>
         </motion.div>
       )}
+
+      {/* Dividend Yield & Income Intelligence Module */}
+      <motion.div variants={cardEntrance}>
+        <DividendYieldModule />
+      </motion.div>
 
       {/* Real-time Portfolio Simulation & Paper Trading Desk */}
       <motion.div variants={cardEntrance}>
