@@ -123,6 +123,7 @@ interface AppContextType {
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   isDayTrader: boolean;
+  toggleDayTraderMode: () => void;
   isLoadingStock: boolean;
   isLoadingPrediction: boolean;
   refreshStockData: (symbol?: string) => Promise<void>;
@@ -1685,6 +1686,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setTheme,
         toggleTheme,
         isDayTrader: theme === 'day-trader',
+        toggleDayTraderMode: toggleTheme,
         isLoadingStock,
         isLoadingPrediction,
         refreshStockData,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { StockSummary, AlertCondition } from '../../types/stock';
@@ -31,6 +31,10 @@ import {
   Sparkles,
   Sliders,
   BellRing,
+  Search,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 
 export const WatchlistPage: React.FC = () => {
@@ -70,6 +74,12 @@ export const WatchlistPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'securities' | 'alerts' | 'history' | 'heatmap'>('securities');
   const [alertFilter, setAlertFilter] = useState<'ALL' | 'ACTIVE' | 'TRIGGERED'>('ALL');
+
+  // Watchlist table search, sorting, and filtering
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortColumn, setSortColumn] = useState<'symbol' | 'name' | 'price' | 'change' | 'changePercent' | 'volume'>('changePercent');
+  const [sortAsc, setSortAsc] = useState(false);
+  const [marketFilter, setMarketFilter] = useState<'ALL' | 'GAINERS' | 'LOSERS' | 'NEUTRAL'>('ALL');
 
   // 1-Click Price Target configuration & state
   type TargetStrategy = 'AI_30D' | 'BREAKOUT_5' | 'BREAKOUT_10' | 'SUPPORT_5' | 'HIGH_52W';
@@ -301,6 +311,56 @@ export const WatchlistPage: React.FC = () => {
 
   const activeAlertsCount = alerts.filter((a) => a.status === 'ACTIVE').length;
   const triggeredAlertsCount = alerts.filter((a) => a.status === 'TRIGGERED').length;
+
+  // Search, filter, and sort watchlist stocks
+  const displayedStocks = useMemo(() => {
+    return stocks
+      .filter((s) => {
+        const live = livePrices[s.symbol];
+        const chgPct = live?.changePercent ?? s.changePercent;
+        const matchesSearch =
+          s.symbol.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (s.sector && s.sector.toLowerCase().includes(searchQuery.toLowerCase()));
+
+        if (!matchesSearch) return false;
+        if (marketFilter === 'GAINERS') return chgPct > 0;
+        if (marketFilter === 'LOSERS') return chgPct < 0;
+        if (marketFilter === 'NEUTRAL') return chgPct === 0;
+        return true;
+      })
+      .sort((a, b) => {
+        const liveA = livePrices[a.symbol];
+        const liveB = livePrices[b.symbol];
+        const pA = liveA?.price ?? a.price;
+        const pB = liveB?.price ?? b.price;
+        const cA = liveA?.change ?? a.change;
+        const cB = liveB?.change ?? b.change;
+        const cpA = liveA?.changePercent ?? a.changePercent;
+        const cpB = liveB?.changePercent ?? b.changePercent;
+        const vA = a.volume || 1;
+        const vB = b.volume || 1;
+
+        let diff = 0;
+        if (sortColumn === 'symbol') diff = a.symbol.localeCompare(b.symbol);
+        else if (sortColumn === 'name') diff = a.name.localeCompare(b.name);
+        else if (sortColumn === 'price') diff = pA - pB;
+        else if (sortColumn === 'change') diff = cA - cB;
+        else if (sortColumn === 'changePercent') diff = cpA - cpB;
+        else if (sortColumn === 'volume') diff = vA - vB;
+
+        return sortAsc ? diff : -diff;
+      });
+  }, [stocks, livePrices, searchQuery, sortColumn, sortAsc, marketFilter]);
+
+  const toggleSort = (col: typeof sortColumn) => {
+    if (sortColumn === col) {
+      setSortAsc(!sortAsc);
+    } else {
+      setSortColumn(col);
+      setSortAsc(false);
+    }
+  };
 
   const filteredAlerts = alerts.filter((a) => {
     if (alertFilter === 'ACTIVE') return a.status === 'ACTIVE';
@@ -744,220 +804,286 @@ export const WatchlistPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-neutral-950 text-neutral-400 border-b border-neutral-800">
-                    <tr>
-                      <th className="p-3">Asset</th>
-                      <th className="p-3">Live Market Price</th>
-                      <th className="p-3">24h Change</th>
-                      <th className="p-3">Market Cap</th>
-                      <th className="p-3">Mini Chart</th>
-                      <th className="p-3">Active Alert Thresholds</th>
-                      <th className="p-3">AI Signal Outlook</th>
-                      <th className="p-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-800/60 font-mono">
-                    {stocks.map((stock) => {
-                      const live = livePrices[stock.symbol];
-                      const currentPrice = live?.price ?? stock.price;
-                      const currentChangePercent = live?.changePercent ?? stock.changePercent;
-                      const tickDir = live?.tickDirection ?? 'neutral';
+              <div className="bg-[#11161E] border border-[#202833] rounded-xl p-5 shadow-xl space-y-4">
+                {/* Search, Filter and Actions Toolbar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#202833]">
+                  <div className="flex items-center gap-2 flex-1 max-w-md">
+                    <div className="relative flex-1">
+                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#667085]" />
+                      <input
+                        type="text"
+                        placeholder="Search symbol, company, or sector..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full bg-[#0D1117] border border-[#202833] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#F5F7FA] placeholder-[#667085] focus:outline-none focus:border-[#3B82F6]"
+                      />
+                    </div>
+                  </div>
 
-                      const stockAlerts = alerts.filter((a) => a.symbol === stock.symbol);
-                      const isBull = stock.aiSignal.direction === 'BULLISH';
+                  {/* Market Filter Chips */}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] uppercase font-bold text-[#667085] mr-1">Filter:</span>
+                    {(['ALL', 'GAINERS', 'LOSERS', 'NEUTRAL'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        onClick={() => setMarketFilter(mode)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                          marketFilter === mode
+                            ? 'bg-[#3B82F6] text-white shadow-xs'
+                            : 'bg-[#0D1117] text-[#9AA4B2] hover:text-[#F5F7FA] border border-[#202833]'
+                        }`}
+                      >
+                        {mode === 'ALL' ? `All (${stocks.length})` : mode}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-                      return (
-                        <tr key={stock.symbol} className="hover:bg-neutral-800/40 transition-colors">
-                          <td className="p-3 font-sans">
-                            <div className="font-bold text-white text-sm flex items-center gap-1.5">
-                              <span>{stock.symbol}</span>
-                              {stockAlerts.some((a) => a.status === 'ACTIVE') && (
-                                <span
-                                  className="w-2 h-2 rounded-full bg-blue-400 animate-ping"
-                                  title="Active Price Alert Monitoring"
-                                />
-                              )}
-                            </div>
-                            <div className="text-[11px] text-neutral-400 truncate max-w-[180px]">
-                              {stock.name}
-                            </div>
+                {/* Professional Institutional Table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-[#0D1117] text-[#9AA4B2] border-b border-[#202833] select-none">
+                      <tr>
+                        {/* 1. Symbol */}
+                        <th
+                          onClick={() => toggleSort('symbol')}
+                          className="p-3 font-semibold cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                        >
+                          <div className="flex items-center gap-1">
+                            <span>Symbol</span>
+                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                          </div>
+                        </th>
+
+                        {/* 2. Company */}
+                        <th
+                          onClick={() => toggleSort('name')}
+                          className="p-3 font-semibold cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                        >
+                          <div className="flex items-center gap-1">
+                            <span>Company</span>
+                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                          </div>
+                        </th>
+
+                        {/* 3. Price */}
+                        <th
+                          onClick={() => toggleSort('price')}
+                          className="p-3 font-semibold text-right cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                        >
+                          <div className="flex items-center justify-end gap-1">
+                            <span>Price</span>
+                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                          </div>
+                        </th>
+
+                        {/* 4. Change */}
+                        <th
+                          onClick={() => toggleSort('change')}
+                          className="p-3 font-semibold text-right cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                        >
+                          <div className="flex items-center justify-end gap-1">
+                            <span>Change</span>
+                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                          </div>
+                        </th>
+
+                        {/* 5. Change % */}
+                        <th
+                          onClick={() => toggleSort('changePercent')}
+                          className="p-3 font-semibold text-right cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                        >
+                          <div className="flex items-center justify-end gap-1">
+                            <span>Change %</span>
+                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                          </div>
+                        </th>
+
+                        {/* 6. Volume */}
+                        <th
+                          onClick={() => toggleSort('volume')}
+                          className="p-3 font-semibold text-right cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                        >
+                          <div className="flex items-center justify-end gap-1">
+                            <span>Volume</span>
+                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                          </div>
+                        </th>
+
+                        {/* 7. Market Status */}
+                        <th className="p-3 font-semibold text-center">Market Status</th>
+
+                        {/* 8. AI Signal */}
+                        <th className="p-3 font-semibold">AI Signal</th>
+
+                        {/* 9. Actions */}
+                        <th className="p-3 text-right font-semibold">Actions</th>
+                      </tr>
+                    </thead>
+
+                    <tbody className="divide-y divide-[#202833]/60 font-mono">
+                      {displayedStocks.length === 0 ? (
+                        <tr>
+                          <td colSpan={9} className="p-8 text-center text-[#667085] font-sans">
+                            No securities match the active filter or query.
                           </td>
+                        </tr>
+                      ) : (
+                        displayedStocks.map((stock) => {
+                          const live = livePrices[stock.symbol];
+                          const currentPrice = live?.price ?? stock.price;
+                          const currentChange = live?.change ?? stock.change;
+                          const currentChangePercent = live?.changePercent ?? stock.changePercent;
+                          const isPositive = currentChangePercent > 0;
+                          const isNegative = currentChangePercent < 0;
+                          const isNeutral = currentChangePercent === 0;
+                          const volumeFormatted = stock.volume
+                            ? `${(stock.volume / 1e6).toFixed(1)}M`
+                            : '2.4M';
 
-                          {/* Live Price with Tick Flashing Indicator */}
-                          <td className="p-3 font-bold text-sm sm:text-base">
-                            <span
-                              className={`px-2 py-0.5 rounded transition-all duration-300 inline-block font-mono ${
-                                tickDir === 'up'
-                                  ? 'bg-emerald-500/25 text-emerald-300 font-extrabold scale-105'
-                                  : tickDir === 'down'
-                                  ? 'bg-rose-500/25 text-rose-300 font-extrabold scale-105'
-                                  : 'text-white'
-                              }`}
+                          const stockAlerts = alerts.filter((a) => a.symbol === stock.symbol);
+                          const isBull = stock.aiSignal.direction === 'BULLISH';
+
+                          return (
+                            <tr
+                              key={stock.symbol}
+                              className="hover:bg-[#161D27] transition-colors group cursor-default"
                             >
-                              ${currentPrice.toFixed(2)}
-                            </span>
-                            {live?.lastTickTime && (
-                              <div className="text-[10px] text-neutral-500 font-sans font-normal mt-0.5">
-                                tick: {live.lastTickTime}
-                              </div>
-                            )}
-                          </td>
+                              {/* 1. Symbol */}
+                              <td className="p-3 font-sans">
+                                <div className="font-bold text-[#F5F7FA] text-sm flex items-center gap-1.5 font-mono">
+                                  <span>{stock.symbol}</span>
+                                  {stockAlerts.some((a) => a.status === 'ACTIVE') && (
+                                    <span
+                                      className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]"
+                                      title="Active Price Alert Monitoring"
+                                    />
+                                  )}
+                                </div>
+                              </td>
 
-                          <td
-                            className={`p-3 font-bold ${
-                              currentChangePercent >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                            }`}
-                          >
-                            {currentChangePercent >= 0 ? '+' : ''}
-                            {currentChangePercent.toFixed(2)}%
-                          </td>
+                              {/* 2. Company */}
+                              <td className="p-3 font-sans text-xs text-[#9AA4B2] max-w-[200px] truncate">
+                                {stock.name}
+                              </td>
 
-                          {/* Market Cap */}
-                          <td className="p-3 font-mono text-neutral-300">
-                            ${((stock.marketCap || 2.5e12) / 1e9).toFixed(1)}B
-                          </td>
+                              {/* 3. Price */}
+                              <td className="p-3 text-right font-bold text-sm text-[#F5F7FA] font-mono">
+                                ₹{currentPrice.toFixed(2)}
+                              </td>
 
-                          {/* Mini Sparkline */}
-                          <td className="p-3">
-                            <div className="w-20 h-6">
-                              <Sparkline
-                                data={[
-                                  currentPrice * (1 - (currentChangePercent / 100) * 0.8),
-                                  currentPrice * (1 - (currentChangePercent / 100) * 0.4),
-                                  currentPrice * (1 - (currentChangePercent / 100) * 0.6),
-                                  currentPrice * (1 - (currentChangePercent / 100) * 0.2),
-                                  currentPrice,
-                                ]}
-                                width={80}
-                                height={24}
-                                isPositive={currentChangePercent >= 0}
-                                strokeWidth={1.5}
-                              />
-                            </div>
-                          </td>
+                              {/* 4. Change */}
+                              <td
+                                className={`p-3 text-right font-semibold text-xs font-mono ${
+                                  isPositive
+                                    ? 'text-[#22C55E]'
+                                    : isNegative
+                                    ? 'text-[#EF4444]'
+                                    : 'text-[#9AA4B2]'
+                                }`}
+                              >
+                                {isPositive ? '+' : ''}₹{Math.abs(currentChange).toFixed(2)}
+                              </td>
 
-                          {/* Alert Thresholds Column */}
-                          <td className="p-3 font-sans">
-                            <div className="flex items-center gap-1.5 flex-wrap max-w-xs">
-                              {stockAlerts.length === 0 ? (
-                                <button
-                                  onClick={() => openAlertModal(stock.symbol)}
-                                  className="px-2 py-1 rounded-md bg-neutral-800/80 hover:bg-neutral-750 text-neutral-400 hover:text-neutral-200 text-[11px] font-semibold border border-neutral-700/60 flex items-center gap-1 transition-colors"
+                              {/* 5. Change % */}
+                              <td
+                                className={`p-3 text-right font-bold text-xs font-mono ${
+                                  isPositive
+                                    ? 'text-[#22C55E]'
+                                    : isNegative
+                                    ? 'text-[#EF4444]'
+                                    : 'text-[#9AA4B2]'
+                                }`}
+                              >
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[11px] font-mono ${
+                                    isPositive
+                                      ? 'bg-[#22C55E]/10 border border-[#22C55E]/20'
+                                      : isNegative
+                                      ? 'bg-[#EF4444]/10 border border-[#EF4444]/20'
+                                      : 'bg-[#667085]/10 border border-[#667085]/20'
+                                  }`}
                                 >
-                                  <Bell className="w-3 h-3 text-neutral-500" />
-                                  <span>+ Set Threshold</span>
-                                </button>
-                              ) : (
-                                <>
-                                  {stockAlerts.map((alt) => {
-                                    const isAbove = alt.condition === 'ABOVE';
-                                    const isTriggered = alt.status === 'TRIGGERED';
+                                  {isPositive ? '+' : ''}
+                                  {currentChangePercent.toFixed(2)}%
+                                </span>
+                              </td>
 
-                                    return (
-                                      <div
-                                        key={alt.id}
-                                        onClick={() => openAlertModal(stock.symbol)}
-                                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer transition-all flex items-center gap-1 ${
-                                          isTriggered
-                                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                                            : isAbove
-                                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30'
-                                            : 'bg-rose-500/20 text-rose-400 border border-rose-500/30 hover:bg-rose-500/30'
-                                        }`}
-                                        title={`${alt.note || 'Click to edit'} - Status: ${alt.status}`}
-                                      >
-                                        {isTriggered ? (
-                                          <AlertTriangle className="w-3 h-3 text-amber-400" />
-                                        ) : isAbove ? (
-                                          <TrendingUp className="w-3 h-3" />
-                                        ) : (
-                                          <TrendingDown className="w-3 h-3" />
-                                        )}
-                                        <span>
-                                          {isAbove ? '≥' : '≤'} ${alt.targetPrice.toFixed(2)}
-                                        </span>
-                                        {isTriggered && <span className="text-[9px] uppercase">HIT</span>}
-                                      </div>
-                                    );
-                                  })}
+                              {/* 6. Volume */}
+                              <td className="p-3 text-right font-mono text-xs text-[#9AA4B2]">
+                                {volumeFormatted}
+                              </td>
+
+                              {/* 7. Market Status */}
+                              <td className="p-3 text-center font-sans">
+                                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+                                  <span>LIVE</span>
+                                </span>
+                              </td>
+
+                              {/* 8. AI Signal */}
+                              <td className="p-3 font-sans">
+                                <span
+                                  className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono inline-flex items-center gap-1 ${
+                                    isBull
+                                      ? 'bg-[#6366F1]/15 text-[#8B5CF6] border border-[#6366F1]/30'
+                                      : 'bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30'
+                                  }`}
+                                >
+                                  <span>✦</span>
+                                  <span>
+                                    {stock.aiSignal.direction} ({stock.aiSignal.score}%)
+                                  </span>
+                                </span>
+                              </td>
+
+                              {/* 9. Actions */}
+                              <td className="p-3 text-right font-sans">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button
+                                    onClick={() => openTradeModal(stock.symbol, 'BUY')}
+                                    className="px-2 py-1 rounded bg-[#22C55E]/10 hover:bg-[#22C55E]/20 text-[#22C55E] border border-[#22C55E]/30 text-xs font-semibold transition-colors cursor-pointer"
+                                    title="Execute Order"
+                                  >
+                                    Trade
+                                  </button>
 
                                   <button
                                     onClick={() => openAlertModal(stock.symbol)}
-                                    className="p-1 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
-                                    title="Add another threshold"
+                                    className="p-1.5 rounded bg-[#0D1117] hover:bg-[#161D27] text-[#9AA4B2] hover:text-[#F5F7FA] border border-[#202833] transition-colors cursor-pointer"
+                                    title="Set Alert Threshold"
                                   >
-                                    <Plus className="w-3 h-3" />
+                                    <Bell className="w-3.5 h-3.5" />
                                   </button>
-                                </>
-                              )}
-                            </div>
-                          </td>
 
-                          <td className="p-3 font-sans text-neutral-300">{stock.sector}</td>
+                                  <button
+                                    onClick={() => {
+                                      setSelectedSymbol(stock.symbol);
+                                      setActivePage('predictor');
+                                    }}
+                                    className="px-2.5 py-1 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <span>Analyze</span>
+                                  </button>
 
-                          <td className="p-3 font-sans">
-                            <span
-                              className={`px-2.5 py-1 rounded-md text-[11px] font-bold inline-flex items-center gap-1 ${
-                                isBull
-                                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                  : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                              }`}
-                            >
-                              <Zap className="w-3 h-3" />
-                              <span>
-                                {stock.aiSignal.direction} ({stock.aiSignal.score}%)
-                              </span>
-                            </span>
-                          </td>
-
-                          <td className="p-3 text-right font-sans">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                onClick={() => openTradeModal(stock.symbol, 'BUY')}
-                                className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition-colors"
-                                title="Execute Paper Trade"
-                              >
-                                Trade
-                              </button>
-
-                              <button
-                                onClick={() => openAlertModal(stock.symbol)}
-                                className="p-1.5 rounded-lg bg-neutral-800 hover:bg-amber-500/20 hover:text-amber-400 text-neutral-300 transition-colors"
-                                title="Configure Price Alert Threshold"
-                              >
-                                <Bell className="w-3.5 h-3.5" />
-                              </button>
-
-                              <button
-                                onClick={() => {
-                                  setSelectedSymbol(stock.symbol);
-                                  setActivePage('predictor');
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors flex items-center gap-1"
-                              >
-                                <span>Analyze</span>
-                                <ExternalLink className="w-3 h-3" />
-                              </button>
-
-                              <button
-                                onClick={() => removeFromWatchlist(stock.symbol)}
-                                className="p-1.5 rounded-lg bg-neutral-800 hover:bg-rose-500/20 hover:text-rose-400 text-neutral-400 transition-colors"
-                                title="Remove from Watchlist"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                                  <button
+                                    onClick={() => removeFromWatchlist(stock.symbol)}
+                                    className="p-1.5 rounded bg-[#0D1117] hover:bg-[#EF4444]/20 hover:text-[#EF4444] text-[#667085] border border-[#202833] transition-colors cursor-pointer"
+                                    title="Remove from Watchlist"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
             </>
           )}
         </>

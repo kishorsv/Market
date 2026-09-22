@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AppProvider, useApp, AppPage } from './context/AppContext';
-import { Header } from './components/common/Header';
-import { Footer } from './components/common/Footer';
+import { Sidebar } from './components/common/Sidebar';
+import { TopNavbar } from './components/common/TopNavbar';
+import { MobileBottomNav } from './components/common/MobileBottomNav';
+import { MarketLiveStatusBar } from './components/common/MarketLiveStatusBar';
 import { StockSearchModal } from './components/search/StockSearchModal';
 import { LandingPage } from './components/landing/LandingPage';
 import { StockIntelligenceDashboard } from './components/dashboard/StockIntelligenceDashboard';
@@ -38,6 +40,9 @@ const AppContent: React.FC = () => {
     alertModalTargetSymbol,
   } = useApp();
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
+
   const renderActivePage = () => {
     switch (activePage) {
       case 'landing':
@@ -67,6 +72,8 @@ const AppContent: React.FC = () => {
         return <PortfolioPage />;
       case 'alerts':
         return <AlertsPage />;
+      case 'analyst':
+        return <NEXORAAnalystChat />;
       case 'news':
       case 'reports':
         return <AIReportGenerator />;
@@ -80,22 +87,56 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen ${isDayTrader ? 'bg-[#f1f5f9] text-slate-900' : 'bg-neutral-950 text-neutral-100'} flex flex-col selection:bg-blue-600 selection:text-white font-sans transition-colors duration-200`}>
-      <Header />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div
+      id="app-root-shell"
+      className={`min-h-screen ${
+        isDayTrader ? 'bg-[#F8FAFC] text-slate-900' : 'bg-[#080A0F] text-[#F5F7FA]'
+      } flex flex-col selection:bg-[#3B82F6] selection:text-white font-sans transition-colors duration-200`}
+    >
+      {/* 1. Dark Premium Sidebar */}
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        setCollapsed={setSidebarCollapsed}
+        mobileOpen={mobileSidebarOpen}
+        setMobileOpen={setMobileSidebarOpen}
+      />
+
+      {/* 2. Clean Floating Top Navigation */}
+      <TopNavbar
+        onToggleMobileMenu={() => setMobileSidebarOpen(true)}
+        collapsed={sidebarCollapsed}
+      />
+
+      {/* 3. Live Market Status & Telemetry Strip */}
+      <div className={`transition-all duration-200 ${sidebarCollapsed ? 'lg:pl-18' : 'lg:pl-64'}`}>
+        <MarketLiveStatusBar />
+      </div>
+
+      {/* 4. Main Viewport Content Area */}
+      <main
+        id="main-content-viewport"
+        className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 transition-all duration-200 pb-20 lg:pb-8
+          ${sidebarCollapsed ? 'lg:pl-22' : 'lg:pl-70'}
+        `}
+      >
         <AnimatePresence mode="wait">
           <motion.div
             key={activePage}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-7xl mx-auto"
           >
             {renderActivePage()}
           </motion.div>
         </AnimatePresence>
       </main>
-      <Footer />
+
+      {/* 5. Mobile Bottom Navigation */}
+      <MobileBottomNav />
+
+      {/* 6. Modals & Dialogs */}
       <StockSearchModal />
       <PriceAlertModal
         isOpen={isAlertModalOpen}
@@ -104,28 +145,28 @@ const AppContent: React.FC = () => {
       />
       <TradeModal />
 
-      {/* Toast Notification Container */}
-      <div className="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none">
+      {/* 7. Toast Notification Container */}
+      <div className="fixed bottom-16 lg:bottom-4 right-4 z-50 space-y-2 pointer-events-none">
         {notifications.map((n) => {
           return (
             <div
               key={n.id}
-              className="pointer-events-auto bg-neutral-900 border border-neutral-750 text-white p-3.5 rounded-xl shadow-2xl flex items-start gap-3 max-w-sm animate-in slide-in-from-bottom-2 duration-150"
+              className="pointer-events-auto bg-[#11161E] border border-[#202833] text-[#F5F7FA] p-3 rounded-xl shadow-2xl flex items-start gap-3 max-w-sm animate-in slide-in-from-bottom-2 duration-150"
             >
               {n.type === 'success' ? (
-                <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="w-4 h-4 text-[#22C55E] shrink-0 mt-0.5" />
               ) : n.type === 'error' ? (
-                <AlertTriangle className="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
               ) : (
-                <Info className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-[#3B82F6] shrink-0 mt-0.5" />
               )}
-              <div className="space-y-0.5 flex-1">
-                <h5 className="font-bold text-xs">{n.title}</h5>
-                <p className="text-[11px] text-neutral-300 leading-snug">{n.message}</p>
+              <div className="space-y-0.5 flex-1 text-xs">
+                <h5 className="font-bold text-[#F5F7FA]">{n.title}</h5>
+                <p className="text-[11px] text-[#9AA4B2] leading-snug">{n.message}</p>
               </div>
               <button
                 onClick={() => removeNotification(n.id)}
-                className="text-neutral-400 hover:text-white p-0.5"
+                className="text-[#667085] hover:text-[#F5F7FA] p-0.5 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

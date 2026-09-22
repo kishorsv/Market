@@ -461,8 +461,10 @@ export function exportAnalyticalViewToPDF(params: ExportAnalyticalViewParams): v
     doc.text(`Model Confidence: ${prediction.confidenceScore}% (${prediction.confidenceLevel})`, pageWidth - margin - 6, y + 8, {
       align: 'right',
     });
+    const minRange = prediction.targetPriceRange?.min ?? prediction.confidenceInterval?.lower80 ?? (prediction.targetPrice * 0.95);
+    const maxRange = prediction.targetPriceRange?.max ?? prediction.confidenceInterval?.upper80 ?? (prediction.targetPrice * 1.05);
     doc.text(
-      `Target Range: $${prediction.targetPriceRange.min.toFixed(2)} - $${prediction.targetPriceRange.max.toFixed(2)}`,
+      `Target Range: ₹${minRange.toFixed(2)} - ₹${maxRange.toFixed(2)}`,
       pageWidth - margin - 6,
       y + 14.5,
       { align: 'right' }

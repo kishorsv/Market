@@ -100,18 +100,25 @@ export interface StockPredictionResult {
   currentPrice: number;
   horizon: PredictionHorizon;
   estimatedDirection: SignalDirection;
+  direction?: SignalDirection;
   targetPrice: number;
   targetPriceRange: {
     min: number;
     max: number;
   };
+  confidenceInterval?: {
+    lower80: number;
+    upper80: number;
+  };
   expectedReturnPercent: number;
   confidenceScore: number; // 0 to 100%
+  confidence?: number;
   confidenceLevel: 'HIGH' | 'MODERATE' | 'LOW';
   uncertaintyLevel: 'LOW' | 'MEDIUM' | 'HIGH';
   uncertaintyScore: number; // percentage
   marketRegime: MarketRegime;
   forecastPoints: PredictionPoint[];
+  predictions?: PredictionPoint[];
   featureContributions: FeatureContribution[];
   anomaliesDetected: {
     type: 'VOLUME_SPIKE' | 'VOLATILITY_EXPANSION' | 'MOMENTUM_DIVERGENCE' | 'PRICE_GAP';
