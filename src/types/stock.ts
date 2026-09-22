@@ -429,3 +429,12 @@ export interface PaperPortfolio {
   lastUpdated: string;
 }
 
+export interface MarketOverviewResponse {
+  indices: MarketIndex[];
+  sectors: SectorPerformance[];
+  topGainers: StockSummary[];
+  topLosers: StockSummary[];
+  highVolume: StockSummary[];
+  mostActive?: StockSummary[];
+}
+

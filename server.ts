@@ -17,9 +17,17 @@ import {
   askGeminiAnalyst,
   generateFullStockReport,
 } from './server/geminiService';
+import {
+  askGroqAnalyst,
+  generateGroqSpeech,
+  GROQ_SUPPORTED_MODELS,
+  getGroqClient,
+} from './server/groqService';
 import { ModelType, PredictionHorizon, BacktestConfig } from './src/types/stock';
 import { initDatabase, checkDatabaseHealth, closeDatabase } from './server/db/marketplaceDb';
 import { marketplaceRouter } from './server/routes/marketplaceRoutes';
+import { initMarketDatabase, isDatabaseHealthy, getDatabaseType, execute, generateUUID } from './server/db/marketDb';
+import { marketRouter } from './server/routes/marketRoutes';
 
 // Global Process Exception and Rejection Handling
 process.on('uncaughtException', (err) => {
@@ -31,12 +39,20 @@ process.on('unhandledRejection', (reason: any) => {
 });
 
 async function startServer() {
-  // Initialize SQLite database and seed initial catalog with error tolerance
+  // Initialize SQLite marketplace database
   try {
     initDatabase();
     console.log('[Marketplace] Database initialized and verified.');
   } catch (dbErr: any) {
     console.warn('[Marketplace] DB initialization notice:', dbErr?.message || dbErr);
+  }
+
+  // Initialize unified Market database (PostgreSQL / Supabase or SQLite)
+  try {
+    await initMarketDatabase();
+    console.log(`[Market DB] Production Market Database online (Mode: ${getDatabaseType().toUpperCase()})`);
+  } catch (marketDbErr: any) {
+    console.error('[Market DB] Database startup error:', marketDbErr?.message || marketDbErr);
   }
 
   const app = express();
@@ -46,11 +62,38 @@ async function startServer() {
 
   app.use(express.json());
 
+  // Structured request auditing middleware
+  app.use((req, res, next) => {
+    const start = Date.now();
+    res.on('finish', () => {
+      const duration = Date.now() - start;
+      if (req.path.startsWith('/api') && req.path !== '/api/health' && !req.path.includes('/realtime')) {
+        execute(
+          `INSERT INTO api_logs (id, method, path, status_code, duration_ms, ip_address, user_agent, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            generateUUID(),
+            req.method,
+            req.path,
+            res.statusCode,
+            duration,
+            req.ip || req.socket.remoteAddress || '127.0.0.1',
+            req.headers['user-agent'] || 'BrowserClient',
+            new Date().toISOString(),
+          ]
+        ).catch(() => {});
+      }
+    });
+    next();
+  });
+
   // 1. Lightweight root health check (unauthenticated for Render/Kubernetes/monitoring)
   app.get('/health', (req, res) => {
     res.status(200).json({
       status: 'ok',
       service: 'NEXORA AI',
+      database: isDatabaseHealthy() ? 'connected' : 'degraded',
+      dbType: getDatabaseType(),
     });
   });
 
@@ -59,10 +102,14 @@ async function startServer() {
     res.status(200).json({
       status: 'ok',
       service: 'NEXORA AI',
-      database: checkDatabaseHealth() ? 'connected' : 'degraded',
+      database: isDatabaseHealthy() && checkDatabaseHealth() ? 'connected' : 'degraded',
+      dbType: getDatabaseType(),
       time: new Date().toISOString(),
     });
   });
+
+  // Mount Market API routes (Postgres/Supabase full-stack layer)
+  app.use('/api', marketRouter);
 
   // Mount Marketplace API routes
   app.use('/api', marketplaceRouter);
@@ -455,13 +502,35 @@ async function startServer() {
     }
   });
 
-  // 12. NEXORA AI Analyst Chat
+  // 12. NEXORA AI Analyst Chat (Supports Gemini and Groq LPU)
   app.post('/api/ai/chat', async (req, res) => {
     try {
-      const { prompt, symbol = 'NVDA', useSearchGrounding = false } = req.body;
+      const {
+        prompt,
+        symbol = 'NVDA',
+        useSearchGrounding = false,
+        provider = 'gemini',
+        model,
+        history = [],
+      } = req.body;
       const stock = STOCKS_CATALOG.find((s) => s.symbol === symbol.toUpperCase()) || STOCKS_CATALOG[0];
       const prediction = generateStockPrediction(symbol, 'xgboost', '30D');
       const recentPrices = getStockHistory(symbol, 30);
+
+      if (provider === 'groq') {
+        const groqModel = model || 'llama-3.3-70b-versatile';
+        const response = await askGroqAnalyst(
+          prompt,
+          {
+            summary: stock,
+            prediction,
+            recentPrices,
+          },
+          groqModel,
+          history
+        );
+        return res.json(response);
+      }
 
       const response = await askGeminiAnalyst(
         prompt,
@@ -477,6 +546,37 @@ async function startServer() {
     } catch (error: any) {
       console.error('Chat error:', error);
       res.status(500).json({ error: error.message || 'Chat generation failed' });
+    }
+  });
+
+  // 12b. Groq Models and Status
+  app.get('/api/ai/groq/models', (req, res) => {
+    const hasApiKey = Boolean(process.env.GROQ_API_KEY);
+    res.json({
+      provider: 'groq',
+      hasApiKey,
+      status: hasApiKey ? 'ONLINE_AUTHENTICATED' : 'SIMULATED_DEMO_LPU',
+      models: GROQ_SUPPORTED_MODELS,
+      defaultModel: 'llama-3.3-70b-versatile',
+      speechSupported: true,
+    });
+  });
+
+  // 12c. Groq Text-to-Speech (playai-tts)
+  app.post('/api/ai/groq/speech', async (req, res) => {
+    try {
+      const { text, voice = 'Fritz-PlayAI' } = req.body;
+      if (!text) {
+        return res.status(400).json({ error: 'Text is required for speech synthesis.' });
+      }
+
+      const audioBuffer = await generateGroqSpeech(text, voice);
+      res.setHeader('Content-Type', 'audio/wav');
+      res.setHeader('Content-Length', audioBuffer.length);
+      res.send(audioBuffer);
+    } catch (error: any) {
+      console.error('Groq Speech error:', error);
+      res.status(500).json({ error: error.message || 'Failed to synthesize Groq speech' });
     }
   });
 

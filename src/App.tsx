@@ -12,12 +12,15 @@ import { TechnicalAnalysisStudio } from './components/technicals/TechnicalAnalys
 import { StockComparison } from './components/compare/StockComparison';
 import { MarketOverviewPage } from './components/market/MarketOverviewPage';
 import { WatchlistPage } from './components/watchlist/WatchlistPage';
+import { PortfolioPage } from './components/portfolio/PortfolioPage';
+import { AlertsPage } from './components/alerts/AlertsPage';
 import { NEXORAAnalystChat } from './components/chat/NEXORAAnalystChat';
 import { AIReportGenerator } from './components/reports/AIReportGenerator';
 import { AboutMethodologyPage } from './components/about/AboutMethodologyPage';
 import { PriceAlertModal } from './components/alerts/PriceAlertModal';
 import { TradeModal } from './components/dashboard/TradeModal';
 import { MarketplaceProvider } from './context/MarketplaceContext';
+import { RealtimeMarketProvider } from './context/RealtimeMarketContext';
 import { MarketplaceContainer } from './components/marketplace/MarketplaceContainer';
 import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
 
@@ -51,8 +54,11 @@ const AppContent: React.FC = () => {
         return <MarketOverviewPage />;
       case 'watchlist':
         return <WatchlistPage />;
-      case 'analyst':
-        return <NEXORAAnalystChat />;
+      case 'portfolio':
+        return <PortfolioPage />;
+      case 'alerts':
+        return <AlertsPage />;
+      case 'news':
       case 'reports':
         return <AIReportGenerator />;
       case 'about':
@@ -125,9 +131,11 @@ const AppContent: React.FC = () => {
 export default function App() {
   return (
     <AppProvider>
-      <MarketplaceProvider>
-        <AppContent />
-      </MarketplaceProvider>
+      <RealtimeMarketProvider>
+        <MarketplaceProvider>
+          <AppContent />
+        </MarketplaceProvider>
+      </RealtimeMarketProvider>
     </AppProvider>
   );
 }

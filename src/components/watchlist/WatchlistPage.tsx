@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 import { StockSummary, AlertCondition } from '../../types/stock';
 import { PriceAlertModal } from '../alerts/PriceAlertModal';
 import { WatchlistTreemapHeatmap } from '../dashboard/WatchlistTreemapHeatmap';
+import { Sparkline } from '../common/Sparkline';
 import {
   Bookmark,
   TrendingUp,
@@ -62,6 +63,7 @@ export const WatchlistPage: React.FC = () => {
     isAlertModalOpen,
     closeAlertModal,
     alertModalTargetSymbol,
+    openTradeModal,
   } = useApp();
 
   const [stocks, setStocks] = useState<StockSummary[]>([]);
@@ -750,8 +752,9 @@ export const WatchlistPage: React.FC = () => {
                       <th className="p-3">Asset</th>
                       <th className="p-3">Live Market Price</th>
                       <th className="p-3">24h Change</th>
+                      <th className="p-3">Market Cap</th>
+                      <th className="p-3">Mini Chart</th>
                       <th className="p-3">Active Alert Thresholds</th>
-                      <th className="p-3">Sector</th>
                       <th className="p-3">AI Signal Outlook</th>
                       <th className="p-3 text-right">Actions</th>
                     </tr>
@@ -810,6 +813,30 @@ export const WatchlistPage: React.FC = () => {
                           >
                             {currentChangePercent >= 0 ? '+' : ''}
                             {currentChangePercent.toFixed(2)}%
+                          </td>
+
+                          {/* Market Cap */}
+                          <td className="p-3 font-mono text-neutral-300">
+                            ${((stock.marketCap || 2.5e12) / 1e9).toFixed(1)}B
+                          </td>
+
+                          {/* Mini Sparkline */}
+                          <td className="p-3">
+                            <div className="w-20 h-6">
+                              <Sparkline
+                                data={[
+                                  currentPrice * (1 - (currentChangePercent / 100) * 0.8),
+                                  currentPrice * (1 - (currentChangePercent / 100) * 0.4),
+                                  currentPrice * (1 - (currentChangePercent / 100) * 0.6),
+                                  currentPrice * (1 - (currentChangePercent / 100) * 0.2),
+                                  currentPrice,
+                                ]}
+                                width={80}
+                                height={24}
+                                isPositive={currentChangePercent >= 0}
+                                strokeWidth={1.5}
+                              />
+                            </div>
                           </td>
 
                           {/* Alert Thresholds Column */}
@@ -887,10 +914,18 @@ export const WatchlistPage: React.FC = () => {
                           </td>
 
                           <td className="p-3 text-right font-sans">
-                            <div className="flex items-center justify-end gap-2">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                onClick={() => openTradeModal(stock.symbol, 'BUY')}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition-colors"
+                                title="Execute Paper Trade"
+                              >
+                                Trade
+                              </button>
+
                               <button
                                 onClick={() => openAlertModal(stock.symbol)}
-                                className="p-1.5 rounded-lg bg-neutral-800 hover:bg-blue-500/20 hover:text-blue-400 text-neutral-300 transition-colors"
+                                className="p-1.5 rounded-lg bg-neutral-800 hover:bg-amber-500/20 hover:text-amber-400 text-neutral-300 transition-colors"
                                 title="Configure Price Alert Threshold"
                               >
                                 <Bell className="w-3.5 h-3.5" />
@@ -901,7 +936,7 @@ export const WatchlistPage: React.FC = () => {
                                   setSelectedSymbol(stock.symbol);
                                   setActivePage('predictor');
                                 }}
-                                className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors flex items-center gap-1"
+                                className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors flex items-center gap-1"
                               >
                                 <span>Analyze</span>
                                 <ExternalLink className="w-3 h-3" />

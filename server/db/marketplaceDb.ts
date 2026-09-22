@@ -4,13 +4,13 @@ import fs from 'fs';
 import bcrypt from 'bcryptjs';
 
 function resolveDatabasePath(): string {
-  const envUrl = process.env.DATABASE_URL || process.env.DATABASE_PATH;
+  const envUrl = process.env.MARKETPLACE_DATABASE_PATH || process.env.MARKETPLACE_DATABASE_URL;
   if (envUrl) {
     // Strip common URI prefixes like 'file:' or 'sqlite:'
     const cleaned = envUrl.replace(/^(sqlite:|file:\/\/|file:)/, '');
     return path.isAbsolute(cleaned) ? cleaned : path.resolve(process.cwd(), cleaned);
   }
-  return path.join(process.cwd(), 'market.db');
+  return path.join(process.cwd(), 'marketplace.db');
 }
 
 const DB_PATH = resolveDatabasePath();
@@ -85,7 +85,7 @@ function createTables() {
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       name TEXT NOT NULL,
-      role TEXT NOT NULL DEFAULT 'CUSTOMER' CHECK(role IN ('CUSTOMER', 'SELLER', 'ADMIN')),
+      role TEXT NOT NULL DEFAULT 'CUSTOMER' CHECK(role IN ('CUSTOMER', 'SELLER', 'ADMIN', 'USER', 'TRADER')),
       avatar TEXT,
       phone TEXT,
       address TEXT,

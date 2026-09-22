@@ -133,19 +133,72 @@ export const api = {
     return res.json();
   },
 
-  // Chat with NEXORA Analyst
+  // Chat with NEXORA Analyst (supports Gemini & Groq LPU)
   async chatWithAnalyst(
     prompt: string,
     symbol: string = 'NVDA',
-    useSearchGrounding: boolean = false
-  ): Promise<{ text: string; sources?: { title: string; url: string }[] }> {
+    useSearchGrounding: boolean = false,
+    options?: {
+      provider?: 'gemini' | 'groq';
+      model?: string;
+      history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+    }
+  ): Promise<{
+    text: string;
+    sources?: { title: string; url: string }[];
+    provider?: 'gemini' | 'groq';
+    model?: string;
+    tokensPerSec?: number;
+    completionTime?: number;
+    totalTime?: number;
+    isSimulated?: boolean;
+  }> {
     const res = await fetch('/api/ai/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, symbol, useSearchGrounding }),
+      body: JSON.stringify({
+        prompt,
+        symbol,
+        useSearchGrounding,
+        provider: options?.provider || 'gemini',
+        model: options?.model,
+        history: options?.history,
+      }),
     });
     if (!res.ok) throw new Error('Failed to chat with AI analyst');
     return res.json();
+  },
+
+  // Groq Models and Status
+  async getGroqStatus(): Promise<{
+    provider: string;
+    hasApiKey: boolean;
+    status: string;
+    models: Array<{
+      id: string;
+      name: string;
+      badge: string;
+      speed: string;
+      contextWindow: string;
+      description: string;
+    }>;
+    defaultModel: string;
+    speechSupported: boolean;
+  }> {
+    const res = await fetch('/api/ai/groq/models');
+    if (!res.ok) throw new Error('Failed to fetch Groq status');
+    return res.json();
+  },
+
+  // Groq Speech Synthesis (TTS)
+  async synthesizeGroqSpeech(text: string, voice: string = 'Fritz-PlayAI'): Promise<Blob> {
+    const res = await fetch('/api/ai/groq/speech', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice }),
+    });
+    if (!res.ok) throw new Error('Failed to synthesize speech with Groq');
+    return res.blob();
   },
 
   // Explain Chart
@@ -160,6 +213,167 @@ export const api = {
       body: JSON.stringify({ symbol, chartType, timeframe }),
     });
     if (!res.ok) throw new Error('Failed to explain chart');
+    return res.json();
+  },
+
+  // --- FULL-STACK PRODUCTION BACKEND & DATABASE ENDPOINTS ---
+
+  // Live Normalized Quote
+  async getLiveQuote(symbol: string) {
+    const res = await fetch(`/api/market/quote?symbol=${encodeURIComponent(symbol)}`);
+    if (!res.ok) throw new Error(`Failed to fetch quote for ${symbol}`);
+    return res.json();
+  },
+
+  // Market Movers
+  async getMarketMovers() {
+    const res = await fetch('/api/market/movers');
+    if (!res.ok) throw new Error('Failed to fetch market movers');
+    return res.json();
+  },
+
+  // Market News
+  async getMarketNews(category: string = 'general', symbol?: string) {
+    const url = symbol ? `/api/market/news?category=${category}&symbol=${symbol}` : `/api/market/news?category=${category}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Failed to fetch market news');
+    return res.json();
+  },
+
+  // Provider & Circuit Breaker Status
+  async getProviderStatus() {
+    const res = await fetch('/api/market/provider-status');
+    if (!res.ok) throw new Error('Failed to fetch provider status');
+    return res.json();
+  },
+
+  // Database Watchlists
+  async getWatchlists() {
+    const res = await fetch('/api/watchlists');
+    if (!res.ok) throw new Error('Failed to fetch watchlists');
+    return res.json();
+  },
+
+  async createWatchlist(name: string, description?: string) {
+    const res = await fetch('/api/watchlists', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description }),
+    });
+    if (!res.ok) throw new Error('Failed to create watchlist');
+    return res.json();
+  },
+
+  async addWatchlistItem(watchlistId: string, symbol: string, notes?: string, targetPrice?: number) {
+    const res = await fetch(`/api/watchlists/${watchlistId}/items`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol, notes, targetPrice }),
+    });
+    if (!res.ok) throw new Error('Failed to add item to watchlist');
+    return res.json();
+  },
+
+  async removeWatchlistItem(watchlistId: string, assetIdOrSymbol: string) {
+    const res = await fetch(`/api/watchlists/${watchlistId}/items/${assetIdOrSymbol}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Failed to remove watchlist item');
+    return res.json();
+  },
+
+  // Database Portfolios & Transactions
+  async getPortfolios() {
+    const res = await fetch('/api/portfolios');
+    if (!res.ok) throw new Error('Failed to fetch portfolios');
+    return res.json();
+  },
+
+  async executeTransaction(portfolioId: string, data: { symbol: string; type: 'BUY' | 'SELL'; shares: number; pricePerShare?: number; fee?: number; notes?: string }) {
+    const res = await fetch(`/api/portfolios/${portfolioId}/transactions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to execute transaction');
+    }
+    return res.json();
+  },
+
+  // Database Alerts
+  async getAlerts() {
+    const res = await fetch('/api/alerts');
+    if (!res.ok) throw new Error('Failed to fetch alerts');
+    return res.json();
+  },
+
+  async createAlert(data: { symbol: string; conditionType: string; threshold: number; notes?: string }) {
+    const res = await fetch('/api/alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to create alert');
+    return res.json();
+  },
+
+  async toggleAlert(alertId: string, isActive: boolean) {
+    const res = await fetch(`/api/alerts/${alertId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isActive }),
+    });
+    if (!res.ok) throw new Error('Failed to update alert');
+    return res.json();
+  },
+
+  async deleteAlert(alertId: string) {
+    const res = await fetch(`/api/alerts/${alertId}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Failed to delete alert');
+    return res.json();
+  },
+
+  // Database Notifications
+  async getNotifications() {
+    const res = await fetch('/api/notifications');
+    if (!res.ok) throw new Error('Failed to fetch notifications');
+    return res.json();
+  },
+
+  async markNotificationRead(id: string) {
+    const res = await fetch(`/api/notifications/${id}/read`, {
+      method: 'PATCH',
+    });
+    if (!res.ok) throw new Error('Failed to mark notification as read');
+    return res.json();
+  },
+
+  async markAllNotificationsRead() {
+    const res = await fetch('/api/notifications/read-all', {
+      method: 'PATCH',
+    });
+    if (!res.ok) throw new Error('Failed to mark all notifications as read');
+    return res.json();
+  },
+
+  // Database User Profile & Auth
+  async getProfile() {
+    const res = await fetch('/api/user/profile');
+    if (!res.ok) throw new Error('Failed to fetch profile');
+    return res.json();
+  },
+
+  async updateProfile(data: { fullName?: string; bio?: string; experienceLevel?: string; defaultCurrency?: string; riskTolerance?: string }) {
+    const res = await fetch('/api/user/profile', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to update profile');
     return res.json();
   },
 };

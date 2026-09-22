@@ -196,3 +196,28 @@ html[data-theme="day-trader"] textarea::placeholder {
   will-change: left, top, width, height;
 }
 
+/* Tabular numbers for financial tickers & matrices */
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Subtle real-time price tick flash animations */
+@keyframes priceTickUp {
+  0% { background-color: rgba(16, 185, 129, 0.35); color: #34d399; }
+  100% { background-color: transparent; }
+}
+
+@keyframes priceTickDown {
+  0% { background-color: rgba(244, 63, 94, 0.35); color: #fb7185; }
+  100% { background-color: transparent; }
+}
+
+.flash-up {
+  animation: priceTickUp 1.2s ease-out;
+}
+
+.flash-down {
+  animation: priceTickDown 1.2s ease-out;
+}
+
