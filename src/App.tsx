@@ -22,6 +22,9 @@ import { TradeModal } from './components/dashboard/TradeModal';
 import { MarketplaceProvider } from './context/MarketplaceContext';
 import { RealtimeMarketProvider } from './context/RealtimeMarketContext';
 import { MarketplaceContainer } from './components/marketplace/MarketplaceContainer';
+import { OptionChainStudio } from './components/options/OptionChainStudio';
+import { FuturesMarketStudio } from './components/derivatives/FuturesMarketStudio';
+import { InstitutionalScreener } from './components/screener/InstitutionalScreener';
 import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 const AppContent: React.FC = () => {
@@ -52,6 +55,12 @@ const AppContent: React.FC = () => {
         return <StockComparison />;
       case 'market':
         return <MarketOverviewPage />;
+      case 'options':
+        return <OptionChainStudio />;
+      case 'futures':
+        return <FuturesMarketStudio />;
+      case 'screener':
+        return <InstitutionalScreener />;
       case 'watchlist':
         return <WatchlistPage />;
       case 'portfolio':

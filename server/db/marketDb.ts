@@ -432,6 +432,208 @@ function initSqliteTables() {
       UNIQUE(user_id, asset_id)
     );
     CREATE INDEX IF NOT EXISTS idx_fav_user ON favorites(user_id);
+
+    -- 16. Exchanges
+    CREATE TABLE IF NOT EXISTS exchanges (
+      code TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      country TEXT NOT NULL DEFAULT 'IN',
+      currency TEXT NOT NULL DEFAULT 'INR',
+      timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
+      is_open INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    -- 17. Instruments (Institutional Indian & Global Catalog)
+    CREATE TABLE IF NOT EXISTS instruments (
+      id TEXT PRIMARY KEY,
+      symbol TEXT UNIQUE NOT NULL,
+      name TEXT NOT NULL,
+      exchange TEXT NOT NULL REFERENCES exchanges(code),
+      asset_class TEXT NOT NULL DEFAULT 'EQUITY',
+      sector TEXT,
+      industry TEXT,
+      currency TEXT DEFAULT 'INR',
+      lot_size INTEGER DEFAULT 1,
+      tick_size REAL DEFAULT 0.05,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_inst_sym ON instruments(symbol);
+    CREATE INDEX IF NOT EXISTS idx_inst_class ON instruments(asset_class);
+
+    -- 18. Quotes
+    CREATE TABLE IF NOT EXISTS quotes (
+      id TEXT PRIMARY KEY,
+      instrument_id TEXT REFERENCES instruments(id),
+      symbol TEXT NOT NULL,
+      price REAL NOT NULL,
+      change REAL NOT NULL DEFAULT 0,
+      change_percent REAL NOT NULL DEFAULT 0,
+      open REAL,
+      high REAL,
+      low REAL,
+      previous_close REAL,
+      volume INTEGER DEFAULT 0,
+      timestamp TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_quotes_sym ON quotes(symbol);
+
+    -- 19. Candles
+    CREATE TABLE IF NOT EXISTS candles (
+      id TEXT PRIMARY KEY,
+      instrument_id TEXT REFERENCES instruments(id),
+      symbol TEXT NOT NULL,
+      timeframe TEXT NOT NULL DEFAULT '1D',
+      date TEXT NOT NULL,
+      open REAL NOT NULL,
+      high REAL NOT NULL,
+      low REAL NOT NULL,
+      close REAL NOT NULL,
+      volume INTEGER NOT NULL DEFAULT 0,
+      vwap REAL,
+      UNIQUE(symbol, timeframe, date)
+    );
+    CREATE INDEX IF NOT EXISTS idx_candles_lookup ON candles(symbol, timeframe, date DESC);
+
+    -- 20. Market Depth (L2 5x5 Order Book Snapshots)
+    CREATE TABLE IF NOT EXISTS market_depth (
+      id TEXT PRIMARY KEY,
+      symbol TEXT NOT NULL,
+      exchange TEXT NOT NULL,
+      bids_json TEXT NOT NULL,
+      asks_json TEXT NOT NULL,
+      total_buy INTEGER NOT NULL,
+      total_sell INTEGER NOT NULL,
+      spread REAL NOT NULL,
+      spread_percent REAL NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    -- 21. Option Chains
+    CREATE TABLE IF NOT EXISTS option_chains (
+      id TEXT PRIMARY KEY,
+      underlying TEXT NOT NULL,
+      expiry TEXT NOT NULL,
+      strike_price REAL NOT NULL,
+      option_type TEXT NOT NULL CHECK(option_type IN ('CE', 'PE')),
+      ltp REAL NOT NULL,
+      oi INTEGER NOT NULL,
+      change_in_oi INTEGER NOT NULL,
+      iv REAL NOT NULL,
+      delta REAL,
+      gamma REAL,
+      theta REAL,
+      vega REAL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_oc_lookup ON option_chains(underlying, expiry, strike_price);
+
+    -- 22. Futures Contracts
+    CREATE TABLE IF NOT EXISTS futures_contracts (
+      id TEXT PRIMARY KEY,
+      underlying TEXT NOT NULL,
+      contract_symbol TEXT NOT NULL UNIQUE,
+      exchange TEXT NOT NULL,
+      expiry TEXT NOT NULL,
+      expiry_type TEXT NOT NULL CHECK(expiry_type IN ('NEAR', 'NEXT', 'FAR')),
+      last_price REAL NOT NULL,
+      basis REAL NOT NULL,
+      open_interest INTEGER NOT NULL,
+      lot_size INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    -- 23. Portfolio Positions
+    CREATE TABLE IF NOT EXISTS portfolio_positions (
+      id TEXT PRIMARY KEY,
+      portfolio_id TEXT NOT NULL REFERENCES portfolios(id) ON DELETE CASCADE,
+      symbol TEXT NOT NULL,
+      exchange TEXT NOT NULL,
+      product TEXT NOT NULL CHECK(product IN ('CNC', 'MIS', 'NRML')),
+      quantity REAL NOT NULL,
+      average_price REAL NOT NULL,
+      last_price REAL NOT NULL,
+      unrealized_pnl REAL NOT NULL DEFAULT 0,
+      realized_pnl REAL NOT NULL DEFAULT 0,
+      trading_mode TEXT NOT NULL DEFAULT 'PAPER' CHECK(trading_mode IN ('PAPER', 'REAL')),
+      updated_at TEXT NOT NULL
+    );
+
+    -- 24. Orders
+    CREATE TABLE IF NOT EXISTS orders (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      symbol TEXT NOT NULL,
+      exchange TEXT NOT NULL,
+      side TEXT NOT NULL CHECK(side IN ('BUY', 'SELL')),
+      order_type TEXT NOT NULL CHECK(order_type IN ('MARKET', 'LIMIT', 'SL', 'SL_MARKET')),
+      product TEXT NOT NULL CHECK(product IN ('CNC', 'MIS', 'NRML')),
+      quantity REAL NOT NULL,
+      filled_quantity REAL NOT NULL DEFAULT 0,
+      price REAL NOT NULL,
+      trigger_price REAL,
+      status TEXT NOT NULL CHECK(status IN ('PENDING', 'TRIGGER_PENDING', 'OPEN', 'COMPLETE', 'CANCELLED', 'REJECTED')),
+      trading_mode TEXT NOT NULL DEFAULT 'PAPER' CHECK(trading_mode IN ('PAPER', 'REAL')),
+      charges_json TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id, created_at DESC);
+
+    -- 25. News
+    CREATE TABLE IF NOT EXISTS news (
+      id TEXT PRIMARY KEY,
+      headline TEXT NOT NULL,
+      summary TEXT,
+      source TEXT NOT NULL,
+      url TEXT,
+      related_symbol TEXT,
+      sentiment TEXT CHECK(sentiment IN ('BULLISH', 'BEARISH', 'NEUTRAL')),
+      published_at TEXT NOT NULL
+    );
+
+    -- 26. AI Conversations & Messages
+    CREATE TABLE IF NOT EXISTS ai_conversations (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS ai_messages (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL REFERENCES ai_conversations(id) ON DELETE CASCADE,
+      role TEXT NOT NULL CHECK(role IN ('user', 'assistant', 'system')),
+      content TEXT NOT NULL,
+      context_json TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    -- 27. Analytics Snapshots
+    CREATE TABLE IF NOT EXISTS analytics_snapshots (
+      id TEXT PRIMARY KEY,
+      symbol TEXT NOT NULL,
+      timeframe TEXT NOT NULL,
+      indicators_json TEXT NOT NULL,
+      trend_bias TEXT NOT NULL,
+      trend_score REAL NOT NULL,
+      calculated_at TEXT NOT NULL
+    );
+
+    -- 28. Audit Logs
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id TEXT PRIMARY KEY,
+      user_id TEXT,
+      action TEXT NOT NULL,
+      resource TEXT NOT NULL,
+      details_json TEXT,
+      ip_address TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at DESC);
   `);
 }
 

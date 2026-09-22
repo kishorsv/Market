@@ -7,6 +7,7 @@ import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
 import { MarketSectorTreemapHeatmap } from './MarketSectorTreemapHeatmap';
 import { MarketSentimentIndex } from './MarketSentimentIndex';
 import { ExportDataButton } from './ExportDataButton';
+import { AiMarketCopilot } from '../chat/AiMarketCopilot';
 import { api } from '../../services/api';
 import {
   Brain,
@@ -533,6 +534,11 @@ export const StockIntelligenceDashboard: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Institutional AI Copilot Section */}
+      <div className="mt-8">
+        <AiMarketCopilot />
+      </div>
     </div>
   );
 };

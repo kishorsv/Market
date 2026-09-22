@@ -3,6 +3,7 @@ import { useApp, AppPage } from '../../context/AppContext';
 import { useRealtimeMarket } from '../../context/RealtimeMarketContext';
 import { NotificationsPanel } from '../notifications/NotificationsPanel';
 import { SettingsModal } from '../settings/SettingsModal';
+import { MarketLiveStatusBar } from './MarketLiveStatusBar';
 import {
   TrendingUp,
   TrendingDown,
@@ -102,6 +103,7 @@ export const Header: React.FC = () => {
 
   return (
     <>
+      <MarketLiveStatusBar />
       <header className="sticky top-0 z-40 bg-[#090b10]/95 backdrop-blur-md border-b border-[#1c202d] text-neutral-100 transition-colors duration-200">
         {/* Real-time Top Ticker Ribbon */}
         <div className="bg-[#0e1017] border-b border-[#181c27] px-4 py-1 text-[11px] font-mono text-neutral-400 overflow-x-auto scrollbar-none flex items-center justify-between gap-4">
@@ -207,6 +209,45 @@ export const Header: React.FC = () => {
                 }`}
               >
                 Markets
+              </button>
+
+              <button
+                id="nav-options-btn"
+                onClick={() => setActivePage('options')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                  activePage === 'options'
+                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                }`}
+              >
+                <span>Options F&O</span>
+                <span className="px-1 py-0.2 text-[9px] font-extrabold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  GREEKS
+                </span>
+              </button>
+
+              <button
+                id="nav-futures-btn"
+                onClick={() => setActivePage('futures')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  activePage === 'futures'
+                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                }`}
+              >
+                Futures
+              </button>
+
+              <button
+                id="nav-screener-btn"
+                onClick={() => setActivePage('screener')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  activePage === 'screener'
+                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                }`}
+              >
+                Screener
               </button>
 
               <button

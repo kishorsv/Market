@@ -3,6 +3,10 @@ import bcrypt from 'bcryptjs';
 import { query, execute, getOne, generateUUID } from '../db/marketDb';
 import { marketDataProvider } from '../services/marketDataProvider';
 import { marketRealtimeService } from '../services/marketRealtimeService';
+import { activeMarketDataProvider } from '../../lib/market-data';
+import { analyticsService } from '../services/analyticsService';
+import { paperBroker, calculateOrderCharges } from '../../lib/broker';
+import { askAiMarketCopilot } from '../../lib/ai/groq';
 
 export const marketRouter = express.Router();
 
@@ -841,3 +845,226 @@ marketRouter.get('/realtime/market', (req: Request, res: Response) => {
 
   marketRealtimeService.addClient(res, userId, symbols);
 });
+
+// =============================================================================
+// INSTITUTIONAL MARKET DATA ENDPOINTS (/lib/market-data)
+// =============================================================================
+
+marketRouter.get('/status', async (req: Request, res: Response) => {
+  try {
+    const exchange = (req.query.exchange as any) || 'NSE';
+    const status = await activeMarketDataProvider.getMarketStatus(exchange);
+    res.json(status);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/quotes', async (req: Request, res: Response) => {
+  try {
+    const symbolsParam = (req.query.symbols as string) || 'NIFTY 50,BANK NIFTY,SENSEX,RELIANCE,TCS,HDFCBANK,INFY';
+    const symbols = symbolsParam.split(',').map((s) => s.trim());
+    const quotes = await activeMarketDataProvider.getQuotes(symbols);
+    res.json(quotes);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/quote/:symbol', async (req: Request, res: Response) => {
+  try {
+    const quote = await activeMarketDataProvider.getQuote(req.params.symbol);
+    res.json(quote);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/history/:symbol', async (req: Request, res: Response) => {
+  try {
+    const timeframe = (req.query.timeframe as string) || '1M';
+    const candles = await activeMarketDataProvider.getHistoricalData(req.params.symbol, timeframe);
+    res.json(candles);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/depth/:symbol', async (req: Request, res: Response) => {
+  try {
+    const depth = await activeMarketDataProvider.getMarketDepth(req.params.symbol);
+    res.json(depth);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/option-chain/:underlying', async (req: Request, res: Response) => {
+  try {
+    const expiry = req.query.expiry as string | undefined;
+    const chain = await activeMarketDataProvider.getOptionChain(req.params.underlying, expiry);
+    res.json(chain);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/futures/:underlying', async (req: Request, res: Response) => {
+  try {
+    const contracts = await activeMarketDataProvider.getFutures(req.params.underlying);
+    res.json(contracts);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/search', async (req: Request, res: Response) => {
+  try {
+    const q = (req.query.q as string) || '';
+    const results = await activeMarketDataProvider.searchInstrument(q);
+    res.json(results);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/corporate-actions', async (req: Request, res: Response) => {
+  try {
+    const symbol = req.query.symbol as string | undefined;
+    const actions = await activeMarketDataProvider.getCorporateActions(symbol);
+    res.json(actions);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// =============================================================================
+// TECHNICAL ANALYSIS ENGINE (Programmatic Backend Computation)
+// =============================================================================
+
+marketRouter.get('/analytics/:symbol', async (req: Request, res: Response) => {
+  try {
+    const symbol = req.params.symbol.toUpperCase();
+    const timeframe = (req.query.timeframe as string) || '1M';
+    const candles = await activeMarketDataProvider.getHistoricalData(symbol, timeframe);
+    const summary = analyticsService.evaluate(symbol, candles);
+    res.json(summary);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// =============================================================================
+// BROKER INTEGRATION & PAPER TRADING ENGINE
+// =============================================================================
+
+marketRouter.get('/broker/profile', async (req: Request, res: Response) => {
+  try {
+    const profile = await paperBroker.getProfile();
+    res.json(profile);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/broker/funds', async (req: Request, res: Response) => {
+  try {
+    const funds = await paperBroker.getFunds();
+    res.json(funds);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/broker/positions', async (req: Request, res: Response) => {
+  try {
+    const positions = await paperBroker.getPositions();
+    res.json(positions);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/broker/holdings', async (req: Request, res: Response) => {
+  try {
+    const holdings = await paperBroker.getHoldings();
+    res.json(holdings);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.get('/broker/orders', async (req: Request, res: Response) => {
+  try {
+    const orders = await paperBroker.getOrders();
+    res.json(orders);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.post('/broker/estimate', (req: Request, res: Response) => {
+  try {
+    const { side, product, quantity, price } = req.body;
+    if (!side || !product || !quantity || !price) {
+      return res.status(400).json({ error: 'side, product, quantity, price are required' });
+    }
+    const charges = calculateOrderCharges(side, product, Number(quantity), Number(price));
+    const orderValue = Number((Number(quantity) * Number(price)).toFixed(2));
+    const net = side === 'BUY' ? orderValue + charges.totalCharges : orderValue - charges.totalCharges;
+
+    res.json({
+      orderValue,
+      charges,
+      netPayableOrReceivable: Number(net.toFixed(2)),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+marketRouter.post('/broker/order', async (req: Request, res: Response) => {
+  try {
+    const order = await paperBroker.placeOrder(req.body);
+    res.status(201).json(order);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+marketRouter.put('/broker/order/:id', async (req: Request, res: Response) => {
+  try {
+    const { quantity, price } = req.body;
+    const updated = await paperBroker.modifyOrder(req.params.id, Number(quantity), Number(price));
+    res.json(updated);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+marketRouter.delete('/broker/order/:id', async (req: Request, res: Response) => {
+  try {
+    const cancelled = await paperBroker.cancelOrder(req.params.id);
+    res.json(cancelled);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// =============================================================================
+// AI MARKET COPILOT CHAT (/api/ai/chat)
+// =============================================================================
+
+marketRouter.post('/ai/chat', async (req: Request, res: Response) => {
+  try {
+    const { message, context, conversationHistory } = req.body;
+    if (!message) {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+    const response = await askAiMarketCopilot({ message, context, conversationHistory });
+    res.json(response);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
