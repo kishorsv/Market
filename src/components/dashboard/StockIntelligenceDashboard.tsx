@@ -5,7 +5,7 @@ import { InteractiveStockChart, ChartExportHandle } from '../charts/InteractiveS
 import { MarketCard } from './MarketCard';
 import { WatchlistTreemapHeatmap } from './WatchlistTreemapHeatmap';
 import { MarketSectorTreemapHeatmap } from './MarketSectorTreemapHeatmap';
-import { MarketSentimentGauge } from './MarketSentimentGauge';
+import { MarketSentimentIndex } from './MarketSentimentIndex';
 import { ExportDataButton } from './ExportDataButton';
 import { api } from '../../services/api';
 import {
@@ -463,77 +463,73 @@ export const StockIntelligenceDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* 4. AI SIGNAL CONSENSUS & FORECAST MODULE */}
-      {currentPrediction && selectedStock && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 bg-[#121520] border border-[#222738] rounded-2xl p-5 shadow-xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                  <Brain className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white uppercase tracking-wider">
-                    Neural Consensus Forecast ({selectedHorizon})
-                  </h4>
-                  <p className="text-[11px] text-neutral-400">
-                    Ensemble machine learning price projections across XGBoost and LSTM models
-                  </p>
-                </div>
-              </div>
+      {/* 4. MARKET SENTIMENT INDEX (FEAR & GREED VISUAL GAUGE) */}
+      <MarketSentimentIndex />
 
-              <div className="flex items-center gap-1 bg-[#161a26] p-1 rounded-xl border border-[#252b3d]">
-                {(['1D', '7D', '14D', '30D', '90D'] as PredictionHorizon[]).map((h) => (
-                  <button
-                    key={h}
-                    onClick={() => setSelectedHorizon(h)}
-                    className={`px-2 py-1 text-xs font-semibold rounded-lg transition-colors ${
-                      selectedHorizon === h
-                        ? 'bg-blue-600 text-white'
-                        : 'text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    {h}
-                  </button>
-                ))}
+      {/* 5. AI SIGNAL CONSENSUS & FORECAST MODULE */}
+      {currentPrediction && selectedStock && (
+        <div className="bg-[#121520] border border-[#222738] rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 shadow-inner">
+                <Brain className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-white uppercase tracking-wider">
+                  Neural Consensus Forecast ({selectedHorizon}) — {selectedStock.symbol}
+                </h4>
+                <p className="text-[11px] text-neutral-400">
+                  Ensemble machine learning price projections across XGBoost, LSTM, and LightGBM models
+                </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-[#161a26] p-4 rounded-xl border border-[#212738]">
-                <div className="text-[10px] text-neutral-400 uppercase">Model Target</div>
-                <div className="text-xl font-bold font-mono text-emerald-400 mt-1 font-tabular">
-                  ${currentPrediction.targetPrice.toFixed(2)}
-                </div>
-                <div className="text-[11px] text-emerald-400 font-mono mt-0.5">
-                  +{(((currentPrediction.targetPrice - selectedStock.price) / selectedStock.price) * 100).toFixed(2)}% expected
-                </div>
-              </div>
-
-              <div className="bg-[#161a26] p-4 rounded-xl border border-[#212738]">
-                <div className="text-[10px] text-neutral-400 uppercase">Confidence Interval (80%)</div>
-                <div className="text-base font-bold font-mono text-white mt-1 font-tabular">
-                  ${currentPrediction.confidenceInterval.lower80.toFixed(2)} - ${currentPrediction.confidenceInterval.upper80.toFixed(2)}
-                </div>
-                <div className="text-[11px] text-neutral-400 mt-0.5">Statistical bound</div>
-              </div>
-
-              <div className="bg-[#161a26] p-4 rounded-xl border border-[#212738]">
-                <div className="text-[10px] text-neutral-400 uppercase">Signal Direction</div>
-                <div className={`text-base font-bold uppercase mt-1 flex items-center gap-1.5 ${
-                  currentPrediction.direction === 'BULLISH' ? 'text-emerald-400' : 'text-rose-400'
-                }`}>
-                  {currentPrediction.direction === 'BULLISH' ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
-                  <span>{currentPrediction.direction}</span>
-                </div>
-                <div className="text-[11px] text-neutral-400 mt-0.5">Confidence: {currentPrediction.confidence}%</div>
-              </div>
+            <div className="flex items-center gap-1 bg-[#161a26] p-1 rounded-xl border border-[#252b3d]">
+              {(['1D', '7D', '14D', '30D', '90D'] as PredictionHorizon[]).map((h) => (
+                <button
+                  key={h}
+                  onClick={() => setSelectedHorizon(h)}
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                    selectedHorizon === h
+                      ? 'bg-blue-600 text-white shadow'
+                      : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  {h}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Sentiment Gauge */}
-          <div className="bg-[#121520] border border-[#222738] rounded-2xl p-5 shadow-xl">
-            <MarketSentimentGauge />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-tabular">
+            <div className="bg-[#161a26] p-4 rounded-xl border border-[#212738]">
+              <div className="text-[10px] text-neutral-400 uppercase font-semibold">Model Target Price</div>
+              <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-400 mt-1">
+                ${currentPrediction.targetPrice.toFixed(2)}
+              </div>
+              <div className="text-[11px] text-emerald-400 font-mono mt-0.5">
+                +{(((currentPrediction.targetPrice - selectedStock.price) / selectedStock.price) * 100).toFixed(2)}% expected return
+              </div>
+            </div>
+
+            <div className="bg-[#161a26] p-4 rounded-xl border border-[#212738]">
+              <div className="text-[10px] text-neutral-400 uppercase font-semibold">Confidence Interval (80%)</div>
+              <div className="text-base sm:text-lg font-bold font-mono text-white mt-1">
+                ${currentPrediction.confidenceInterval.lower80.toFixed(2)} - ${currentPrediction.confidenceInterval.upper80.toFixed(2)}
+              </div>
+              <div className="text-[11px] text-neutral-400 mt-0.5">Statistical bound interval</div>
+            </div>
+
+            <div className="bg-[#161a26] p-4 rounded-xl border border-[#212738]">
+              <div className="text-[10px] text-neutral-400 uppercase font-semibold">Signal Direction</div>
+              <div className={`text-base sm:text-lg font-bold uppercase mt-1 flex items-center gap-1.5 ${
+                currentPrediction.direction === 'BULLISH' ? 'text-emerald-400' : 'text-rose-400'
+              }`}>
+                {currentPrediction.direction === 'BULLISH' ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
+                <span>{currentPrediction.direction}</span>
+              </div>
+              <div className="text-[11px] text-neutral-400 mt-0.5">Model Confidence: {currentPrediction.confidence}%</div>
+            </div>
           </div>
         </div>
       )}
