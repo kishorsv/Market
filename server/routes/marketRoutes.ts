@@ -7,6 +7,9 @@ import { activeMarketDataProvider } from '../../lib/market-data';
 import { analyticsService } from '../services/analyticsService';
 import { paperBroker, calculateOrderCharges } from '../../lib/broker';
 import { askAiMarketCopilot } from '../../lib/ai/groq';
+import { cacheService } from '../services/cacheService';
+import { supabaseService } from '../services/supabaseService';
+import { upstoxService } from '../services/upstoxService';
 
 export const marketRouter = express.Router();
 
@@ -969,6 +972,20 @@ marketRouter.get('/broker/profile', async (req: Request, res: Response) => {
 
 marketRouter.get('/broker/funds', async (req: Request, res: Response) => {
   try {
+    if (upstoxService.isConfigured()) {
+      const liveUpstox = await upstoxService.getFundsAndMargin();
+      if (liveUpstox.isLive) {
+        return res.json({
+          availableCash: liveUpstox.availableMargin,
+          usedMargin: liveUpstox.usedMargin,
+          totalPortfolioValue: liveUpstox.totalCash,
+          realizedPnL: 0,
+          unrealizedPnL: 0,
+          marginMultiplier: 5,
+          mode: 'LIVE_UPSTOX',
+        });
+      }
+    }
     const funds = await paperBroker.getFunds();
     res.json(funds);
   } catch (err: any) {
@@ -1065,6 +1082,94 @@ marketRouter.post('/ai/chat', async (req: Request, res: Response) => {
     res.json(response);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// =============================================================================
+// PLATFORM INTEGRATION TELEMETRY & STATUS
+// (Supabase, Groq, Upstox, Upstash Redis, Cron)
+// =============================================================================
+
+marketRouter.get('/integrations/status', async (req: Request, res: Response) => {
+  try {
+    const supabaseHealth = await supabaseService.checkHealth();
+    const cacheStatus = cacheService.getStatus();
+    const upstoxStatus = upstoxService.getStatus();
+    const hasGroq = Boolean(process.env.GROQ_API_KEY);
+    const hasCronSecret = Boolean(process.env.CRON_SECRET);
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || null;
+
+    res.json({
+      timestamp: new Date().toISOString(),
+      supabase: {
+        configured: supabaseService.getConfig().isConfigured,
+        health: supabaseHealth.status,
+        url: supabaseService.getConfig().url ? 'Set (Protected)' : 'Not Set',
+      },
+      groq: {
+        configured: hasGroq,
+        status: hasGroq ? 'ACTIVE' : 'SIMULATED_LPU',
+      },
+      upstox: {
+        configured: upstoxStatus.configured,
+        hasClientId: upstoxStatus.hasClientId,
+        hasAccessToken: upstoxStatus.hasAccessToken,
+      },
+      upstashRedis: {
+        configured: cacheStatus.upstashConnected,
+        provider: cacheStatus.provider,
+        cachedKeys: cacheStatus.memoryKeysCount,
+      },
+      cron: {
+        configured: hasCronSecret,
+      },
+      appUrl,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Cache Health Check
+marketRouter.get('/cache/health', (req: Request, res: Response) => {
+  res.json(cacheService.getStatus());
+});
+
+// Supabase Health Check
+marketRouter.get('/supabase/health', async (req: Request, res: Response) => {
+  const health = await supabaseService.checkHealth();
+  res.json(health);
+});
+
+// Scheduled Background Cron Market Sync
+// Validates CRON_SECRET if configured via Bearer token, x-cron-secret header, or ?secret= query parameter
+marketRouter.all('/cron/market-sync', async (req: Request, res: Response) => {
+  const cronSecret = process.env.CRON_SECRET;
+  if (cronSecret) {
+    const authHeader = req.headers.authorization;
+    const providedSecret =
+      (authHeader && authHeader.replace('Bearer ', '').trim()) ||
+      req.headers['x-cron-secret'] ||
+      req.query.secret;
+
+    if (providedSecret !== cronSecret) {
+      return res.status(401).json({ error: 'Unauthorized: Invalid CRON_SECRET' });
+    }
+  }
+
+  // Refresh market quotes and broadcast update
+  try {
+    const keySymbols = ['NIFTY 50', 'BANK NIFTY', 'RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'ICICIBANK', 'BHARTIARTL', 'SBIN', 'ITC'];
+    const quotes = await activeMarketDataProvider.getQuotes(keySymbols);
+    await cacheService.set('market:latest_quotes', quotes, 30);
+    return res.json({
+      status: 'ok',
+      syncedInstrumentsCount: quotes.length,
+      timestamp: new Date().toISOString(),
+      cacheProvider: cacheService.getStatus().provider,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
   }
 });
 
