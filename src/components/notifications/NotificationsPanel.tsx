@@ -45,7 +45,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
     ...alertHistory.map((h) => ({
       id: h.id,
       title: `${h.symbol} Alert Triggered`,
-      message: `${h.symbol} crossed target price of $${h.targetPrice.toFixed(2)} (executed at $${h.triggeredPrice.toFixed(2)})`,
+      message: `${h.symbol} crossed target price of $${Number(h.targetPrice ?? 0).toFixed(2)} (executed at $${Number(h.triggeredPrice ?? 0).toFixed(2)})`,
       time: h.triggeredAt,
       read: false,
       type: 'ALERT',

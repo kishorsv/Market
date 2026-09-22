@@ -125,7 +125,9 @@ export const Header: React.FC = () => {
 
             {/* Live streaming quotes */}
             {displayQuotes.map((q) => {
-              const isPos = q.changePercent >= 0;
+              const price = typeof q?.price === 'number' ? q.price : Number(q?.price || 0);
+              const chg = typeof q?.changePercent === 'number' ? q.changePercent : Number(q?.changePercent || 0);
+              const isPos = chg >= 0;
               return (
                 <div
                   key={q.symbol}
@@ -136,14 +138,14 @@ export const Header: React.FC = () => {
                   }}
                 >
                   <span className="font-bold text-neutral-200">{q.symbol}</span>
-                  <span className="text-neutral-300 font-tabular">${q.price.toFixed(2)}</span>
+                  <span className="text-neutral-300 font-tabular">${price.toFixed(2)}</span>
                   <span
                     className={`font-semibold flex items-center text-[10px] ${
                       isPos ? 'text-emerald-400' : 'text-rose-400'
                     }`}
                   >
                     {isPos ? '+' : ''}
-                    {q.changePercent.toFixed(2)}%
+                    {chg.toFixed(2)}%
                   </span>
                 </div>
               );

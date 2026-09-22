@@ -264,13 +264,13 @@ export const MarketOverviewPage: React.FC = () => {
                     {s.symbol}
                   </span>
                   <span className="text-[10px] text-neutral-400 truncate max-w-[110px] block">
-                    Vol: {(s.volume / 1e6).toFixed(1)}M
+                    Vol: {((s.volume ?? 0) / 1e6).toFixed(1)}M
                   </span>
                 </div>
                 <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-xs">${s.price.toFixed(2)}</div>
-                  <div className={`font-mono text-[10px] font-bold ${s.changePercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {s.changePercent >= 0 ? '+' : ''}{s.changePercent}%
+                  <div className="font-mono font-bold text-white text-xs">${(s.price ?? 0).toFixed(2)}</div>
+                  <div className={`font-mono text-[10px] font-bold ${(s.changePercent ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    {(s.changePercent ?? 0) >= 0 ? '+' : ''}{s.changePercent ?? 0}%
                   </div>
                 </div>
               </div>
@@ -309,9 +309,9 @@ export const MarketOverviewPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-xs">${s.price.toFixed(2)}</div>
-                  <div className={`font-mono text-[10px] font-bold ${s.changePercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {s.changePercent >= 0 ? '+' : ''}{s.changePercent}%
+                  <div className="font-mono font-bold text-white text-xs">${(s.price ?? 0).toFixed(2)}</div>
+                  <div className={`font-mono text-[10px] font-bold ${(s.changePercent ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    {(s.changePercent ?? 0) >= 0 ? '+' : ''}{s.changePercent ?? 0}%
                   </div>
                 </div>
               </div>

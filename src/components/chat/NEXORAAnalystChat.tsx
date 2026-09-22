@@ -237,8 +237,8 @@ How can I assist your market research today?`,
                 </span>
               </div>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Active Context: <span className="text-blue-400 font-mono font-bold">{selectedSymbol}</span> ($
-                {selectedStock?.price.toFixed(2)})
+                Active Context: <span className="text-blue-400 font-mono font-bold">{selectedSymbol}</span>
+                {selectedStock?.price != null ? ` ($${Number(selectedStock.price).toFixed(2)})` : ''}
               </p>
             </div>
           </div>

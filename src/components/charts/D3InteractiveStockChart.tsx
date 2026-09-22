@@ -1203,7 +1203,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                     L: <span className="text-rose-400 font-semibold">${inspectPoint.low?.toFixed(2)}</span>
                   </span>
                   <span className="text-neutral-300">
-                    C: <span className="text-white font-bold">${inspectPoint.close.toFixed(2)}</span>
+                    C: <span className="text-white font-bold">${inspectPoint.close?.toFixed(2) ?? '0.00'}</span>
                   </span>
                   {inspectPoint.changePercent !== undefined && (
                     <span

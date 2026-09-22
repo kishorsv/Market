@@ -276,13 +276,13 @@ export const StockComparison: React.FC = () => {
                         <div className="font-bold text-white">{stock.symbol}</div>
                         <div className="text-[11px] text-neutral-400 truncate max-w-[150px]">{stock.name}</div>
                       </td>
-                      <td className="p-3 text-white font-bold">${stock.price.toFixed(2)}</td>
-                      <td className={`p-3 font-bold ${stock.changePercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent}%
+                      <td className="p-3 text-white font-bold">${(stock.price ?? 0).toFixed(2)}</td>
+                      <td className={`p-3 font-bold ${(stock.changePercent ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {(stock.changePercent ?? 0) >= 0 ? '+' : ''}{stock.changePercent ?? 0}%
                       </td>
-                      <td className="p-3 text-neutral-300">${(stock.marketCap / 1e9).toFixed(1)}B</td>
-                      <td className="p-3 text-neutral-300">{stock.peRatio.toFixed(1)}</td>
-                      <td className="p-3 text-neutral-300">{stock.beta.toFixed(2)}</td>
+                      <td className="p-3 text-neutral-300">${((stock.marketCap ?? 0) / 1e9).toFixed(1)}B</td>
+                      <td className="p-3 text-neutral-300">{(stock.peRatio ?? 0).toFixed(1)}</td>
+                      <td className="p-3 text-neutral-300">{(stock.beta ?? 0).toFixed(2)}</td>
                       <td className="p-3 font-sans">
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold ${
