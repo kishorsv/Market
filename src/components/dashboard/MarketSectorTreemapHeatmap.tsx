@@ -858,7 +858,7 @@ export const MarketSectorTreemapHeatmap: React.FC = () => {
                     >
                       <span>
                         {isPos ? '+' : ''}
-                        {stock.changePercent.toFixed(2)}%
+                        {(stock.changePercent ?? 0).toFixed(2)}%
                       </span>
                     </div>
                   </div>
@@ -867,7 +867,7 @@ export const MarketSectorTreemapHeatmap: React.FC = () => {
                   {!isMicro && (
                     <div className="flex items-end justify-between text-[11px] font-mono text-neutral-200 pt-1 border-t border-white/10 mt-1">
                       <div className="font-bold text-white">
-                        ${stock.price.toFixed(2)}
+                        ₹{(stock.price ?? 0).toFixed(2)}
                       </div>
 
                       {!isCompact && stock.aiSignal && (
@@ -994,7 +994,7 @@ export const MarketSectorTreemapHeatmap: React.FC = () => {
                     }`}
                   >
                     {hoveredItem.item.changePercent >= 0 ? '+' : ''}
-                    {hoveredItem.item.changePercent.toFixed(2)}%
+                    {(hoveredItem.item.changePercent ?? 0).toFixed(2)}%
                   </span>
                 </div>
 
@@ -1002,21 +1002,21 @@ export const MarketSectorTreemapHeatmap: React.FC = () => {
                   <div className="bg-neutral-900/80 p-1.5 rounded-lg border border-neutral-800">
                     <span className="text-neutral-400 block text-[10px]">Live Price</span>
                     <span className="font-bold text-white">
-                      ${hoveredItem.item.price.toFixed(2)}
+                      ₹{(hoveredItem.item.price ?? 0).toFixed(2)}
                     </span>
                   </div>
 
                   <div className="bg-neutral-900/80 p-1.5 rounded-lg border border-neutral-800">
                     <span className="text-neutral-400 block text-[10px]">Market Cap</span>
                     <span className="font-bold text-white">
-                      ${(hoveredItem.item.marketCap / 1e9).toFixed(1)}B
+                      ₹{((hoveredItem.item.marketCap ?? 0) / 1e9).toFixed(1)}B
                     </span>
                   </div>
 
                   <div className="bg-neutral-900/80 p-1.5 rounded-lg border border-neutral-800">
                     <span className="text-neutral-400 block text-[10px]">Volume</span>
                     <span className="font-bold text-white">
-                      {(hoveredItem.item.volume / 1e6).toFixed(1)}M
+                      {((hoveredItem.item.volume ?? 0) / 1e6).toFixed(1)}M
                     </span>
                   </div>
 
@@ -1030,7 +1030,7 @@ export const MarketSectorTreemapHeatmap: React.FC = () => {
                       }`}
                     >
                       {hoveredItem.item.ytdChangePercent >= 0 ? '+' : ''}
-                      {hoveredItem.item.ytdChangePercent.toFixed(1)}%
+                      {(hoveredItem.item.ytdChangePercent ?? 0).toFixed(1)}%
                     </span>
                   </div>
                 </div>

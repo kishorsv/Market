@@ -31,7 +31,8 @@ export const TradeModal: React.FC = () => {
       const sym = tradeModalSymbol || selectedStock?.symbol || 'NVDA';
       setSymbol(sym);
       setSide(tradeModalSide || 'BUY');
-      const cur = livePrices[sym]?.price || selectedStock?.price || 150.0;
+      const rawCur = livePrices[sym]?.price || (selectedStock?.symbol === sym ? selectedStock?.price : undefined) || 150.0;
+      const cur = typeof rawCur === 'number' && !isNaN(rawCur) && rawCur > 0 ? rawCur : 150.0;
       setLimitPrice(cur.toFixed(2));
       setStopLoss((cur * 0.95).toFixed(2));
       setTakeProfit((cur * 1.10).toFixed(2));
@@ -40,7 +41,8 @@ export const TradeModal: React.FC = () => {
 
   if (!isTradeModalOpen) return null;
 
-  const curPrice = livePrices[symbol]?.price || selectedStock?.price || 150.0;
+  const rawCurPrice = livePrices[symbol]?.price || (selectedStock?.symbol === symbol ? selectedStock?.price : undefined) || 150.0;
+  const curPrice = typeof rawCurPrice === 'number' && !isNaN(rawCurPrice) && rawCurPrice > 0 ? rawCurPrice : 150.0;
   const numShares = Math.max(1, parseInt(shares, 10) || 0);
   const effectivePrice = orderType === 'LIMIT' && parseFloat(limitPrice) > 0 ? parseFloat(limitPrice) : curPrice;
   const totalCost = numShares * effectivePrice;
@@ -81,7 +83,7 @@ export const TradeModal: React.FC = () => {
                 Paper Trade Ticket: {symbol}
               </h3>
               <p className="text-[11px] text-neutral-400 font-mono">
-                Live Price: <strong className="text-white">${curPrice.toFixed(2)}</strong> • Cash: ${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                Live Price: <strong className="text-white">${(curPrice ?? 0).toFixed(2)}</strong> • Cash: ${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </p>
             </div>
           </div>

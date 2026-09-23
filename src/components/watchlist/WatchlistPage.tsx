@@ -134,7 +134,8 @@ export const WatchlistPage: React.FC = () => {
 
   const computeTargetForStock = (stock: StockSummary, strategy: TargetStrategy) => {
     const live = livePrices[stock.symbol];
-    const currentPrice = live?.price ?? stock.price;
+    const rawPrice = live?.price ?? stock.price;
+    const currentPrice = typeof rawPrice === 'number' && !isNaN(rawPrice) && rawPrice > 0 ? rawPrice : 100;
     let targetPrice = currentPrice;
     let condition: AlertCondition = 'ABOVE';
     let note = '';
@@ -149,7 +150,7 @@ export const WatchlistPage: React.FC = () => {
           targetPrice = currentPrice * 1.05;
           condition = 'ABOVE';
         }
-        note = `AI 30D Consensus ($${targetPrice.toFixed(2)})`;
+        note = `AI 30D Consensus ($${(targetPrice ?? currentPrice).toFixed(2)})`;
         break;
       }
       case 'BREAKOUT_5': {
@@ -181,18 +182,18 @@ export const WatchlistPage: React.FC = () => {
       }
     }
 
-    const diff = targetPrice - currentPrice;
+    const diff = (targetPrice ?? currentPrice) - currentPrice;
     const diffPct = currentPrice > 0 ? (diff / currentPrice) * 100 : 0;
 
     return {
       symbol: stock.symbol,
       stockName: stock.name,
       currentPrice,
-      targetPrice: Number(targetPrice.toFixed(2)),
+      targetPrice: Number((targetPrice ?? currentPrice).toFixed(2)),
       condition,
       note,
       diff,
-      diffPct,
+      diffPct: Number.isFinite(diffPct) ? diffPct : 0,
     };
   };
 
@@ -778,7 +779,7 @@ export const WatchlistPage: React.FC = () => {
                         >
                           <span className="font-bold text-white">{stock.symbol}</span>
                           <span className="text-neutral-500 text-[10px]">
-                            ${computed.currentPrice.toFixed(2)}
+                            ${(computed.currentPrice ?? 0).toFixed(2)}
                           </span>
                           <span className="text-neutral-600">→</span>
                           <span
@@ -787,7 +788,7 @@ export const WatchlistPage: React.FC = () => {
                             }`}
                           >
                             <span>{isAbove ? '≥' : '≤'}</span>
-                            <span>${computed.targetPrice.toFixed(2)}</span>
+                            <span>${(computed.targetPrice ?? 0).toFixed(2)}</span>
                           </span>
                           <span
                             className={`text-[10px] font-semibold ${
@@ -795,7 +796,7 @@ export const WatchlistPage: React.FC = () => {
                             }`}
                           >
                             ({isUp ? '+' : ''}
-                            {computed.diffPct.toFixed(1)}%)
+                            {(computed.diffPct ?? 0).toFixed(1)}%)
                           </span>
                         </div>
                       );
@@ -931,18 +932,21 @@ export const WatchlistPage: React.FC = () => {
                       ) : (
                         displayedStocks.map((stock) => {
                           const live = livePrices[stock.symbol];
-                          const currentPrice = live?.price ?? stock.price;
-                          const currentChange = live?.change ?? stock.change;
-                          const currentChangePercent = live?.changePercent ?? stock.changePercent;
+                          const rawPrice = live?.price ?? stock.price;
+                          const rawChange = live?.change ?? stock.change;
+                          const rawChangePercent = live?.changePercent ?? stock.changePercent;
+                          const currentPrice = typeof rawPrice === 'number' && !isNaN(rawPrice) ? rawPrice : 0;
+                          const currentChange = typeof rawChange === 'number' && !isNaN(rawChange) ? rawChange : 0;
+                          const currentChangePercent = typeof rawChangePercent === 'number' && !isNaN(rawChangePercent) ? rawChangePercent : 0;
                           const isPositive = currentChangePercent > 0;
                           const isNegative = currentChangePercent < 0;
                           const isNeutral = currentChangePercent === 0;
                           const volumeFormatted = stock.volume
-                            ? `${(stock.volume / 1e6).toFixed(1)}M`
+                            ? `${((stock.volume ?? 0) / 1e6).toFixed(1)}M`
                             : '2.4M';
 
                           const stockAlerts = alerts.filter((a) => a.symbol === stock.symbol);
-                          const isBull = stock.aiSignal.direction === 'BULLISH';
+                          const isBull = stock.aiSignal?.direction === 'BULLISH';
 
                           return (
                             <tr

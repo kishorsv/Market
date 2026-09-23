@@ -5,6 +5,8 @@ import {
   STOCKS_CATALOG,
   getStockHistory,
   getStockSentiment,
+  findStockInCatalog,
+  getOrCreateStock,
   MARKET_INDICES,
   SECTOR_PERFORMANCE,
 } from './server/stockData';
@@ -132,26 +134,23 @@ async function startServer() {
 
   // 2. Stock Overview
   app.get('/api/stocks/:symbol/overview', (req, res) => {
-    const symbol = req.params.symbol.toUpperCase();
-    const stock = STOCKS_CATALOG.find((s) => s.symbol === symbol);
-    if (!stock) {
-      return res.status(404).json({ error: `Stock symbol ${symbol} not found.` });
-    }
+    const raw = req.params.symbol;
+    const stock = findStockInCatalog(raw) || getOrCreateStock(raw);
     res.json(stock);
   });
 
   // 3. Historical Price Data & Technical Indicators
   app.get('/api/stocks/:symbol/history', (req, res) => {
-    const symbol = req.params.symbol.toUpperCase();
+    const raw = req.params.symbol;
     const days = parseInt((req.query.days as string) || '365', 10);
-    const history = getStockHistory(symbol, Math.min(1825, Math.max(30, days)));
+    const history = getStockHistory(raw, Math.min(1825, Math.max(30, days)));
     res.json(history);
   });
 
   // 4. Stock Sentiment Data
   app.get('/api/stocks/:symbol/sentiment', (req, res) => {
-    const symbol = req.params.symbol.toUpperCase();
-    const sentiment = getStockSentiment(symbol);
+    const raw = req.params.symbol;
+    const sentiment = getStockSentiment(raw);
     res.json(sentiment);
   });
 

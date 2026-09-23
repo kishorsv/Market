@@ -13,7 +13,7 @@ import {
   SignalDirection,
   MarketRegime,
 } from '../src/types/stock';
-import { getStockHistory, STOCKS_CATALOG } from './stockData';
+import { getStockHistory, STOCKS_CATALOG, findStockInCatalog, getOrCreateStock } from './stockData';
 
 interface MLFeatureRow {
   date: string;
@@ -282,8 +282,8 @@ export function generateStockPrediction(
   modelType: ModelType = 'xgboost',
   horizon: PredictionHorizon = '30D'
 ): StockPredictionResult {
-  const normSymbol = symbol.toUpperCase();
-  const stock = STOCKS_CATALOG.find((s) => s.symbol === normSymbol) || STOCKS_CATALOG[0];
+  const normSymbol = decodeURIComponent(symbol).trim().toUpperCase();
+  const stock = findStockInCatalog(normSymbol) || getOrCreateStock(normSymbol);
   const history = getStockHistory(normSymbol);
   const lastBar = history[history.length - 1];
   const currentPrice = lastBar.close;

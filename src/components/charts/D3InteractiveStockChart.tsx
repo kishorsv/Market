@@ -796,7 +796,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
 
       // Price & Performance stats
       if (performanceStats) {
-        const lastPriceStr = `$${performanceStats.lastPrice.toFixed(2)}`;
+        const lastPriceStr = `$${(performanceStats.lastPrice ?? 0).toFixed(2)}`;
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 18px monospace';
         const priceX = 20;
@@ -804,7 +804,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
         ctx.fillText(lastPriceStr, priceX, priceY);
 
         const changeSign = performanceStats.isPositive ? '+' : '';
-        const changeStr = `${changeSign}$${performanceStats.change.toFixed(2)} (${changeSign}${performanceStats.changePercent.toFixed(2)}%)`;
+        const changeStr = `${changeSign}$${(performanceStats.change ?? 0).toFixed(2)} (${changeSign}${(performanceStats.changePercent ?? 0).toFixed(2)}%)`;
         ctx.fillStyle = performanceStats.isPositive ? '#10b981' : '#f43f5e';
         ctx.font = 'bold 13px monospace';
         ctx.fillText(changeStr, priceX + ctx.measureText(lastPriceStr).width + 12, priceY);
@@ -1235,19 +1235,19 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 </>
               ) : (
                 <>
-                  {indicators.sma20 && inspectPoint.sma20 && (
-                    <span className="text-blue-400">SMA20: ${inspectPoint.sma20.toFixed(2)}</span>
+                  {indicators.sma20 && inspectPoint.sma20 != null && (
+                    <span className="text-blue-400">SMA20: ${(inspectPoint.sma20 ?? 0).toFixed(2)}</span>
                   )}
-                  {indicators.sma50 && inspectPoint.sma50 && (
-                    <span className="text-amber-400">SMA50: ${inspectPoint.sma50.toFixed(2)}</span>
+                  {indicators.sma50 && inspectPoint.sma50 != null && (
+                    <span className="text-amber-400">SMA50: ${(inspectPoint.sma50 ?? 0).toFixed(2)}</span>
                   )}
-                  {indicators.rsi && inspectPoint.rsi && (
+                  {indicators.rsi && inspectPoint.rsi != null && (
                     <span
                       className={`font-semibold ${
                         inspectPoint.rsi >= 70 ? 'text-rose-400' : inspectPoint.rsi <= 30 ? 'text-emerald-400' : 'text-neutral-300'
                       }`}
                     >
-                      RSI: {inspectPoint.rsi.toFixed(1)}
+                      RSI: {(inspectPoint.rsi ?? 0).toFixed(1)}
                     </span>
                   )}
                   {indicators.volume && volActivityStats && (
@@ -1259,7 +1259,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                         {volActivityStats.activityLabel}
                       </span>
                       <span className="text-neutral-500 hidden xl:inline">
-                        ({volActivityStats.pctDiff >= 0 ? '+' : ''}{volActivityStats.pctDiff.toFixed(1)}% vs 20MA)
+                        ({volActivityStats.pctDiff >= 0 ? '+' : ''}{(volActivityStats.pctDiff ?? 0).toFixed(1)}% vs 20MA)
                       </span>
                       {volActivityStats.turnover && (
                         <span className="text-neutral-500 hidden 2xl:inline">
@@ -1785,7 +1785,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
               <g transform={`translate(${containerWidth - margins.right + 2}, ${hoverCoords.y - 10})`}>
                 <rect width="58" height="20" fill="#2563eb" rx="4" />
                 <text x="29" y="14" fill="#ffffff" fontSize="10" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
-                  ${(hoveredPoint.estimatedPrice || hoveredPoint.close).toFixed(2)}
+                  ${((hoveredPoint.estimatedPrice || hoveredPoint.close) ?? 0).toFixed(2)}
                 </text>
               </g>
 
@@ -1838,13 +1838,13 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 }`}
               >
                 {performanceStats.isPositive ? '+' : ''}
-                {performanceStats.changePercent.toFixed(2)}% (${performanceStats.change.toFixed(2)})
+                {(performanceStats.changePercent ?? 0).toFixed(2)}% (${(performanceStats.change ?? 0).toFixed(2)})
               </span>
             </div>
             <div className="hidden sm:block">
               <span className="text-neutral-500 text-[11px] mr-1">Range:</span>
               <span className="text-neutral-300">
-                ${performanceStats.periodLow.toFixed(2)} - ${performanceStats.periodHigh.toFixed(2)}
+                ${(performanceStats.periodLow ?? 0).toFixed(2)} - ${(performanceStats.periodHigh ?? 0).toFixed(2)}
               </span>
             </div>
             {performanceStats.avgVolume > 0 && (

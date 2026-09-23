@@ -194,7 +194,7 @@ export const ExportDataButton: React.FC<ExportDataButtonProps> = ({
             <div className="flex items-center justify-between text-neutral-400 font-sans text-[10px] uppercase font-bold tracking-wider">
               <span>Active Configuration</span>
               <span className="text-blue-400 font-mono font-normal">
-                {selectedStock.symbol} • ${selectedStock.price.toFixed(2)}
+                {selectedStock.symbol} • ₹{(selectedStock.price ?? 0).toFixed(2)}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2 pt-1 border-t border-neutral-800/80">

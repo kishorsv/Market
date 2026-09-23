@@ -53,34 +53,44 @@ export const PortfolioPage: React.FC = () => {
 
     paperPortfolio.positions.forEach((pos) => {
       const live = livePrices[pos.symbol];
-      const curPrice = live?.price ?? pos.currentPrice;
-      const mkt = curPrice * pos.shares;
-      const cost = pos.averageCost * pos.shares;
+      const avgCost = pos.averageEntryPrice ?? (pos as any).averageCost ?? 0;
+      const curPrice =
+        typeof live?.price === 'number' && !isNaN(live.price)
+          ? live.price
+          : (pos as any).currentPrice ?? avgCost;
+      const shares = pos.shares ?? 0;
+      const mkt = curPrice * shares;
+      const cost = avgCost * shares;
       holdingsValue += mkt;
       initialCost += cost;
       if (mkt >= cost) profitableCount++;
     });
 
-    const val = paperPortfolio.cashBalance + holdingsValue;
-    const initialCap = paperPortfolio.initialCapital || 100000;
+    const cash = typeof paperPortfolio.cashBalance === 'number' && !isNaN(paperPortfolio.cashBalance)
+      ? paperPortfolio.cashBalance
+      : 100000;
+    const val = cash + holdingsValue;
+    const initialCap = typeof paperPortfolio.initialCapital === 'number' && !isNaN(paperPortfolio.initialCapital)
+      ? paperPortfolio.initialCapital
+      : 100000;
     const totalPnl = val - initialCap;
-    const totalPnlPct = (totalPnl / initialCap) * 100;
+    const totalPnlPct = initialCap > 0 ? (totalPnl / initialCap) * 100 : 0;
 
     // Simulated day delta for demonstration of active market session
     const dayPnl = holdingsValue * 0.0142;
-    const dayPnlPct = (dayPnl / (val || 1)) * 100;
+    const dayPnlPct = val > 0 ? (dayPnl / val) * 100 : 0;
 
     const totalPos = paperPortfolio.positions.length;
     const winRateVal = totalPos > 0 ? (profitableCount / totalPos) * 100 : 71.4;
 
     return {
-      totalValue: val,
-      totalInvested: initialCost,
-      todayReturn: dayPnl,
-      todayReturnPct: dayPnlPct,
-      totalProfitLoss: totalPnl,
-      totalProfitLossPct: totalPnlPct,
-      winRate: winRateVal,
+      totalValue: Number.isFinite(val) ? val : 0,
+      totalInvested: Number.isFinite(initialCost) ? initialCost : 0,
+      todayReturn: Number.isFinite(dayPnl) ? dayPnl : 0,
+      todayReturnPct: Number.isFinite(dayPnlPct) ? dayPnlPct : 0,
+      totalProfitLoss: Number.isFinite(totalPnl) ? totalPnl : 0,
+      totalProfitLossPct: Number.isFinite(totalPnlPct) ? totalPnlPct : 0,
+      winRate: Number.isFinite(winRateVal) ? winRateVal : 71.4,
       sharpeRatio: 2.38,
     };
   }, [paperPortfolio, livePrices]);
@@ -178,7 +188,7 @@ export const PortfolioPage: React.FC = () => {
           <div className={`text-[10px] font-mono font-semibold mt-1 ${
             isTodayPositive ? 'text-[#22C55E]' : 'text-[#EF4444]'
           }`}>
-            {isTodayPositive ? '+' : ''}{todayReturnPct.toFixed(2)}%
+            {isTodayPositive ? '+' : ''}{(todayReturnPct ?? 0).toFixed(2)}%
           </div>
         </div>
 
@@ -190,12 +200,12 @@ export const PortfolioPage: React.FC = () => {
           <div className={`text-lg sm:text-xl font-bold font-mono tracking-tight font-tabular truncate ${
             isTotalPositive ? 'text-[#22C55E]' : 'text-[#EF4444]'
           }`}>
-            {isTotalPositive ? '+' : ''}₹{Math.abs(totalProfitLoss).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+            {isTotalPositive ? '+' : ''}₹{Math.abs(totalProfitLoss ?? 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
           </div>
           <div className={`text-[10px] font-mono font-semibold mt-1 ${
             isTotalPositive ? 'text-[#22C55E]' : 'text-[#EF4444]'
           }`}>
-            {isTotalPositive ? '+' : ''}{totalProfitLossPct.toFixed(2)}%
+            {isTotalPositive ? '+' : ''}{(totalProfitLossPct ?? 0).toFixed(2)}%
           </div>
         </div>
 
@@ -205,7 +215,7 @@ export const PortfolioPage: React.FC = () => {
             Win Rate
           </div>
           <div className="text-lg sm:text-xl font-bold font-mono text-[#F5F7FA] tracking-tight font-tabular">
-            {winRate.toFixed(1)}%
+            {(winRate ?? 0).toFixed(1)}%
           </div>
           <div className="text-[10px] text-[#22C55E] mt-1 font-mono">
             Optimal alpha
@@ -315,12 +325,12 @@ export const PortfolioPage: React.FC = () => {
             <div
               style={{ width: `${allocation.investedPct}%` }}
               className="bg-[#3B82F6] h-full transition-all"
-              title={`Equities: ${allocation.investedPct.toFixed(1)}%`}
+              title={`Equities: ${(allocation.investedPct ?? 0).toFixed(1)}%`}
             />
             <div
               style={{ width: `${allocation.cashPct}%` }}
               className="bg-[#10B981] h-full transition-all"
-              title={`Cash: ${allocation.cashPct.toFixed(1)}%`}
+              title={`Cash: ${(allocation.cashPct ?? 0).toFixed(1)}%`}
             />
           </div>
 
@@ -332,8 +342,8 @@ export const PortfolioPage: React.FC = () => {
                 <span className="text-[#F5F7FA] font-medium">Equities / Holdings</span>
               </div>
               <div className="text-right font-mono">
-                <div className="text-[#F5F7FA] font-bold">₹{totalInvested.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
-                <div className="text-[10px] text-[#9AA4B2]">{allocation.investedPct.toFixed(1)}%</div>
+                <div className="text-[#F5F7FA] font-bold">₹{(totalInvested ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                <div className="text-[10px] text-[#9AA4B2]">{(allocation.investedPct ?? 0).toFixed(1)}%</div>
               </div>
             </div>
 
@@ -343,8 +353,8 @@ export const PortfolioPage: React.FC = () => {
                 <span className="text-[#F5F7FA] font-medium">Available Cash</span>
               </div>
               <div className="text-right font-mono">
-                <div className="text-[#F5F7FA] font-bold">₹{paperPortfolio.cashBalance.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
-                <div className="text-[10px] text-[#9AA4B2]">{allocation.cashPct.toFixed(1)}%</div>
+                <div className="text-[#F5F7FA] font-bold">₹{(paperPortfolio.cashBalance ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                <div className="text-[10px] text-[#9AA4B2]">{(allocation.cashPct ?? 0).toFixed(1)}%</div>
               </div>
             </div>
           </div>
@@ -401,9 +411,14 @@ export const PortfolioPage: React.FC = () => {
               <tbody className="divide-y divide-[#202833]/60 font-mono">
                 {paperPortfolio.positions.map((pos) => {
                   const live = livePrices[pos.symbol];
-                  const curPrice = live?.price ?? pos.currentPrice;
-                  const mktVal = curPrice * pos.shares;
-                  const costVal = pos.averageCost * pos.shares;
+                  const avgCost = pos.averageEntryPrice ?? (pos as any).averageCost ?? 0;
+                  const curPrice =
+                    typeof live?.price === 'number' && !isNaN(live.price)
+                      ? live.price
+                      : (pos as any).currentPrice ?? avgCost;
+                  const shares = pos.shares ?? 0;
+                  const mktVal = curPrice * shares;
+                  const costVal = avgCost * shares;
                   const pnl = mktVal - costVal;
                   const pnlPct = costVal > 0 ? (pnl / costVal) * 100 : 0;
                   const isPos = pnl >= 0;
@@ -430,26 +445,26 @@ export const PortfolioPage: React.FC = () => {
                         </button>
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-medium text-[#F5F7FA]">
-                        {pos.shares}
+                        {shares}
                       </td>
                       <td className="py-3 px-4 text-right font-mono text-[#9AA4B2]">
-                        ₹{pos.averageCost.toFixed(2)}
+                        ₹{(avgCost ?? 0).toFixed(2)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-semibold text-[#F5F7FA]">
-                        ₹{curPrice.toFixed(2)}
+                        ₹{(curPrice ?? 0).toFixed(2)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold text-[#F5F7FA]">
-                        ₹{mktVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        ₹{(mktVal ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
                       <td className={`py-3 px-4 text-right font-mono font-bold ${
                         isPos ? 'text-[#22C55E]' : 'text-[#EF4444]'
                       }`}>
-                        {isPos ? '+' : ''}₹{pnl.toFixed(2)}
+                        {isPos ? '+' : ''}₹{(pnl ?? 0).toFixed(2)}
                       </td>
                       <td className={`py-3 px-4 text-right font-mono font-bold ${
                         isPos ? 'text-[#22C55E]' : 'text-[#EF4444]'
                       }`}>
-                        {isPos ? '+' : ''}{pnlPct.toFixed(2)}%
+                        {isPos ? '+' : ''}{(pnlPct ?? 0).toFixed(2)}%
                       </td>
                       <td className="py-3 px-4 text-center font-sans">
                         <div className="flex items-center justify-center gap-1.5">

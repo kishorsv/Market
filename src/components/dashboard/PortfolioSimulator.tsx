@@ -110,7 +110,8 @@ export const PortfolioSimulator: React.FC = () => {
   // Sync order ticket default prices when symbol changes
   const handleSelectSymbol = (sym: string) => {
     setOrderSymbol(sym);
-    const p = livePrices[sym]?.price || (selectedStock?.symbol === sym ? selectedStock.price : 150.0);
+    const rawPrice = livePrices[sym]?.price || (selectedStock?.symbol === sym && selectedStock?.price ? selectedStock.price : 150.0);
+    const p = typeof rawPrice === 'number' && !isNaN(rawPrice) && rawPrice > 0 ? rawPrice : 150.0;
     setLimitPrice(p.toFixed(2));
     if (useBrackets) {
       setStopLossPrice((p * 0.95).toFixed(2));
@@ -132,7 +133,8 @@ export const PortfolioSimulator: React.FC = () => {
     const positions = paperPortfolio?.positions || [];
     const detailedPositions = positions.map((pos) => {
       const live = livePrices[pos.symbol];
-      const curPrice = live?.price ?? pos.averageEntryPrice;
+      const rawPrice = live?.price ?? pos.averageEntryPrice;
+      const curPrice = typeof rawPrice === 'number' && !isNaN(rawPrice) && rawPrice > 0 ? rawPrice : 150.0;
       const curValue = (pos.shares || 0) * curPrice;
       const cost = pos.totalCost || 0;
       const unrlPnl = curValue - cost;
@@ -1193,10 +1195,10 @@ export const PortfolioSimulator: React.FC = () => {
                             {order.shares}
                           </td>
                           <td className="py-3 text-right font-bold text-amber-400">
-                            ${order.limitPrice.toFixed(2)}
+                            ${(order.limitPrice ?? 0).toFixed(2)}
                           </td>
                           <td className="py-3 text-right text-neutral-300">
-                            ${curPrice.toFixed(2)}
+                            ${(curPrice ?? 0).toFixed(2)}
                           </td>
                           <td className="py-3 text-right">
                             <span
@@ -1204,7 +1206,7 @@ export const PortfolioSimulator: React.FC = () => {
                                 Math.abs(distancePct) < 1.0 ? 'text-amber-400 animate-pulse' : 'text-neutral-400'
                               }`}
                             >
-                              {distancePct >= 0 ? '+' : ''}{distancePct.toFixed(2)}% away
+                              {distancePct >= 0 ? '+' : ''}{(distancePct ?? 0).toFixed(2)}% away
                             </span>
                           </td>
                           <td className="py-3 font-sans">
@@ -1292,7 +1294,7 @@ export const PortfolioSimulator: React.FC = () => {
                           </td>
 
                           <td className="py-3 text-right text-neutral-300">
-                            ${trade.price.toFixed(2)}
+                            ${(trade.price ?? 0).toFixed(2)}
                           </td>
 
                           <td className="py-3 text-right font-bold text-white">
@@ -1302,7 +1304,7 @@ export const PortfolioSimulator: React.FC = () => {
                           <td className="py-3 text-right font-bold">
                             {isSell && pnl !== undefined ? (
                               <span className={isWin ? 'text-emerald-400' : 'text-rose-400'}>
-                                {isWin ? '+' : ''}${pnl.toFixed(2)} ({trade.realizedPnlPercent !== undefined && trade.realizedPnlPercent >= 0 ? '+' : ''}{trade.realizedPnlPercent?.toFixed(2)}%)
+                                {isWin ? '+' : ''}${(pnl ?? 0).toFixed(2)} ({trade.realizedPnlPercent !== undefined && trade.realizedPnlPercent >= 0 ? '+' : ''}{(trade.realizedPnlPercent ?? 0).toFixed(2)}%)
                               </span>
                             ) : (
                               <span className="text-neutral-400 font-normal font-sans">--</span>
@@ -1349,8 +1351,8 @@ export const PortfolioSimulator: React.FC = () => {
                 <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">
                   Win Rate %
                 </span>
-                <span className={`text-xl font-mono font-bold mt-1 block ${strategyAnalytics.winRate >= 50 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                  {strategyAnalytics.winRate.toFixed(1)}%
+                <span className={`text-xl font-mono font-bold mt-1 block ${(strategyAnalytics?.winRate ?? 0) >= 50 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  {(strategyAnalytics?.winRate ?? 0).toFixed(1)}%
                 </span>
               </div>
 
@@ -1359,7 +1361,7 @@ export const PortfolioSimulator: React.FC = () => {
                   Profit Factor
                 </span>
                 <span className="text-xl font-mono font-bold text-cyan-400 mt-1 block">
-                  {strategyAnalytics.profitFactor.toFixed(2)}x
+                  {(strategyAnalytics?.profitFactor ?? 0).toFixed(2)}x
                 </span>
               </div>
 
@@ -1368,7 +1370,7 @@ export const PortfolioSimulator: React.FC = () => {
                   Best Single Trade
                 </span>
                 <span className="text-xl font-mono font-bold text-emerald-400 mt-1 block">
-                  {strategyAnalytics.bestTrade ? `+$${strategyAnalytics.bestTrade.realizedPnl?.toFixed(2)}` : '$0.00'}
+                  {strategyAnalytics?.bestTrade ? `+$${(strategyAnalytics.bestTrade.realizedPnl ?? 0).toFixed(2)}` : '$0.00'}
                 </span>
               </div>
             </div>
@@ -1418,17 +1420,17 @@ export const PortfolioSimulator: React.FC = () => {
                             <td className="py-3 text-right text-neutral-300 font-semibold">
                               {row.totalTrades}
                             </td>
-                            <td className={`py-3 text-right font-bold ${row.winRate >= 50 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                              {row.winRate.toFixed(1)}%
+                            <td className={`py-3 text-right font-bold ${(row.winRate ?? 0) >= 50 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                              {(row.winRate ?? 0).toFixed(1)}%
                             </td>
                             <td className="py-3 text-right text-emerald-400 font-semibold">
-                              +${row.grossProfit.toFixed(2)}
+                              +${(row.grossProfit ?? 0).toFixed(2)}
                             </td>
                             <td className="py-3 text-right text-rose-400 font-semibold">
-                              -${row.grossLoss.toFixed(2)}
+                              -${(row.grossLoss ?? 0).toFixed(2)}
                             </td>
                             <td className={`py-3 text-right pr-2 font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}`}>
-                              {isPos ? '+' : ''}${row.netPnl.toFixed(2)}
+                              {isPos ? '+' : ''}${(row.netPnl ?? 0).toFixed(2)}
                             </td>
                           </tr>
                         );

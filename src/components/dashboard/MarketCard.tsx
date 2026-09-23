@@ -18,15 +18,18 @@ interface MarketCardProps {
 export const MarketCard: React.FC<MarketCardProps> = ({
   symbol,
   name,
-  price,
-  change,
-  changePercent,
+  price: rawPrice,
+  change: rawChange,
+  changePercent: rawChangePercent,
   sparklineData,
   timestamp = 'NSE LIVE',
   marketStatus,
   isSelected = false,
   onClick,
 }) => {
+  const price = typeof rawPrice === 'number' && !isNaN(rawPrice) ? rawPrice : 0;
+  const change = typeof rawChange === 'number' && !isNaN(rawChange) ? rawChange : 0;
+  const changePercent = typeof rawChangePercent === 'number' && !isNaN(rawChangePercent) ? rawChangePercent : 0;
   const isPositive = changePercent >= 0;
 
   // Fallback synthetic sparkline if no history supplied

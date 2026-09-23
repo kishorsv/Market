@@ -117,7 +117,7 @@ export const LandingPage: React.FC = () => {
 
                 <div className="mt-3 flex items-baseline justify-between">
                   <span className="font-mono font-bold text-white text-lg">
-                    ${stock.price.toFixed(2)}
+                    ₹{(stock.price ?? 0).toFixed(2)}
                   </span>
                   <span className={`font-mono text-xs font-semibold ${isBull ? 'text-emerald-400' : 'text-rose-400'}`}>
                     {stock.change}

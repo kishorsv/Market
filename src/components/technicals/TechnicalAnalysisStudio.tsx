@@ -31,23 +31,23 @@ export const TechnicalAnalysisStudio: React.FC = () => {
   }
 
   const last = stockHistory[stockHistory.length - 1];
-  const rsi = last.rsi || 58.4;
-  const sma20 = last.sma20 || selectedStock.price * 0.98;
-  const sma50 = last.sma50 || selectedStock.price * 0.95;
-  const sma200 = last.sma200 || selectedStock.price * 0.90;
-  const price = selectedStock.price;
+  const price = typeof selectedStock?.price === 'number' && !isNaN(selectedStock.price) ? selectedStock.price : 100;
+  const rsi = typeof last?.rsi === 'number' && !isNaN(last.rsi) ? last.rsi : 58.4;
+  const sma20 = typeof last?.sma20 === 'number' && !isNaN(last.sma20) ? last.sma20 : price * 0.98;
+  const sma50 = typeof last?.sma50 === 'number' && !isNaN(last.sma50) ? last.sma50 : price * 0.95;
+  const sma200 = typeof last?.sma200 === 'number' && !isNaN(last.sma200) ? last.sma200 : price * 0.90;
 
   const rsiStatus = rsi > 70 ? 'Overbought' : rsi < 30 ? 'Oversold' : 'Neutral / Favorable';
   const goldenCross = sma50 > sma200;
 
   const indicatorSignals = [
-    { name: 'RSI (14-period)', value: rsi.toFixed(1), signal: rsi > 65 ? 'BULLISH' : rsi < 40 ? 'BEARISH' : 'NEUTRAL', desc: 'Oscillator strength across 14 trading sessions' },
-    { name: 'SMA 20 vs Price', value: `$${sma20.toFixed(2)}`, signal: price > sma20 ? 'BULLISH' : 'BEARISH', desc: 'Short-term dynamic support baseline' },
-    { name: 'SMA 50 vs Price', value: `$${sma50.toFixed(2)}`, signal: price > sma50 ? 'BULLISH' : 'BEARISH', desc: 'Medium-term institutional trend filter' },
-    { name: 'SMA 200 vs Price', value: `$${sma200.toFixed(2)}`, signal: price > sma200 ? 'BULLISH' : 'BEARISH', desc: 'Long-term structural bull/bear boundary' },
-    { name: 'MACD (12, 26, 9)', value: `${(last.macdHist || 0.85).toFixed(2)}`, signal: (last.macdHist || 0) >= 0 ? 'BULLISH' : 'BEARISH', desc: 'Momentum histogram acceleration' },
-    { name: 'Bollinger %B', value: `${((last.bbUpper ? (price - last.bbLower!) / (last.bbUpper - last.bbLower!) : 0.65) * 100).toFixed(0)}%`, signal: 'NEUTRAL', desc: 'Relative position between volatility bands' },
-    { name: 'Average True Range (ATR)', value: `$${(last.atr || price * 0.02).toFixed(2)}`, signal: 'NEUTRAL', desc: 'Normalized daily price volatility range' },
+    { name: 'RSI (14-period)', value: (rsi ?? 0).toFixed(1), signal: rsi > 65 ? 'BULLISH' : rsi < 40 ? 'BEARISH' : 'NEUTRAL', desc: 'Oscillator strength across 14 trading sessions' },
+    { name: 'SMA 20 vs Price', value: `₹${(sma20 ?? 0).toFixed(2)}`, signal: price > sma20 ? 'BULLISH' : 'BEARISH', desc: 'Short-term dynamic support baseline' },
+    { name: 'SMA 50 vs Price', value: `₹${(sma50 ?? 0).toFixed(2)}`, signal: price > sma50 ? 'BULLISH' : 'BEARISH', desc: 'Medium-term institutional trend filter' },
+    { name: 'SMA 200 vs Price', value: `₹${(sma200 ?? 0).toFixed(2)}`, signal: price > sma200 ? 'BULLISH' : 'BEARISH', desc: 'Long-term structural bull/bear boundary' },
+    { name: 'MACD (12, 26, 9)', value: `${((last?.macdHist || 0.85) ?? 0).toFixed(2)}`, signal: (last?.macdHist || 0) >= 0 ? 'BULLISH' : 'BEARISH', desc: 'Momentum histogram acceleration' },
+    { name: 'Bollinger %B', value: `${((last?.bbUpper && last?.bbLower && last.bbUpper !== last.bbLower ? (price - last.bbLower) / (last.bbUpper - last.bbLower) : 0.65) * 100).toFixed(0)}%`, signal: 'NEUTRAL', desc: 'Relative position between volatility bands' },
+    { name: 'Average True Range (ATR)', value: `₹${((last?.atr || price * 0.02) ?? 0).toFixed(2)}`, signal: 'NEUTRAL', desc: 'Normalized daily price volatility range' },
     { name: 'On-Balance Volume (OBV)', value: 'Expanding', signal: 'BULLISH', desc: 'Cumulative institutional volume flow' },
   ];
 
@@ -105,13 +105,13 @@ export const TechnicalAnalysisStudio: React.FC = () => {
             Relative Strength Index (RSI)
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white font-mono">{rsi.toFixed(1)}</span>
+            <span className="text-3xl font-black text-white font-mono">{(rsi ?? 0).toFixed(1)}</span>
             <span className="text-xs font-semibold text-emerald-400">({rsiStatus})</span>
           </div>
           <div className="w-full h-2 bg-neutral-950 rounded-full overflow-hidden border border-neutral-800 relative">
             <div
               className="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-rose-500 rounded-full"
-              style={{ width: `${Math.min(100, Math.max(0, rsi))}%` }}
+              style={{ width: `${Math.min(100, Math.max(0, rsi ?? 50))}%` }}
             ></div>
           </div>
         </motion.div>
@@ -127,7 +127,7 @@ export const TechnicalAnalysisStudio: React.FC = () => {
             </span>
           </div>
           <p className="text-[11px] text-neutral-400">
-            50-day SMA ($ {sma50.toFixed(1)}) is trading {goldenCross ? 'above' : 'below'} 200-day SMA ($ {sma200.toFixed(1)}).
+            50-day SMA (₹{(sma50 ?? 0).toFixed(1)}) is trading {goldenCross ? 'above' : 'below'} 200-day SMA (₹{(sma200 ?? 0).toFixed(1)}).
           </p>
         </motion.div>
       </motion.div>

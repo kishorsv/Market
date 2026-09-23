@@ -1546,7 +1546,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                             isSmall ? 'text-[10px]' : 'text-xs'
                           }`}
                         >
-                          ${price.toFixed(2)}
+                          ₹{(price ?? 0).toFixed(2)}
                         </div>
                       )}
 
@@ -1560,7 +1560,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                         </span>
                         <span>
                           {activePct >= 0 ? '+' : ''}
-                          {activePct.toFixed(2)}%
+                          {(activePct ?? 0).toFixed(2)}%
                         </span>
                       </div>
                     </div>
@@ -1627,7 +1627,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                       >
                         {metricMode === 'daily' ? '1D ' : 'YTD '}
                         {hoveredNode.leaf.displayPercent >= 0 ? '+' : ''}
-                        {hoveredNode.leaf.displayPercent.toFixed(2)}%
+                        {(hoveredNode.leaf.displayPercent ?? 0).toFixed(2)}%
                       </span>
                     </div>
                     <div className="text-[11px] text-neutral-400 truncate max-w-[170px]">
@@ -1637,14 +1637,14 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
 
                   <div className="text-right font-mono">
                     <div className="text-sm font-bold text-white">
-                      ${hoveredNode.leaf.price.toFixed(2)}
+                      ₹{(hoveredNode.leaf.price ?? 0).toFixed(2)}
                     </div>
                     <div
                       className={`text-[10px] ${
                         hoveredNode.leaf.change >= 0 ? 'text-emerald-400' : 'text-rose-400'
                       }`}
                     >
-                      {hoveredNode.leaf.change >= 0 ? '+' : ''}${hoveredNode.leaf.change.toFixed(2)}
+                      {hoveredNode.leaf.change >= 0 ? '+' : ''}₹{(hoveredNode.leaf.change ?? 0).toFixed(2)}
                     </div>
                   </div>
                 </div>
@@ -1668,10 +1668,10 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                       }`}
                     >
                       {hoveredNode.leaf.changePercent >= 0 ? '+' : ''}
-                      {hoveredNode.leaf.changePercent.toFixed(2)}%
+                      {(hoveredNode.leaf.changePercent ?? 0).toFixed(2)}%
                     </div>
                     <div className="text-[10px] text-neutral-400 font-mono">
-                      {hoveredNode.leaf.change >= 0 ? '+' : ''}${hoveredNode.leaf.change.toFixed(2)}
+                      {hoveredNode.leaf.change >= 0 ? '+' : ''}₹{(hoveredNode.leaf.change ?? 0).toFixed(2)}
                     </div>
                   </div>
 
@@ -1692,7 +1692,7 @@ export const WatchlistTreemapHeatmap: React.FC = () => {
                       }`}
                     >
                       {hoveredNode.leaf.ytdChangePercent >= 0 ? '+' : ''}
-                      {hoveredNode.leaf.ytdChangePercent.toFixed(2)}%
+                      {(hoveredNode.leaf.ytdChangePercent ?? 0).toFixed(2)}%
                     </div>
                     <div className="text-[9px] text-neutral-400 truncate">
                       {hoveredNode.leaf.ytdChangePercent >= 35

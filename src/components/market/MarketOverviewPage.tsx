@@ -142,7 +142,7 @@ export const MarketOverviewPage: React.FC = () => {
                     {isPos ? '+' : ''}{idx.changePercent}%
                   </span>
                   <span className="text-[10px] text-neutral-500 font-mono">
-                    {isPos ? '+' : ''}${idx.change.toFixed(2)}
+                    {isPos ? '+' : ''}₹{(idx.change ?? 0).toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -190,7 +190,7 @@ export const MarketOverviewPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-xs">${s.price.toFixed(2)}</div>
+                  <div className="font-mono font-bold text-white text-xs">₹{(s.price ?? 0).toFixed(2)}</div>
                   <div className="font-mono text-[10px] text-emerald-400 font-bold">+{s.changePercent}%</div>
                 </div>
               </div>
@@ -229,7 +229,7 @@ export const MarketOverviewPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-xs">${s.price.toFixed(2)}</div>
+                  <div className="font-mono font-bold text-white text-xs">₹{(s.price ?? 0).toFixed(2)}</div>
                   <div className="font-mono text-[10px] text-rose-400 font-bold">{s.changePercent}%</div>
                 </div>
               </div>

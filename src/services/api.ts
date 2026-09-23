@@ -24,21 +24,21 @@ export const api = {
 
   // Stock overview
   async getStockOverview(symbol: string): Promise<StockSummary> {
-    const res = await fetch(`/api/stocks/${symbol}/overview`);
+    const res = await fetch(`/api/stocks/${encodeURIComponent(symbol)}/overview`);
     if (!res.ok) throw new Error(`Failed to load stock overview for ${symbol}`);
     return res.json();
   },
 
   // Historical price data
   async getStockHistory(symbol: string, days: number = 365): Promise<PricePoint[]> {
-    const res = await fetch(`/api/stocks/${symbol}/history?days=${days}`);
+    const res = await fetch(`/api/stocks/${encodeURIComponent(symbol)}/history?days=${days}`);
     if (!res.ok) throw new Error(`Failed to load history for ${symbol}`);
     return res.json();
   },
 
   // Sentiment data
   async getStockSentiment(symbol: string): Promise<SentimentData> {
-    const res = await fetch(`/api/stocks/${symbol}/sentiment`);
+    const res = await fetch(`/api/stocks/${encodeURIComponent(symbol)}/sentiment`);
     if (!res.ok) throw new Error(`Failed to load sentiment for ${symbol}`);
     return res.json();
   },

@@ -77,23 +77,33 @@ export const StockIntelligenceDashboard: React.FC = () => {
     let holdingsVal = 0;
     paperPortfolio.positions.forEach((pos) => {
       const live = livePrices[pos.symbol];
-      const curPrice = live?.price ?? pos.currentPrice;
-      holdingsVal += curPrice * pos.shares;
+      const curPrice =
+        typeof live?.price === 'number' && !isNaN(live.price)
+          ? live.price
+          : typeof pos.averageEntryPrice === 'number' && !isNaN(pos.averageEntryPrice)
+          ? pos.averageEntryPrice
+          : (pos as any).currentPrice ?? 100;
+      holdingsVal += curPrice * (pos.shares ?? 0);
     });
-    const total = paperPortfolio.cashBalance + holdingsVal;
-    const initial = paperPortfolio.initialCapital || 1000000;
+    const cash = typeof paperPortfolio.cashBalance === 'number' && !isNaN(paperPortfolio.cashBalance)
+      ? paperPortfolio.cashBalance
+      : 100000;
+    const total = cash + holdingsVal;
+    const initial = typeof paperPortfolio.initialCapital === 'number' && !isNaN(paperPortfolio.initialCapital)
+      ? paperPortfolio.initialCapital
+      : 100000;
     const totalReturn = total - initial;
-    const totalReturnPct = (totalReturn / initial) * 100;
+    const totalReturnPct = initial > 0 ? (totalReturn / initial) * 100 : 0;
     const todayChange = holdingsVal * 0.0084;
-    const todayChangePct = (todayChange / (total || 1)) * 100;
+    const todayChangePct = total > 0 ? (todayChange / total) * 100 : 0;
 
     return {
-      totalValue: total,
-      todayChange,
-      todayChangePct,
-      totalReturn,
-      totalReturnPct,
-      cashBalance: paperPortfolio.cashBalance,
+      totalValue: Number.isFinite(total) ? total : 0,
+      todayChange: Number.isFinite(todayChange) ? todayChange : 0,
+      todayChangePct: Number.isFinite(todayChangePct) ? todayChangePct : 0,
+      totalReturn: Number.isFinite(totalReturn) ? totalReturn : 0,
+      totalReturnPct: Number.isFinite(totalReturnPct) ? totalReturnPct : 0,
+      cashBalance: Number.isFinite(cash) ? cash : 0,
       positionsCount: paperPortfolio.positions.length,
     };
   }, [paperPortfolio, livePrices]);
@@ -246,13 +256,13 @@ export const StockIntelligenceDashboard: React.FC = () => {
             <Activity className="w-3.5 h-3.5 text-[#22C55E]" />
           </div>
           <div className="text-base sm:text-lg font-bold font-mono text-[#22C55E] font-tabular flex items-center gap-1.5">
-            <span>+₹{Math.abs(portfolioMetrics.todayChange).toFixed(2)}</span>
+            <span>+₹{Math.abs(portfolioMetrics.todayChange ?? 0).toFixed(2)}</span>
             <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-[#22C55E]/10 border border-[#222738]">
-              +{portfolioMetrics.todayChangePct.toFixed(2)}%
+              +{(portfolioMetrics.todayChangePct ?? 0).toFixed(2)}%
             </span>
           </div>
           <div className="text-[11px] text-[#667085] font-mono">
-            Total Return: <span className="text-[#22C55E] font-semibold">+{portfolioMetrics.totalReturnPct.toFixed(2)}%</span>
+            Total Return: <span className="text-[#22C55E] font-semibold">+{(portfolioMetrics.totalReturnPct ?? 0).toFixed(2)}%</span>
           </div>
         </div>
 
@@ -344,24 +354,24 @@ export const StockIntelligenceDashboard: React.FC = () => {
 
               <div className="lg:border-l lg:border-[#202833] lg:pl-4">
                 <div className="text-xl sm:text-2xl font-bold font-mono text-[#F5F7FA] font-tabular tracking-tight">
-                  ₹{selectedStock.price.toFixed(2)}
+                  ₹{(selectedStock.price ?? 0).toFixed(2)}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs font-mono font-bold font-tabular mt-0.5">
                   <span
                     className={`flex items-center gap-0.5 ${
-                      selectedStock.changePercent >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'
+                      (selectedStock.changePercent ?? 0) >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'
                     }`}
                   >
-                    {selectedStock.changePercent >= 0 ? (
+                    {(selectedStock.changePercent ?? 0) >= 0 ? (
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     ) : (
                       <ArrowDownRight className="w-3.5 h-3.5" />
                     )}
-                    {selectedStock.changePercent >= 0 ? '+' : ''}
-                    {selectedStock.changePercent.toFixed(2)}%
+                    {(selectedStock.changePercent ?? 0) >= 0 ? '+' : ''}
+                    {(selectedStock.changePercent ?? 0).toFixed(2)}%
                   </span>
                   <span className="text-[#667085]">
-                    (₹{Math.abs(selectedStock.change).toFixed(2)})
+                    (₹{Math.abs(selectedStock.change ?? 0).toFixed(2)})
                   </span>
                 </div>
               </div>
@@ -391,42 +401,54 @@ export const StockIntelligenceDashboard: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 pt-3 border-t border-[#202833] text-xs font-tabular">
             <div className="bg-[#0D1117] p-2.5 rounded-lg border border-[#202833]">
               <div className="text-[10px] text-[#667085] uppercase">Prev Close</div>
-              <div className="font-bold text-[#F5F7FA] font-mono mt-0.5">₹{selectedStock.previousClose.toFixed(2)}</div>
+              <div className="font-bold text-[#F5F7FA] font-mono mt-0.5">
+                ₹{(selectedStock.previousClose ?? selectedStock.price ?? 0).toFixed(2)}
+              </div>
             </div>
             <div className="bg-[#0D1117] p-2.5 rounded-lg border border-[#202833]">
               <div className="text-[10px] text-[#667085] uppercase">Day High</div>
-              <div className="font-bold text-[#22C55E] font-mono mt-0.5">₹{selectedStock.dayHigh.toFixed(2)}</div>
+              <div className="font-bold text-[#22C55E] font-mono mt-0.5">
+                ₹{(selectedStock.dayHigh ?? selectedStock.price ?? 0).toFixed(2)}
+              </div>
             </div>
             <div className="bg-[#0D1117] p-2.5 rounded-lg border border-[#202833]">
               <div className="text-[10px] text-[#667085] uppercase">Day Low</div>
-              <div className="font-bold text-[#EF4444] font-mono mt-0.5">₹{selectedStock.dayLow.toFixed(2)}</div>
+              <div className="font-bold text-[#EF4444] font-mono mt-0.5">
+                ₹{(selectedStock.dayLow ?? selectedStock.price ?? 0).toFixed(2)}
+              </div>
             </div>
             <div className="bg-[#0D1117] p-2.5 rounded-lg border border-[#202833]">
               <div className="text-[10px] text-[#667085] uppercase">Volume</div>
               <div className="font-bold text-[#F5F7FA] font-mono mt-0.5">
-                {(selectedStock.volume / 1e6).toFixed(1)}M
+                {selectedStock.volume != null ? `${(selectedStock.volume / 1e6).toFixed(1)}M` : 'N/A'}
               </div>
             </div>
             <div className="bg-[#0D1117] p-2.5 rounded-lg border border-[#202833]">
               <div className="text-[10px] text-[#667085] uppercase">Market Cap</div>
               <div className="font-bold text-[#F5F7FA] font-mono mt-0.5">
-                ₹{(selectedStock.marketCap / 1e9).toFixed(1)}B
+                {selectedStock.marketCap != null ? `₹${(selectedStock.marketCap / 1e9).toFixed(1)}B` : 'N/A'}
               </div>
             </div>
             <div className="bg-[#0D1117] p-2.5 rounded-lg border border-[#202833]">
               <div className="text-[10px] text-[#667085] uppercase">P/E Ratio</div>
-              <div className="font-bold text-[#F5F7FA] font-mono mt-0.5">{selectedStock.peRatio.toFixed(1)}x</div>
+              <div className="font-bold text-[#F5F7FA] font-mono mt-0.5">
+                {selectedStock.peRatio != null ? `${selectedStock.peRatio.toFixed(1)}x` : 'N/A'}
+              </div>
             </div>
             <div className="bg-[#0D1117] p-2.5 rounded-lg border border-[#202833]">
               <div className="text-[10px] text-[#667085] uppercase">52W Range</div>
               <div className="font-bold text-[#9AA4B2] font-mono mt-0.5 truncate">
-                ₹{selectedStock.fiftyTwoWeekLow.toFixed(0)} - ₹{selectedStock.fiftyTwoWeekHigh.toFixed(0)}
+                {selectedStock.fiftyTwoWeekLow != null && selectedStock.fiftyTwoWeekHigh != null
+                  ? `₹${selectedStock.fiftyTwoWeekLow.toFixed(0)} - ₹${selectedStock.fiftyTwoWeekHigh.toFixed(0)}`
+                  : 'N/A'}
               </div>
             </div>
             <div className="bg-[#0D1117] p-2.5 rounded-lg border border-[#202833]">
               <div className="text-[10px] text-[#667085] uppercase">Div Yield</div>
               <div className="font-bold text-[#F5F7FA] font-mono mt-0.5">
-                {(selectedStock.dividendYield * 100).toFixed(2)}%
+                {selectedStock.dividendYield != null
+                  ? `${(selectedStock.dividendYield * 100).toFixed(2)}%`
+                  : '0.00%'}
               </div>
             </div>
           </div>
@@ -499,26 +521,30 @@ export const StockIntelligenceDashboard: React.FC = () => {
               currentPrediction.confidenceScore ??
               85;
 
-            const expectedDelta = selectedStock.price > 0
-              ? ((currentPrediction.targetPrice - selectedStock.price) / selectedStock.price) * 100
+            const expectedDelta = (selectedStock.price ?? 0) > 0
+              ? (((currentPrediction.targetPrice ?? selectedStock.price ?? 0) - (selectedStock.price ?? 0)) / (selectedStock.price ?? 1)) * 100
               : (currentPrediction.expectedReturnPercent ?? 0);
+            const safeDelta = Number.isFinite(expectedDelta) ? expectedDelta : 0;
+            const safeTargetPrice = Number.isFinite(currentPrediction.targetPrice) ? currentPrediction.targetPrice : (selectedStock.price ?? 0);
+            const safeLower80 = Number.isFinite(lower80) ? lower80 : (selectedStock.price ?? 0) * 0.95;
+            const safeUpper80 = Number.isFinite(upper80) ? upper80 : (selectedStock.price ?? 0) * 1.05;
 
             return (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-tabular">
                 <div className="bg-[#0D1117] p-3.5 rounded-lg border border-[#202833]">
                   <div className="text-[10px] text-[#667085] uppercase font-semibold">Model Target Price</div>
                   <div className="text-xl font-bold font-mono text-[#22C55E] mt-1">
-                    ₹{currentPrediction.targetPrice.toFixed(2)}
+                    ₹{safeTargetPrice.toFixed(2)}
                   </div>
-                  <div className={`text-[11px] font-mono mt-0.5 ${expectedDelta >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
-                    {expectedDelta >= 0 ? '+' : ''}{expectedDelta.toFixed(2)}% expected delta
+                  <div className={`text-[11px] font-mono mt-0.5 ${safeDelta >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
+                    {safeDelta >= 0 ? '+' : ''}{safeDelta.toFixed(2)}% expected delta
                   </div>
                 </div>
 
                 <div className="bg-[#0D1117] p-3.5 rounded-lg border border-[#202833]">
                   <div className="text-[10px] text-[#667085] uppercase font-semibold">Confidence Interval (80%)</div>
                   <div className="text-base font-bold font-mono text-[#F5F7FA] mt-1">
-                    ₹{lower80.toFixed(2)} - ₹{upper80.toFixed(2)}
+                    ₹{safeLower80.toFixed(2)} - ₹{safeUpper80.toFixed(2)}
                   </div>
                   <div className="text-[11px] text-[#667085] mt-0.5">Monte Carlo statistical band</div>
                 </div>
