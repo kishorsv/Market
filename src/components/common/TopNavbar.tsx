@@ -15,6 +15,7 @@ import {
   ChevronDown,
   Sparkles,
   Layers,
+  Terminal,
 } from 'lucide-react';
 
 interface TopNavbarProps {
@@ -23,7 +24,7 @@ interface TopNavbarProps {
 }
 
 export const TopNavbar: React.FC<TopNavbarProps> = ({ onToggleMobileMenu, collapsed }) => {
-  const { setIsSearchOpen, isDayTrader, toggleDayTraderMode, toggleTheme } = useApp();
+  const { setIsSearchOpen, isDayTrader, toggleDayTraderMode, toggleTheme, setActivePage } = useApp();
   const { unreadCount, liveQuotes } = useRealtimeMarket();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -51,7 +52,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onToggleMobileMenu, collap
     <>
       <header
         id="top-navbar"
-        className={`sticky top-0 z-30 h-14 bg-[#080A0F]/90 backdrop-blur-md border-b border-[#202833] px-4 sm:px-6 flex items-center justify-between transition-all duration-200
+        className={`sticky top-0 z-30 h-14 bg-[#07090E]/90 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between transition-all duration-200 select-none
           ${collapsed ? 'lg:pl-22' : 'lg:pl-68'}
         `}
       >
@@ -60,7 +61,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onToggleMobileMenu, collap
           <button
             id="mobile-menu-btn"
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 rounded-lg text-[#9AA4B2] hover:text-[#F5F7FA] hover:bg-[#161D27] transition-colors"
+            className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
             title="Open Navigation"
           >
             <Menu className="w-5 h-5" />
@@ -70,56 +71,66 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onToggleMobileMenu, collap
           <button
             id="global-search-btn"
             onClick={() => setIsSearchOpen(true)}
-            className="flex items-center gap-3 px-3 py-1.5 rounded-lg bg-[#11161E] hover:bg-[#161D27] border border-[#202833] hover:border-[#3B82F6]/50 text-[#9AA4B2] hover:text-[#F5F7FA] text-xs transition-all w-48 sm:w-72 justify-between cursor-pointer group"
+            className="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-[#10141E]/90 hover:bg-[#151B28] border border-white/[0.08] hover:border-blue-500/40 text-slate-400 hover:text-white text-xs transition-all w-48 sm:w-72 justify-between cursor-pointer group shadow-inner"
           >
             <div className="flex items-center gap-2">
-              <Search className="w-3.5 h-3.5 text-[#667085] group-hover:text-[#3B82F6] transition-colors" />
-              <span className="truncate">Search symbols, indices, F&O...</span>
+              <Search className="w-3.5 h-3.5 text-slate-500 group-hover:text-blue-400 transition-colors" />
+              <span className="truncate">Search equities, indices, F&O...</span>
             </div>
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0D1117] border border-[#202833] text-[10px] font-mono text-[#9AA4B2]">
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/40 border border-white/[0.08] text-[10px] font-mono text-slate-400">
               <span className="text-xs">⌘</span>K
             </kbd>
           </button>
         </div>
 
-        {/* Center/Right: Market Status, Notifications, Settings, Profile */}
-        <div className="flex items-center gap-2 sm:gap-4">
+        {/* Center/Right: Session Status Pill, Notifications, Settings, Profile */}
+        <div className="flex items-center gap-2 sm:gap-3.5">
           {/* Market Session Pill */}
-          <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#11161E] border border-[#202833] text-[11px] font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
-            <span className="text-[#9AA4B2]">NSE:</span>
-            <span className="text-[#F5F7FA] font-semibold">OPEN</span>
-            <span className="text-[#667085] text-[10px]">|</span>
-            <span className="text-[#22C55E] font-semibold">NIFTY 22,580.40</span>
+          <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-[#10141E] border border-white/[0.08] text-[11px] font-mono shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-slate-400">NSE / BSE:</span>
+            <span className="text-white font-semibold">REGULAR</span>
+            <span className="text-slate-600 text-[10px]">|</span>
+            <span className="text-emerald-400 font-bold">NIFTY 24,852.15</span>
           </div>
+
+          {/* Quick Landing View Shortcut */}
+          <button
+            onClick={() => setActivePage('landing')}
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-xs hover:bg-white/[0.05] transition-colors cursor-pointer"
+            title="Overview & Architecture Flow"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="font-medium text-[11px]">Overview</span>
+          </button>
 
           {/* Notifications Dropdown */}
           <div className="relative" ref={notificationsRef}>
             <button
               id="notifications-bell-btn"
               onClick={() => setNotificationsOpen(!notificationsOpen)}
-              className="relative p-2 rounded-lg text-[#9AA4B2] hover:text-[#F5F7FA] hover:bg-[#161D27] transition-colors"
-              title="Notifications"
+              className="relative p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+              title="Alerts & System Notifications"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#3B82F6] ring-2 ring-[#080A0F]" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-[#07090E]" />
               )}
             </button>
 
             {notificationsOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#11161E] border border-[#202833] shadow-2xl z-50 overflow-hidden">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-[#0F1420] border border-white/[0.1] shadow-2xl z-50 overflow-hidden backdrop-blur-2xl">
                 <NotificationsPanel onClose={() => setNotificationsOpen(false)} />
               </div>
             )}
           </div>
 
-          {/* Theme Settings Button */}
+          {/* Settings Button */}
           <button
             id="top-settings-btn"
             onClick={() => setSettingsOpen(true)}
-            className="p-2 rounded-lg text-[#9AA4B2] hover:text-[#F5F7FA] hover:bg-[#161D27] transition-colors"
-            title="Settings & System Preferences"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+            title="Terminal Preferences"
           >
             <Settings className="w-4 h-4" />
           </button>
@@ -129,20 +140,20 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onToggleMobileMenu, collap
             <button
               id="profile-menu-btn"
               onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-              className="flex items-center gap-2 p-1 pl-2 rounded-lg bg-[#11161E] hover:bg-[#161D27] border border-[#202833] transition-colors group"
+              className="flex items-center gap-2 p-1 pl-2 rounded-xl bg-[#10141E] hover:bg-[#151B28] border border-white/[0.08] hover:border-white/20 transition-all cursor-pointer group"
             >
-              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#3B82F6] to-[#6366F1] flex items-center justify-center text-white text-xs font-bold shadow-sm shadow-blue-500/30">
+              <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm shadow-blue-500/30">
                 T
               </div>
-              <span className="text-xs font-medium text-[#F5F7FA] hidden sm:inline">Trader</span>
-              <ChevronDown className="w-3 h-3 text-[#667085] group-hover:text-[#F5F7FA]" />
+              <span className="text-xs font-semibold text-white hidden sm:inline">Trader</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
             </button>
 
             {profileMenuOpen && (
-              <div className="absolute right-0 mt-2 w-52 rounded-xl bg-[#11161E] border border-[#202833] p-1.5 shadow-2xl z-50 font-sans text-xs">
-                <div className="px-3 py-2 border-b border-[#202833] mb-1">
-                  <p className="font-semibold text-[#F5F7FA]">Trader Account</p>
-                  <p className="text-[11px] text-[#667085] truncate font-mono">trader@nexora.ai</p>
+              <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#0F1420] border border-white/[0.1] p-1.5 shadow-2xl z-50 font-sans text-xs backdrop-blur-2xl">
+                <div className="px-3 py-2.5 border-b border-white/[0.08] mb-1">
+                  <p className="font-bold text-white">Institutional Alpha Account</p>
+                  <p className="text-[10px] text-slate-400 truncate font-mono mt-0.5">trader@nexora.ai</p>
                 </div>
                 <button
                   onClick={() => {
@@ -153,20 +164,20 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onToggleMobileMenu, collap
                     }
                     setProfileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#9AA4B2] hover:text-[#F5F7FA] hover:bg-[#161D27] transition-colors text-left"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
                 >
                   <span>Day-Trader Mode</span>
-                  <span className="text-[10px] font-mono text-[#3B82F6] font-semibold">{isDayTrader ? 'ON' : 'OFF'}</span>
+                  <span className="text-[10px] font-mono text-blue-400 font-bold">{isDayTrader ? 'ON' : 'OFF'}</span>
                 </button>
                 <button
                   onClick={() => {
                     setSettingsOpen(true);
                     setProfileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#9AA4B2] hover:text-[#F5F7FA] hover:bg-[#161D27] transition-colors text-left"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
                 >
-                  <span>Trading Settings</span>
-                  <Sliders className="w-3 h-3 text-[#667085]" />
+                  <span>Trading Preferences</span>
+                  <Sliders className="w-3.5 h-3.5 text-slate-400" />
                 </button>
               </div>
             )}
@@ -179,3 +190,5 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onToggleMobileMenu, collap
     </>
   );
 };
+
+export default TopNavbar;

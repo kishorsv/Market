@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { useApp, AppPage } from '../../context/AppContext';
 import { useRealtimeMarket } from '../../context/RealtimeMarketContext';
 import {
@@ -16,6 +17,9 @@ import {
   ChevronRight,
   Zap,
   Sparkles,
+  SlidersHorizontal,
+  Sliders,
+  Globe2,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -45,16 +49,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const activeAlertsCount = alerts.filter((a) => a.status === 'ACTIVE').length;
 
   const navItems: NavItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'dashboard', label: 'Terminal', icon: LayoutDashboard },
     { id: 'market', label: 'Markets', icon: TrendingUp },
     { id: 'watchlist', label: 'Watchlist', icon: Bookmark, badge: watchlist.length > 0 ? watchlist.length : undefined },
     { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
+    { id: 'options', label: 'Options F&O', icon: Layers, badge: 'GREEKS' },
     { id: 'futures', label: 'Futures', icon: GitBranch },
-    { id: 'options', label: 'Options', icon: Layers },
-    { id: 'news', label: 'News', icon: Newspaper },
-    { id: 'analyst', label: 'AI Assistant', icon: Bot, isAi: true, badge: '✦ AI' },
-    { id: 'alerts', label: 'Alerts', icon: Bell, badge: activeAlertsCount > 0 ? activeAlertsCount : undefined },
+    { id: 'screener', label: 'Screener', icon: SlidersHorizontal },
     { id: 'technicals', label: 'Analytics', icon: LineChart },
+    { id: 'analyst', label: 'AI Copilot', icon: Bot, isAi: true, badge: '✦ AI' },
+    { id: 'news', label: 'News & Macro', icon: Newspaper },
+    { id: 'alerts', label: 'Alerts', icon: Bell, badge: activeAlertsCount > 0 ? activeAlertsCount : undefined },
   ];
 
   const handleNavClick = (pageId: AppPage) => {
@@ -68,36 +73,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Mobile backdrop overlay */}
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
-      {/* Main Sidebar Container */}
+      {/* Main Sidebar Shell */}
       <aside
         id="app-sidebar"
-        className={`fixed top-0 left-0 z-50 h-screen bg-[#0D1117] border-r border-[#202833] flex flex-col justify-between transition-all duration-200 ease-in-out select-none
+        className={`fixed top-0 left-0 z-50 h-screen bg-[#07090E]/95 border-r border-white/[0.08] flex flex-col justify-between transition-all duration-200 ease-in-out select-none backdrop-blur-xl
           ${collapsed ? 'w-18' : 'w-64'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
-        {/* Top Header & Logo */}
+        {/* Top Header & Brand Logo */}
         <div>
-          <div className="h-16 flex items-center justify-between px-4 border-b border-[#202833]">
+          <div className="h-14 flex items-center justify-between px-4 border-b border-white/[0.08]">
             <button
               onClick={() => handleNavClick('dashboard')}
-              className="flex items-center gap-3 text-left focus:outline-hidden group"
+              className="flex items-center gap-3 text-left focus:outline-none group cursor-pointer"
             >
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3B82F6] to-[#6366F1] flex items-center justify-center text-white font-black text-sm shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-md shadow-blue-500/30 group-hover:scale-105 transition-transform">
                 N
               </div>
               {!collapsed && (
                 <div className="flex flex-col">
-                  <span className="font-bold tracking-tight text-[#F5F7FA] text-base leading-none flex items-center gap-1.5">
-                    NEXORA <span className="text-[10px] px-1 py-0.5 rounded bg-[#3B82F6]/20 text-[#3B82F6] font-mono font-semibold">AI</span>
+                  <span className="font-extrabold tracking-tight text-white text-base leading-none flex items-center gap-1.5">
+                    NEXORA <span className="text-[10px] px-1 py-0.5 rounded bg-blue-500/20 text-blue-400 font-mono font-bold">AI</span>
                   </span>
-                  <span className="text-[10px] text-[#667085] font-mono tracking-wider mt-0.5">TERMINAL v2.5</span>
+                  <span className="text-[9px] text-slate-500 font-mono tracking-wider mt-0.5">INSTITUTIONAL v3.4</span>
                 </div>
               )}
             </button>
@@ -106,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               id="sidebar-toggle-btn"
               onClick={() => setCollapsed(!collapsed)}
-              className="hidden lg:flex w-6 h-6 items-center justify-center rounded-md text-[#667085] hover:text-[#F5F7FA] hover:bg-[#161D27] transition-colors"
+              className="hidden lg:flex w-7 h-7 items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -114,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Navigation Items List */}
-          <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-190px)]">
+          <nav className="p-2.5 space-y-1 overflow-y-auto max-h-[calc(100vh-170px)]">
             {navItems.map((item) => {
               const isSelected = activePage === item.id;
               const Icon = item.icon;
@@ -125,43 +133,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   id={`nav-item-${item.id}`}
                   onClick={() => handleNavClick(item.id)}
                   title={collapsed ? item.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 relative group
-                    ${
-                      isSelected
-                        ? 'bg-[#3B82F6]/10 text-[#F5F7FA]'
-                        : 'text-[#9AA4B2] hover:text-[#F5F7FA] hover:bg-[#161D27]'
-                    }
-                  `}
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 relative group cursor-pointer ${
+                    isSelected
+                      ? 'bg-blue-600/15 text-white border border-blue-500/30 shadow-sm shadow-blue-500/10'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                  }`}
                 >
-                  {/* Left Active Indicator */}
+                  {/* Left Active Glow Indicator */}
                   {isSelected && (
-                    <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#3B82F6] shadow-sm shadow-blue-500/50" />
+                    <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-blue-500 shadow-sm shadow-blue-400" />
                   )}
 
                   <Icon
-                    className={`w-4 h-4 shrink-0 transition-colors ${
+                    className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-105 ${
                       isSelected
                         ? item.isAi
-                          ? 'text-[#8B5CF6]'
-                          : 'text-[#3B82F6]'
+                          ? 'text-purple-400'
+                          : 'text-blue-400'
                         : item.isAi
-                        ? 'text-[#8B5CF6]/80 group-hover:text-[#8B5CF6]'
-                        : 'text-[#9AA4B2] group-hover:text-[#F5F7FA]'
+                        ? 'text-purple-400/80 group-hover:text-purple-300'
+                        : 'text-slate-400 group-hover:text-white'
                     }`}
                   />
 
                   {!collapsed && (
-                    <span className="flex-1 text-left truncate">{item.label}</span>
+                    <span className="flex-1 text-left truncate tracking-wide">{item.label}</span>
                   )}
 
                   {!collapsed && item.badge && (
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full font-semibold ${
+                      className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-bold tracking-wider ${
                         item.isAi
-                          ? 'bg-gradient-to-r from-[#6366F1]/20 to-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/30'
+                          ? 'bg-gradient-to-r from-indigo-500/20 to-purple-500/20 text-purple-300 border border-purple-500/30'
                           : isSelected
-                          ? 'bg-[#3B82F6]/20 text-[#3B82F6]'
-                          : 'bg-[#202833] text-[#9AA4B2]'
+                          ? 'bg-blue-500/20 text-blue-300'
+                          : 'bg-white/[0.06] text-slate-400'
                       }`}
                     >
                       {item.badge}
@@ -174,37 +180,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Bottom Live System Telemetry Status */}
-        <div className="p-3 border-t border-[#202833] bg-[#0A0D14]">
+        <div className="p-3 border-t border-white/[0.08] bg-[#05070B]/80">
           {collapsed ? (
             <div className="flex flex-col items-center gap-2 py-2">
-              <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" title="Market Connected" />
-              <span className="w-2 h-2 rounded-full bg-[#3B82F6]" title="WebSocket Connected" />
-              <span className="w-2 h-2 rounded-full bg-[#8B5CF6]" title="AI Connected" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="L2 Feed Connected" />
+              <span className="w-2 h-2 rounded-full bg-blue-500" title="WebSocket Live" />
+              <span className="w-2 h-2 rounded-full bg-purple-500" title="Neural Models Online" />
             </div>
           ) : (
-            <div className="space-y-1.5 px-2 py-1 text-[11px] font-mono text-[#9AA4B2]">
+            <div className="space-y-1.5 px-2 py-1 text-[11px] font-mono text-slate-400">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#9AA4B2]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
-                  Market Data
+                <span className="flex items-center gap-2 text-slate-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Market Feed
                 </span>
-                <span className="text-[#22C55E] text-[10px] font-semibold">CONNECTED</span>
+                <span className="text-emerald-400 text-[10px] font-bold">100ms LIVE</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#9AA4B2]">
-                  <span className={`w-1.5 h-1.5 rounded-full ${sseStatus === 'connected' ? 'bg-[#3B82F6]' : 'bg-[#F59E0B]'}`} />
-                  WebSocket (SSE)
+                <span className="flex items-center gap-2 text-slate-300">
+                  <span className={`w-1.5 h-1.5 rounded-full ${sseStatus === 'connected' ? 'bg-blue-400' : 'bg-amber-400'}`} />
+                  Stream Engine
                 </span>
-                <span className="text-[#3B82F6] text-[10px] font-semibold">
-                  {sseStatus === 'connected' ? 'ONLINE' : 'CONNECTING'}
+                <span className="text-blue-400 text-[10px] font-bold">
+                  {sseStatus === 'connected' ? 'ONLINE' : 'ACTIVE'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#9AA4B2]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6]" />
-                  AI Engine
+                <span className="flex items-center gap-2 text-slate-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                  AI Quant LPU
                 </span>
-                <span className="text-[#8B5CF6] text-[10px] font-semibold">LPU 70B</span>
+                <span className="text-purple-400 text-[10px] font-bold">GROQ 70B</span>
               </div>
             </div>
           )}
@@ -213,3 +219,5 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </>
   );
 };
+
+export default Sidebar;

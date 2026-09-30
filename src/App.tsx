@@ -90,7 +90,7 @@ const AppContent: React.FC = () => {
     <div
       id="app-root-shell"
       className={`min-h-screen ${
-        isDayTrader ? 'bg-[#F8FAFC] text-slate-900' : 'bg-[#080A0F] text-[#F5F7FA]'
+        isDayTrader ? 'bg-[#F8FAFC] text-slate-900' : 'bg-[#07090E] text-[#F8FAFC]'
       } flex flex-col selection:bg-[#3B82F6] selection:text-white font-sans transition-colors duration-200`}
     >
       {/* 1. Dark Premium Sidebar */}
@@ -122,10 +122,10 @@ const AppContent: React.FC = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={activePage}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 8, filter: 'blur(3px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -8, filter: 'blur(3px)' }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-7xl mx-auto"
           >
             {renderActivePage()}
@@ -151,22 +151,22 @@ const AppContent: React.FC = () => {
           return (
             <div
               key={n.id}
-              className="pointer-events-auto bg-[#11161E] border border-[#202833] text-[#F5F7FA] p-3 rounded-xl shadow-2xl flex items-start gap-3 max-w-sm animate-in slide-in-from-bottom-2 duration-150"
+              className="pointer-events-auto bg-[#0F1420]/95 backdrop-blur-xl border border-white/[0.1] text-white p-3.5 rounded-2xl shadow-2xl flex items-start gap-3 max-w-sm animate-in slide-in-from-bottom-2 duration-150"
             >
               {n.type === 'success' ? (
-                <CheckCircle className="w-4 h-4 text-[#22C55E] shrink-0 mt-0.5" />
+                <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               ) : n.type === 'error' ? (
-                <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
               ) : (
-                <Info className="w-4 h-4 text-[#3B82F6] shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
               )}
               <div className="space-y-0.5 flex-1 text-xs">
-                <h5 className="font-bold text-[#F5F7FA]">{n.title}</h5>
-                <p className="text-[11px] text-[#9AA4B2] leading-snug">{n.message}</p>
+                <h5 className="font-bold text-white">{n.title}</h5>
+                <p className="text-[11px] text-slate-300 leading-snug">{n.message}</p>
               </div>
               <button
                 onClick={() => removeNotification(n.id)}
-                className="text-[#667085] hover:text-[#F5F7FA] p-0.5 cursor-pointer"
+                className="text-slate-400 hover:text-white p-0.5 cursor-pointer transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

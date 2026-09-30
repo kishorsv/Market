@@ -927,9 +927,9 @@ async function seedMarketData() {
     );
 
     // Get asset IDs
-    const nvda = await getOne('SELECT id, price FROM assets JOIN market_data ON assets.id = market_data.asset_id WHERE assets.symbol = ?', ['NVDA']);
-    const aapl = await getOne('SELECT id, price FROM assets JOIN market_data ON assets.id = market_data.asset_id WHERE assets.symbol = ?', ['AAPL']);
-    const msft = await getOne('SELECT id, price FROM assets JOIN market_data ON assets.id = market_data.asset_id WHERE assets.symbol = ?', ['MSFT']);
+    const nvda = await getOne('SELECT assets.id, market_data.price FROM assets JOIN market_data ON assets.id = market_data.asset_id WHERE assets.symbol = ?', ['NVDA']);
+    const aapl = await getOne('SELECT assets.id, market_data.price FROM assets JOIN market_data ON assets.id = market_data.asset_id WHERE assets.symbol = ?', ['AAPL']);
+    const msft = await getOne('SELECT assets.id, market_data.price FROM assets JOIN market_data ON assets.id = market_data.asset_id WHERE assets.symbol = ?', ['MSFT']);
 
     if (nvda) {
       await execute(
