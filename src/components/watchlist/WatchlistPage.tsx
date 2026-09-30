@@ -601,18 +601,44 @@ export const WatchlistPage: React.FC = () => {
       {activeTab === 'securities' && (
         <>
           {stocks.length === 0 ? (
-            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-12 text-center text-neutral-400 space-y-3">
-              <Bookmark className="w-10 h-10 mx-auto text-neutral-600" />
-              <h3 className="text-base font-bold text-white">Your Watchlist is Empty</h3>
-              <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-                Search for any stock or explore the market directory to bookmark assets and set target alerts.
-              </p>
-              <button
-                onClick={() => setIsSearchOpen(true)}
-                className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md shadow-blue-500/20 inline-block"
-              >
-                Search Securities
-              </button>
+            <div className="relative rounded-3xl bg-[#090D15]/90 border border-white/[0.08] p-12 text-center overflow-hidden shadow-2xl backdrop-blur-xl space-y-5 max-w-xl mx-auto my-8">
+              {/* Animated Radar Sweep Background */}
+              <div className="relative w-32 h-32 mx-auto flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full border border-blue-500/20" />
+                <div className="absolute inset-3 rounded-full border border-blue-500/25" />
+                <div className="absolute inset-8 rounded-full border border-cyan-500/30" />
+                <div className="absolute inset-0 rounded-full border-t-2 border-r-2 border-cyan-400/60 animate-spin" style={{ animationDuration: '3s' }} />
+                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-lg shadow-blue-500/20">
+                  <Bookmark className="w-6 h-6 animate-pulse" />
+                </div>
+              </div>
+
+              <div className="space-y-1.5 relative z-10">
+                <div className="text-[10px] font-mono font-bold tracking-widest text-cyan-400 uppercase">
+                  RADAR SCANNING IDLE
+                </div>
+                <h3 className="text-xl font-black text-white tracking-tight">
+                  Your Market Radar is Waiting
+                </h3>
+                <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+                  Track key equities, option chain strikes, and benchmark indices to receive automated alert notifications.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2 relative z-10">
+                <button
+                  onClick={() => setActivePage('market')}
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
+                >
+                  Explore Markets
+                </button>
+                <button
+                  onClick={() => setIsSearchOpen(true)}
+                  className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border border-white/[0.08] text-xs font-semibold transition-all cursor-pointer"
+                >
+                  Search Securities (⌘K)
+                </button>
+              </div>
             </div>
           ) : (
             <>

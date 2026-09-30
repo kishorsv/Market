@@ -27,6 +27,8 @@ import { MarketplaceContainer } from './components/marketplace/MarketplaceContai
 import { OptionChainStudio } from './components/options/OptionChainStudio';
 import { FuturesMarketStudio } from './components/derivatives/FuturesMarketStudio';
 import { InstitutionalScreener } from './components/screener/InstitutionalScreener';
+import { CustomCursor } from './components/common/CustomCursor';
+import { MarketNewsFeed } from './components/news/MarketNewsFeed';
 import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 const AppContent: React.FC = () => {
@@ -75,6 +77,12 @@ const AppContent: React.FC = () => {
       case 'analyst':
         return <NEXORAAnalystChat />;
       case 'news':
+        return (
+          <div className="space-y-8">
+            <MarketNewsFeed />
+            <AIReportGenerator />
+          </div>
+        );
       case 'reports':
         return <AIReportGenerator />;
       case 'about':
@@ -93,6 +101,9 @@ const AppContent: React.FC = () => {
         isDayTrader ? 'bg-[#F8FAFC] text-slate-900' : 'bg-[#07090E] text-[#F8FAFC]'
       } flex flex-col selection:bg-[#3B82F6] selection:text-white font-sans transition-colors duration-200`}
     >
+      {/* Desktop Custom Glowing Cursor */}
+      <CustomCursor />
+
       {/* 1. Dark Premium Sidebar */}
       <Sidebar
         collapsed={sidebarCollapsed}
