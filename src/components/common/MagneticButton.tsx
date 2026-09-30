@@ -11,7 +11,7 @@ interface MagneticButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
 export const MagneticButton: React.FC<MagneticButtonProps> = ({
   children,
   className = '',
-  strength = 0.28,
+  strength = 0,
   glowColor = 'rgba(59, 130, 246, 0.4)',
   onClick,
   ...props
@@ -21,7 +21,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const [isHovered, setIsHovered] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!buttonRef.current) return;
+    if (!buttonRef.current || strength === 0) return;
     const { clientX, clientY } = e;
     const { left, top, width, height } = buttonRef.current.getBoundingClientRect();
     const centerX = left + width / 2;
