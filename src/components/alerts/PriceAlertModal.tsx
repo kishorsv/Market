@@ -115,7 +115,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
               <Bell className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 Set Price Alert Threshold
                 <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-mono font-semibold">
                   {symbolToUse}
@@ -128,7 +128,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+            className="p-1.5 rounded-lg text-neutral-400 hover:text-ink hover:bg-neutral-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -142,7 +142,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
               <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">
                 Live Market Price
               </span>
-              <div className="text-xl font-mono font-bold text-white mt-0.5">
+              <div className="text-xl font-mono font-bold text-ink mt-0.5">
                 ${currentPrice.toFixed(2)}
               </div>
               <div className="text-[11px] text-neutral-400 mt-0.5">{selectedStockName}</div>
@@ -267,7 +267,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
                   onChange={(e) => setTargetPrice(e.target.value)}
                   placeholder="0.00"
                   required
-                  className="w-full pl-8 pr-4 py-2.5 bg-neutral-950 border border-neutral-750 focus:border-blue-500 focus:outline-none rounded-xl text-white font-mono text-base font-bold"
+                  className="w-full pl-8 pr-4 py-2.5 bg-neutral-950 border border-neutral-750 focus:border-blue-500 focus:outline-none rounded-xl text-ink font-mono text-base font-bold"
                 />
               </div>
 
@@ -325,7 +325,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
               <button
                 type="button"
                 onClick={() => triggerInstantAlertBreach()}
-                className="px-3.5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-neutral-300 hover:text-white text-xs font-semibold border border-neutral-700 transition-colors flex items-center gap-1.5"
+                className="px-3.5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-neutral-300 hover:text-ink text-xs font-semibold border border-neutral-700 transition-colors flex items-center gap-1.5"
                 title="Immediately test a breach notification"
               >
                 <Zap className="w-3.5 h-3.5 text-amber-400" />

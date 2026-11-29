@@ -68,13 +68,13 @@ export const AlertsPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#11141e] border border-[#222738] rounded-2xl p-6 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-hairline rounded-2xl p-6 shadow-xl">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
             <Bell className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Alert Center</h1>
+            <h1 className="text-xl font-bold text-ink tracking-tight">Alert Center</h1>
             <p className="text-xs text-neutral-400">
               Institutional algorithmic price triggers, threshold monitoring, and notifications
             </p>
@@ -106,8 +106,8 @@ export const AlertsPage: React.FC = () => {
           onClick={() => setFilterTab('ACTIVE')}
           className={`cursor-pointer p-4 rounded-2xl border transition-all ${
             filterTab === 'ACTIVE'
-              ? 'bg-[#181c2b] border-blue-500/50 shadow-lg'
-              : 'bg-[#121520] border-[#23283a] hover:border-neutral-700'
+              ? 'bg-elevated border-blue-500/50 shadow-lg'
+              : 'bg-surface border-hairline hover:border-neutral-700'
           }`}
         >
           <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Active Monitoring</div>
@@ -119,8 +119,8 @@ export const AlertsPage: React.FC = () => {
           onClick={() => setFilterTab('TRIGGERED')}
           className={`cursor-pointer p-4 rounded-2xl border transition-all ${
             filterTab === 'TRIGGERED'
-              ? 'bg-[#181c2b] border-amber-500/50 shadow-lg'
-              : 'bg-[#121520] border-[#23283a] hover:border-neutral-700'
+              ? 'bg-elevated border-amber-500/50 shadow-lg'
+              : 'bg-surface border-hairline hover:border-neutral-700'
           }`}
         >
           <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Triggered Events</div>
@@ -132,8 +132,8 @@ export const AlertsPage: React.FC = () => {
           onClick={() => setFilterTab('DISABLED')}
           className={`cursor-pointer p-4 rounded-2xl border transition-all ${
             filterTab === 'DISABLED'
-              ? 'bg-[#181c2b] border-neutral-500/50 shadow-lg'
-              : 'bg-[#121520] border-[#23283a] hover:border-neutral-700'
+              ? 'bg-elevated border-neutral-500/50 shadow-lg'
+              : 'bg-surface border-hairline hover:border-neutral-700'
           }`}
         >
           <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Muted / Disabled</div>
@@ -143,7 +143,7 @@ export const AlertsPage: React.FC = () => {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#23283a] pb-2">
+      <div className="flex items-center gap-2 border-b border-hairline pb-2">
         {(['ALL', 'ACTIVE', 'TRIGGERED', 'DISABLED'] as const).map((tab) => (
           <button
             key={tab}
@@ -161,7 +161,7 @@ export const AlertsPage: React.FC = () => {
 
       {/* Alert Cards Grid */}
       {filteredAlerts.length === 0 ? (
-        <div className="bg-[#121520] border border-[#23283a] rounded-2xl p-12 text-center text-neutral-400 space-y-3">
+        <div className="bg-surface border border-hairline rounded-2xl p-12 text-center text-neutral-400 space-y-3">
           <Bell className="w-10 h-10 mx-auto text-neutral-600 opacity-40" />
           <h4 className="font-semibold text-sm text-neutral-300">No alerts found</h4>
           <p className="text-xs text-neutral-500 max-w-sm mx-auto">
@@ -189,12 +189,12 @@ export const AlertsPage: React.FC = () => {
             return (
               <div
                 key={alert.id}
-                className={`bg-[#121520] border rounded-2xl p-5 shadow-lg space-y-3 transition-all relative overflow-hidden ${
+                className={`bg-surface border rounded-2xl p-5 shadow-lg space-y-3 transition-all relative overflow-hidden ${
                   isTriggered
-                    ? 'border-amber-500/40 bg-[#16171f]'
+                    ? 'border-amber-500/40 bg-elevated'
                     : isMuted
                     ? 'border-neutral-800 opacity-70'
-                    : 'border-[#23283a] hover:border-neutral-600'
+                    : 'border-hairline hover:border-neutral-600'
                 }`}
               >
                 {/* Header */}
@@ -202,12 +202,12 @@ export const AlertsPage: React.FC = () => {
                   <div className="flex items-center gap-2.5">
                     <button
                       onClick={() => handleAssetClick(alert.symbol)}
-                      className="w-9 h-9 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white font-bold flex items-center justify-center text-xs font-mono border border-neutral-700 transition-colors"
+                      className="w-9 h-9 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-ink font-bold flex items-center justify-center text-xs font-mono border border-neutral-700 transition-colors"
                     >
                       {alert.symbol}
                     </button>
                     <div>
-                      <div className="font-bold text-white text-sm flex items-center gap-2">
+                      <div className="font-bold text-ink text-sm flex items-center gap-2">
                         <span>{alert.symbol}</span>
                         <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                           isTriggered
@@ -228,7 +228,7 @@ export const AlertsPage: React.FC = () => {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => toggleMuteAlert(alert.id)}
-                      className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+                      className="p-1.5 rounded-lg text-neutral-400 hover:text-ink hover:bg-neutral-800 transition-colors"
                       title={isMuted ? 'Unmute alert' : 'Mute alert'}
                     >
                       {isMuted ? <VolumeX className="w-3.5 h-3.5 text-neutral-500" /> : <Volume2 className="w-3.5 h-3.5 text-neutral-300" />}
@@ -244,10 +244,10 @@ export const AlertsPage: React.FC = () => {
                 </div>
 
                 {/* Condition Box */}
-                <div className="p-3 rounded-xl bg-[#161926] border border-[#212536] space-y-1">
+                <div className="p-3 rounded-xl bg-elevated border border-hairline space-y-1">
                   <div className="text-[11px] text-neutral-400 flex items-center justify-between">
                     <span>Target Condition</span>
-                    <span className="font-mono text-white font-bold">
+                    <span className="font-mono text-ink font-bold">
                       Price {alert.condition === 'ABOVE' ? '≥' : '≤'} ${alert.targetPrice.toFixed(2)}
                     </span>
                   </div>

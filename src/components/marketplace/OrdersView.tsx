@@ -81,7 +81,7 @@ export const OrdersView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Your Order History</h1>
+          <h1 className="text-2xl font-bold text-ink tracking-tight">Your Order History</h1>
           <p className="text-xs text-neutral-400">Track shipments, download invoices, and manage returns</p>
         </div>
 
@@ -115,7 +115,7 @@ export const OrdersView: React.FC = () => {
           <div className="w-14 h-14 rounded-2xl bg-neutral-800 flex items-center justify-center mx-auto text-neutral-400">
             <Package className="w-7 h-7" />
           </div>
-          <h3 className="text-lg font-bold text-white">No orders found</h3>
+          <h3 className="text-lg font-bold text-ink">No orders found</h3>
           <p className="text-xs text-neutral-400 max-w-xs mx-auto">
             You haven&apos;t placed any orders matching this status filter yet.
           </p>
@@ -137,7 +137,7 @@ export const OrdersView: React.FC = () => {
               {/* Order Meta Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-800/80 text-xs">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono font-bold text-white text-sm tracking-wide">
+                  <span className="font-mono font-bold text-ink text-sm tracking-wide">
                     {ord.orderNumber}
                   </span>
                   <span className="text-neutral-500">•</span>
@@ -152,7 +152,7 @@ export const OrdersView: React.FC = () => {
 
                 <div className="flex items-center gap-3">
                   {getStatusBadge(ord.orderStatus)}
-                  <span className="font-extrabold text-white text-sm">
+                  <span className="font-extrabold text-ink text-sm">
                     ${ord.totalAmount.toFixed(2)}
                   </span>
                 </div>
@@ -165,14 +165,14 @@ export const OrdersView: React.FC = () => {
                     <div key={it.id} className="relative w-14 h-14 rounded-xl overflow-hidden bg-neutral-950 border border-neutral-800 flex-shrink-0">
                       <img src={it.image} alt={it.title} className="w-full h-full object-cover" />
                       {it.quantity > 1 && (
-                        <span className="absolute bottom-0 right-0 bg-neutral-900 text-white font-bold text-[9px] px-1 rounded-tl">
+                        <span className="absolute bottom-0 right-0 bg-neutral-900 text-ink font-bold text-[9px] px-1 rounded-tl">
                           x{it.quantity}
                         </span>
                       )}
                     </div>
                   ))}
                   <div className="text-xs text-neutral-400 pl-2">
-                    <p className="font-medium text-white line-clamp-1">
+                    <p className="font-medium text-ink line-clamp-1">
                       {ord.items[0]?.title} {ord.items.length > 1 && `+ ${ord.items.length - 1} more`}
                     </p>
                     {ord.carrier && ord.trackingNumber && (

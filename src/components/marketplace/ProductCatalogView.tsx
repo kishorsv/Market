@@ -96,9 +96,9 @@ export const ProductCatalogView: React.FC = () => {
       {/* Top Bar: Title & Search Results Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Marketplace Catalog</h1>
+          <h1 className="text-2xl font-bold text-ink tracking-tight">Marketplace Catalog</h1>
           <p className="text-xs text-neutral-400">
-            Showing <strong className="text-white">{totalCount}</strong> items available in store
+            Showing <strong className="text-ink">{totalCount}</strong> items available in store
             {searchFilter.query && (
               <span>
                 {' '}for &ldquo;<span className="text-blue-400">{searchFilter.query}</span>&rdquo;
@@ -139,7 +139,7 @@ export const ProductCatalogView: React.FC = () => {
             <button
               onClick={() => setLayoutMode('grid')}
               className={`p-1.5 rounded-lg transition-colors ${
-                layoutMode === 'grid' ? 'bg-neutral-800 text-white' : 'text-neutral-500 hover:text-neutral-300'
+                layoutMode === 'grid' ? 'bg-neutral-800 text-ink' : 'text-neutral-500 hover:text-neutral-300'
               }`}
               title="Grid View"
             >
@@ -148,7 +148,7 @@ export const ProductCatalogView: React.FC = () => {
             <button
               onClick={() => setLayoutMode('list')}
               className={`p-1.5 rounded-lg transition-colors ${
-                layoutMode === 'list' ? 'bg-neutral-800 text-white' : 'text-neutral-500 hover:text-neutral-300'
+                layoutMode === 'list' ? 'bg-neutral-800 text-ink' : 'text-neutral-500 hover:text-neutral-300'
               }`}
               title="List View"
             >
@@ -167,7 +167,7 @@ export const ProductCatalogView: React.FC = () => {
               &ldquo;{searchFilter.query}&rdquo;
               <button
                 onClick={() => setSearchFilter((prev) => ({ ...prev, query: '' }))}
-                className="hover:text-white"
+                className="hover:text-ink"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -178,7 +178,7 @@ export const ProductCatalogView: React.FC = () => {
               Category: {categories.find((c) => c.slug === searchFilter.category)?.name || searchFilter.category}
               <button
                 onClick={() => setSearchFilter((prev) => ({ ...prev, category: '' }))}
-                className="hover:text-white"
+                className="hover:text-ink"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -189,7 +189,7 @@ export const ProductCatalogView: React.FC = () => {
               Brand: {brands.find((b) => b.slug === searchFilter.brand)?.name || searchFilter.brand}
               <button
                 onClick={() => setSearchFilter((prev) => ({ ...prev, brand: '' }))}
-                className="hover:text-white"
+                className="hover:text-ink"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -204,7 +204,7 @@ export const ProductCatalogView: React.FC = () => {
                   setMaxPriceInput('');
                   setSearchFilter((prev) => ({ ...prev, minPrice: undefined, maxPrice: undefined }));
                 }}
-                className="hover:text-white"
+                className="hover:text-ink"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -215,7 +215,7 @@ export const ProductCatalogView: React.FC = () => {
               Rating: {searchFilter.rating}+ Stars
               <button
                 onClick={() => setSearchFilter((prev) => ({ ...prev, rating: undefined }))}
-                className="hover:text-white"
+                className="hover:text-ink"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -239,14 +239,14 @@ export const ProductCatalogView: React.FC = () => {
           } md:block md:col-span-1 bg-neutral-900 border border-neutral-800 rounded-2xl p-5 space-y-6 sticky top-24`}
         >
           <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
-            <h3 className="font-bold text-sm text-white flex items-center gap-2">
+            <h3 className="font-bold text-sm text-ink flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-blue-400" />
               Filters
             </h3>
             {hasActiveFilters && (
               <button
                 onClick={handleClearFilters}
-                className="text-[11px] text-neutral-400 hover:text-white transition-colors"
+                className="text-[11px] text-neutral-400 hover:text-ink transition-colors"
               >
                 Clear all
               </button>
@@ -303,7 +303,7 @@ export const ProductCatalogView: React.FC = () => {
                 placeholder="Min"
                 value={minPriceInput}
                 onChange={(e) => setMinPriceInput(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-neutral-950 border border-neutral-800 rounded-lg text-white focus:border-blue-500 outline-none"
+                className="w-full px-2.5 py-1.5 text-xs bg-neutral-950 border border-neutral-800 rounded-lg text-ink focus:border-blue-500 outline-none"
               />
               <span className="text-neutral-600">-</span>
               <input
@@ -311,12 +311,12 @@ export const ProductCatalogView: React.FC = () => {
                 placeholder="Max"
                 value={maxPriceInput}
                 onChange={(e) => setMaxPriceInput(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-neutral-950 border border-neutral-800 rounded-lg text-white focus:border-blue-500 outline-none"
+                className="w-full px-2.5 py-1.5 text-xs bg-neutral-950 border border-neutral-800 rounded-lg text-ink focus:border-blue-500 outline-none"
               />
             </div>
             <button
               onClick={handlePriceFilterApply}
-              className="w-full mt-2 py-1.5 bg-neutral-800 hover:bg-neutral-750 text-white rounded-lg text-xs font-medium transition-colors border border-neutral-700"
+              className="w-full mt-2 py-1.5 bg-neutral-800 hover:bg-neutral-750 text-ink rounded-lg text-xs font-medium transition-colors border border-neutral-700"
             >
               Apply Price
             </button>
@@ -410,7 +410,7 @@ export const ProductCatalogView: React.FC = () => {
               <div className="w-12 h-12 rounded-2xl bg-neutral-800 border border-neutral-700 flex items-center justify-center mx-auto text-neutral-400">
                 <Search className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-white">No products found</h3>
+              <h3 className="text-lg font-bold text-ink">No products found</h3>
               <p className="text-xs text-neutral-400 max-w-sm mx-auto">
                 No catalog items matched your current filter selection. Try clearing specific filters or search keywords.
               </p>

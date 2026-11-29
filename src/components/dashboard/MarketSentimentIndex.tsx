@@ -139,11 +139,11 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
     return (
       <div
         id="market-sentiment-index-loading"
-        className={`bg-[#11141e] border border-[#222738] rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-4 shadow-xl ${className}`}
+        className={`bg-surface border border-hairline rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-4 shadow-xl ${className}`}
       >
         <div className="w-10 h-10 border-3 border-blue-500 border-t-transparent rounded-full animate-spin" />
         <div className="space-y-1">
-          <p className="text-base font-semibold text-white">Loading Market Sentiment Index...</p>
+          <p className="text-base font-semibold text-ink">Loading Market Sentiment Index...</p>
           <p className="text-xs text-neutral-400 font-mono">
             Synthesizing Fear & Greed indicators, momentum oscillators, and option put/call ratios
           </p>
@@ -156,7 +156,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
     return (
       <div
         id="market-sentiment-index-error"
-        className={`bg-[#11141e] border border-rose-900/50 rounded-2xl p-6 text-center space-y-4 shadow-xl ${className}`}
+        className={`bg-surface border border-rose-900/50 rounded-2xl p-6 text-center space-y-4 shadow-xl ${className}`}
       >
         <div className="flex items-center justify-center gap-2 text-rose-400">
           <ShieldAlert className="w-5 h-5" />
@@ -166,7 +166,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
         <button
           id="btn-retry-sentiment-index"
           onClick={() => fetchSentiment(true)}
-          className="px-4 py-2 rounded-xl bg-[#161a27] hover:bg-[#1f2438] text-white text-xs font-semibold border border-neutral-700 inline-flex items-center gap-2 transition-colors cursor-pointer"
+          className="px-4 py-2 rounded-xl bg-elevated hover:bg-elevated text-ink text-xs font-semibold border border-neutral-700 inline-flex items-center gap-2 transition-colors cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Retry Connection</span>
@@ -227,23 +227,23 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
   return (
     <div
       id="market-sentiment-index"
-      className={`bg-[#11141e] border border-[#222738] rounded-2xl shadow-xl overflow-hidden transition-all duration-200 ${className}`}
+      className={`bg-surface border border-hairline rounded-2xl shadow-xl overflow-hidden transition-all duration-200 ${className}`}
     >
       {/* Header Bar */}
-      <div className="p-5 sm:p-6 border-b border-[#202434] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 border-b border-hairline flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 shadow-inner">
               <Gauge className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-bold text-white tracking-tight">Market Sentiment Index</h2>
+            <h2 className="text-xl font-bold text-ink tracking-tight">Market Sentiment Index</h2>
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>LIVE FEED</span>
             </div>
             <button
               onClick={() => setShowMethodology(!showMethodology)}
-              className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded-lg text-neutral-400 hover:text-ink hover:bg-neutral-800 transition-colors"
               title="Methodology & details"
             >
               <HelpCircle className="w-4 h-4" />
@@ -269,7 +269,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
             id="btn-refresh-market-sentiment-index"
             onClick={() => fetchSentiment(true)}
             disabled={isRefreshing}
-            className="px-3.5 py-2 rounded-xl bg-[#161a27] hover:bg-[#1e2335] text-white text-xs font-semibold border border-[#262c3e] flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+            className="px-3.5 py-2 rounded-xl bg-elevated hover:bg-elevated text-ink text-xs font-semibold border border-hairline-strong flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
             title="Fetch latest Fear & Greed index"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-blue-400' : 'text-neutral-400'}`} />
@@ -280,15 +280,15 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
 
       {/* Methodology Accordion */}
       {showMethodology && (
-        <div className="px-6 py-4 bg-[#141824] border-b border-[#222738] text-xs text-neutral-300 space-y-2">
+        <div className="px-6 py-4 bg-inset border-b border-hairline text-xs text-neutral-300 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-white flex items-center gap-1.5">
+            <span className="font-bold text-ink flex items-center gap-1.5">
               <Info className="w-4 h-4 text-blue-400" />
               How the Fear & Greed Index is Calculated
             </span>
             <button
               onClick={() => setShowMethodology(false)}
-              className="text-[11px] text-neutral-400 hover:text-white"
+              className="text-[11px] text-neutral-400 hover:text-ink"
             >
               Close
             </button>
@@ -319,8 +319,8 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
       {/* Main Content Body */}
       <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Visual Semicircular Gauge Chart (5 cols) */}
-        <div className="lg:col-span-5 bg-[#0e111a] border border-[#1e2333] rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-between space-y-6">
-          <div className="w-full flex items-center justify-between text-xs text-neutral-400 pb-2 border-b border-[#1e2333]">
+        <div className="lg:col-span-5 bg-inset border border-hairline rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-between space-y-6">
+          <div className="w-full flex items-center justify-between text-xs text-neutral-400 pb-2 border-b border-hairline">
             <span className="font-semibold text-neutral-300 flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-blue-400" />
               Macro Positioning Gauge
@@ -411,7 +411,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
             {/* Numeric Score and Rating Badge */}
             <div className="text-center mt-2 space-y-1">
               <div className="flex items-baseline justify-center gap-1 font-tabular">
-                <span className="text-4xl sm:text-5xl font-black text-white font-mono tracking-tight">
+                <span className="text-4xl sm:text-5xl font-black text-ink font-mono tracking-tight">
                   {data.score}
                 </span>
                 <span className="text-xs text-neutral-500 font-mono">/100</span>
@@ -453,7 +453,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
               className={`p-1.5 rounded-lg border transition-all ${
                 data.score < 25
                   ? 'bg-rose-500/20 border-rose-500 text-rose-300 font-bold shadow-sm'
-                  : 'bg-[#141824] border-[#1e2333] text-neutral-500'
+                  : 'bg-inset border-hairline text-neutral-500'
               }`}
             >
               <span>Ext. Fear</span>
@@ -463,7 +463,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
               className={`p-1.5 rounded-lg border transition-all ${
                 data.score >= 25 && data.score < 45
                   ? 'bg-orange-500/20 border-orange-500 text-orange-300 font-bold shadow-sm'
-                  : 'bg-[#141824] border-[#1e2333] text-neutral-500'
+                  : 'bg-inset border-hairline text-neutral-500'
               }`}
             >
               <span>Fear</span>
@@ -473,7 +473,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
               className={`p-1.5 rounded-lg border transition-all ${
                 data.score >= 45 && data.score <= 55
                   ? 'bg-amber-500/20 border-amber-500 text-amber-300 font-bold shadow-sm'
-                  : 'bg-[#141824] border-[#1e2333] text-neutral-500'
+                  : 'bg-inset border-hairline text-neutral-500'
               }`}
             >
               <span>Neutral</span>
@@ -483,7 +483,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
               className={`p-1.5 rounded-lg border transition-all ${
                 data.score > 55 && data.score <= 75
                   ? 'bg-lime-500/20 border-lime-500 text-lime-300 font-bold shadow-sm'
-                  : 'bg-[#141824] border-[#1e2333] text-neutral-500'
+                  : 'bg-inset border-hairline text-neutral-500'
               }`}
             >
               <span>Greed</span>
@@ -493,7 +493,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
               className={`p-1.5 rounded-lg border transition-all ${
                 data.score > 75
                   ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold shadow-sm'
-                  : 'bg-[#141824] border-[#1e2333] text-neutral-500'
+                  : 'bg-inset border-hairline text-neutral-500'
               }`}
             >
               <span>Ext. Greed</span>
@@ -507,9 +507,9 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
           {/* Historical Benchmarks Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-tabular">
             {/* Previous Close */}
-            <div className="bg-[#0e111a] p-3.5 rounded-xl border border-[#1e2333] space-y-1">
+            <div className="bg-inset p-3.5 rounded-xl border border-hairline space-y-1">
               <span className="text-[10px] text-neutral-400 uppercase font-semibold">Previous Close</span>
-              <div className="text-xl font-bold font-mono text-white flex items-center justify-between">
+              <div className="text-xl font-bold font-mono text-ink flex items-center justify-between">
                 <span>{data.previousClose}</span>
                 <span
                   className={`text-xs font-semibold px-1.5 py-0.5 rounded flex items-center gap-0.5 ${
@@ -538,9 +538,9 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
             </div>
 
             {/* 1 Week Ago */}
-            <div className="bg-[#0e111a] p-3.5 rounded-xl border border-[#1e2333] space-y-1">
+            <div className="bg-inset p-3.5 rounded-xl border border-hairline space-y-1">
               <span className="text-[10px] text-neutral-400 uppercase font-semibold">1 Week Ago</span>
-              <div className="text-xl font-bold font-mono text-white flex items-center justify-between">
+              <div className="text-xl font-bold font-mono text-ink flex items-center justify-between">
                 <span>{data.oneWeekAgo}</span>
                 <span
                   className={`text-xs font-semibold px-1.5 py-0.5 rounded flex items-center gap-0.5 ${
@@ -569,9 +569,9 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
             </div>
 
             {/* 1 Month Ago */}
-            <div className="bg-[#0e111a] p-3.5 rounded-xl border border-[#1e2333] space-y-1">
+            <div className="bg-inset p-3.5 rounded-xl border border-hairline space-y-1">
               <span className="text-[10px] text-neutral-400 uppercase font-semibold">1 Month Ago</span>
-              <div className="text-xl font-bold font-mono text-white flex items-center justify-between">
+              <div className="text-xl font-bold font-mono text-ink flex items-center justify-between">
                 <span>{data.oneMonthAgo}</span>
                 <span
                   className={`text-xs font-semibold px-1.5 py-0.5 rounded flex items-center gap-0.5 ${
@@ -600,9 +600,9 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
             </div>
 
             {/* 1 Year Ago */}
-            <div className="bg-[#0e111a] p-3.5 rounded-xl border border-[#1e2333] space-y-1">
+            <div className="bg-inset p-3.5 rounded-xl border border-hairline space-y-1">
               <span className="text-[10px] text-neutral-400 uppercase font-semibold">1 Year Ago</span>
-              <div className="text-xl font-bold font-mono text-white flex items-center justify-between">
+              <div className="text-xl font-bold font-mono text-ink flex items-center justify-between">
                 <span>{data.oneYearAgo}</span>
                 <span
                   className={`text-xs font-semibold px-1.5 py-0.5 rounded flex items-center gap-0.5 ${
@@ -653,7 +653,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
                         : 'text-blue-400'
                     }`}
                   />
-                  <span className="text-xs font-bold uppercase tracking-wider text-white">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink">
                     {data.contrarianSignal.headline}
                   </span>
                 </div>
@@ -668,14 +668,14 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
           )}
 
           {/* Sub-view Navigation Tabs */}
-          <div className="flex items-center justify-between border-b border-[#202434] pb-2">
+          <div className="flex items-center justify-between border-b border-hairline pb-2">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   activeTab === 'overview'
                     ? 'bg-blue-600 text-white'
-                    : 'text-neutral-400 hover:text-white bg-[#141824]'
+                    : 'text-neutral-400 hover:text-white bg-inset'
                 }`}
               >
                 Historical Sparkline
@@ -685,7 +685,7 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
                 className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   activeTab === 'drivers'
                     ? 'bg-blue-600 text-white'
-                    : 'text-neutral-400 hover:text-white bg-[#141824]'
+                    : 'text-neutral-400 hover:text-white bg-inset'
                 }`}
               >
                 Sentiment Drivers ({data.marketDrivers?.length || 0})
@@ -693,15 +693,15 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
             </div>
 
             {activeTab === 'overview' && (
-              <div className="flex items-center gap-1 bg-[#141824] p-0.5 rounded-lg border border-[#1e2333]">
+              <div className="flex items-center gap-1 bg-inset p-0.5 rounded-lg border border-hairline">
                 {(['7D', '14D', '30D'] as const).map((range) => (
                   <button
                     key={range}
                     onClick={() => setTrendRange(range)}
                     className={`px-2 py-0.5 text-[11px] font-semibold rounded transition-colors ${
                       trendRange === range
-                        ? 'bg-neutral-800 text-white shadow'
-                        : 'text-neutral-400 hover:text-white'
+                        ? 'bg-neutral-800 text-ink shadow'
+                        : 'text-neutral-400 hover:text-ink'
                     }`}
                   >
                     {range}
@@ -713,14 +713,14 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
 
           {/* Tab 1: Historical Trend Sparkline */}
           {activeTab === 'overview' && (
-            <div className="bg-[#0e111a] border border-[#1e2333] rounded-xl p-4 space-y-3">
+            <div className="bg-inset border border-hairline rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-neutral-400 flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5 text-blue-400" />
                   {trendRange} Daily Sentiment Trajectory
                 </span>
                 <span className="text-[11px] font-mono text-neutral-400">
-                  Range Avg: <strong className="text-white font-mono">{avgHistoricalScore}</strong>
+                  Range Avg: <strong className="text-ink font-mono">{avgHistoricalScore}</strong>
                 </span>
               </div>
 
@@ -792,14 +792,14 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
                 {hoveredPoint && (
                   <div className="absolute top-1 right-2 bg-neutral-900 border border-neutral-700 px-2.5 py-1 rounded-lg text-xs font-mono shadow-lg flex items-center gap-2">
                     <span className="text-neutral-400">{hoveredPoint.date}</span>
-                    <span className="font-bold text-white">Score: {hoveredPoint.score}</span>
+                    <span className="font-bold text-ink">Score: {hoveredPoint.score}</span>
                     <span className="text-[10px] text-blue-400 font-sans">({hoveredPoint.rating})</span>
                   </div>
                 )}
               </div>
 
               {/* Sparkline Axis Legend */}
-              <div className="flex items-center justify-between text-[10px] text-neutral-500 font-mono pt-1 border-t border-[#1e2333]">
+              <div className="flex items-center justify-between text-[10px] text-neutral-500 font-mono pt-1 border-t border-hairline">
                 <span>{trendPoints[0]?.date || 'Past'}</span>
                 <span className="text-neutral-400">50 Neutral Equilibrium</span>
                 <span>{trendPoints[trendPoints.length - 1]?.date || 'Today'}</span>
@@ -817,10 +817,10 @@ export const MarketSentimentIndex: React.FC<MarketSentimentIndexProps> = ({
                 return (
                   <div
                     key={driver.name}
-                    className="bg-[#0e111a] border border-[#1e2333] p-3.5 rounded-xl space-y-1.5"
+                    className="bg-inset border border-hairline p-3.5 rounded-xl space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white truncate max-w-[170px]">
+                      <span className="text-xs font-bold text-ink truncate max-w-[170px]">
                         {driver.name}
                       </span>
                       <span

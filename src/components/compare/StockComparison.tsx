@@ -69,7 +69,7 @@ export const StockComparison: React.FC = () => {
             <TrendingUp className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-white">Multi-Stock Comparison & Correlation Heatmap</h1>
+            <h1 className="text-2xl font-black text-ink">Multi-Stock Comparison & Correlation Heatmap</h1>
             <p className="text-xs sm:text-sm text-neutral-400 mt-1">
               Analyze relative historical percentage performance, cross-asset correlations, and AI predictive skew.
             </p>
@@ -105,7 +105,7 @@ export const StockComparison: React.FC = () => {
           {/* Relative Performance Chart (2 cols) */}
           <div className="lg:col-span-2 bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3">
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+              <h2 className="text-sm font-bold text-ink uppercase tracking-wider">
                 Normalized Relative Return (% Change)
               </h2>
               <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
@@ -115,7 +115,7 @@ export const StockComparison: React.FC = () => {
                       className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: colorPalette[idx % colorPalette.length] }}
                     ></span>
-                    <span className="font-bold text-white">{item.symbol}</span>
+                    <span className="font-bold text-ink">{item.symbol}</span>
                   </div>
                 ))}
               </div>
@@ -191,7 +191,7 @@ export const StockComparison: React.FC = () => {
 
           {/* Correlation Matrix Heatmap (1 col) */}
           <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+            <h2 className="text-sm font-bold text-ink uppercase tracking-wider">
               Correlation Matrix Heatmap
             </h2>
             <p className="text-xs text-neutral-400">
@@ -204,7 +204,7 @@ export const StockComparison: React.FC = () => {
                   <tr>
                     <th className="p-2 text-neutral-500"></th>
                     {selectedTickers.map((t) => (
-                      <th key={t} className="p-2 text-white font-bold">
+                      <th key={t} className="p-2 text-ink font-bold">
                         {t}
                       </th>
                     ))}
@@ -213,7 +213,7 @@ export const StockComparison: React.FC = () => {
                 <tbody>
                   {selectedTickers.map((rowSym) => (
                     <tr key={rowSym}>
-                      <td className="p-2 font-bold text-white text-left">{rowSym}</td>
+                      <td className="p-2 font-bold text-ink text-left">{rowSym}</td>
                       {selectedTickers.map((colSym) => {
                         const corr = comparisonData.correlationMatrix?.[rowSym]?.[colSym] ?? 1.0;
                         const isHigh = corr > 0.7;
@@ -249,7 +249,7 @@ export const StockComparison: React.FC = () => {
       {/* Side-by-Side Fundamentals Comparison Table */}
       {comparisonData && (
         <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-          <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+          <h2 className="text-sm font-bold text-ink uppercase tracking-wider">
             Comparative Fundamentals & AI Outlook
           </h2>
 
@@ -273,10 +273,10 @@ export const StockComparison: React.FC = () => {
                   return (
                     <tr key={stock.symbol} className="hover:bg-neutral-800/40 transition-colors">
                       <td className="p-3 font-sans">
-                        <div className="font-bold text-white">{stock.symbol}</div>
+                        <div className="font-bold text-ink">{stock.symbol}</div>
                         <div className="text-[11px] text-neutral-400 truncate max-w-[150px]">{stock.name}</div>
                       </td>
-                      <td className="p-3 text-white font-bold">${(stock.price ?? 0).toFixed(2)}</td>
+                      <td className="p-3 text-ink font-bold">${(stock.price ?? 0).toFixed(2)}</td>
                       <td className={`p-3 font-bold ${(stock.changePercent ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                         {(stock.changePercent ?? 0) >= 0 ? '+' : ''}{stock.changePercent ?? 0}%
                       </td>

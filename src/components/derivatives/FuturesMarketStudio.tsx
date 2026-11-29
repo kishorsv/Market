@@ -113,28 +113,28 @@ export const FuturesMarketStudio: React.FC = () => {
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200" id="futures-market-studio">
       {/* Header */}
-      <div className="bg-[#11161E] border border-[#202833] rounded-xl p-5 shadow-xl">
+      <div className="bg-surface border border-hairline rounded-xl p-5 shadow-xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-accent/10 text-accent border border-accent/20">
                 NSE NFO DERIVATIVES
               </span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-ai/10 text-ai border border-ai/20">
                 BASIS & ROLLOVER ENGINE
               </span>
             </div>
-            <h1 className="text-xl font-bold text-[#F5F7FA] mt-2 flex items-center gap-3 tracking-tight">
+            <h1 className="text-xl font-bold text-ink mt-2 flex items-center gap-3 tracking-tight">
               Futures Market Studio
             </h1>
-            <p className="text-xs text-[#9AA4B2] mt-0.5">
+            <p className="text-xs text-ink-secondary mt-0.5">
               Analyze monthly contract expiries, cash-and-carry basis, rollover statistics, cross-asset heatmap, and Level-2 order book depth.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <div>
-              <label className="text-[10px] uppercase font-semibold text-[#9AA4B2] block mb-1">Underlying Asset</label>
+              <label className="text-[10px] uppercase font-semibold text-ink-secondary block mb-1">Underlying Asset</label>
               <select
                 id="futures-underlying-selector"
                 value={underlying}
@@ -142,7 +142,7 @@ export const FuturesMarketStudio: React.FC = () => {
                   setUnderlying(e.target.value);
                   setSelectedContractSymbol(null);
                 }}
-                className="bg-[#0D1117] border border-[#202833] text-[#F5F7FA] rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-[#3B82F6] cursor-pointer"
+                className="bg-sidebar border border-hairline text-ink rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-accent cursor-pointer"
               >
                 <option value="NIFTY 50">NIFTY 50 (Index)</option>
                 <option value="BANK NIFTY">BANK NIFTY (Index)</option>
@@ -159,10 +159,10 @@ export const FuturesMarketStudio: React.FC = () => {
                 id="refresh-futures-btn"
                 onClick={fetchFutures}
                 disabled={loading}
-                className="p-2 rounded-lg bg-[#0D1117] hover:bg-[#161D27] border border-[#202833] text-[#9AA4B2] hover:text-[#F5F7FA] transition-colors cursor-pointer"
+                className="p-2 rounded-lg bg-sidebar hover:bg-elevated border border-hairline text-ink-secondary hover:text-ink transition-colors cursor-pointer"
                 title="Refresh contracts"
               >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#3B82F6]' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-accent' : ''}`} />
               </button>
             </div>
           </div>
@@ -182,10 +182,10 @@ export const FuturesMarketStudio: React.FC = () => {
             <div
               key={c.symbol}
               onClick={() => setSelectedContractSymbol(c.symbol)}
-              className={`bg-[#11161E] border rounded-xl p-4.5 shadow-lg flex flex-col justify-between transition-all cursor-pointer ${
+              className={`bg-surface border rounded-xl p-4.5 shadow-lg flex flex-col justify-between transition-all cursor-pointer ${
                 isSelected
-                  ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/50 bg-[#11161E]'
-                  : 'border-[#202833] hover:border-[#3B82F6]/50 hover:bg-[#161D27]'
+                  ? 'border-accent ring-1 ring-accent/50 bg-surface'
+                  : 'border-hairline hover:border-accent/50 hover:bg-elevated'
               }`}
             >
               <div>
@@ -194,24 +194,24 @@ export const FuturesMarketStudio: React.FC = () => {
                     c.expiryType === 'NEAR'
                       ? 'bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20'
                       : c.expiryType === 'NEXT'
-                      ? 'bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20'
-                      : 'bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20'
+                      ? 'bg-accent/10 text-accent border border-accent/20'
+                      : 'bg-ai/10 text-ai border border-ai/20'
                   }`}>
                     {c.expiryType} MONTH EXPIRY
                   </span>
-                  <span className="text-[11px] text-[#9AA4B2] font-mono flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-[#667085]" />
+                  <span className="text-[11px] text-ink-secondary font-mono flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-ink-muted" />
                     {c.expiry}
                   </span>
                 </div>
 
                 <div className="mt-3">
-                  <div className="text-[11px] text-[#9AA4B2]">{c.underlying} Futures</div>
-                  <div className="text-lg font-bold text-[#F5F7FA] font-mono mt-0.5">{c.symbol}</div>
+                  <div className="text-[11px] text-ink-secondary">{c.underlying} Futures</div>
+                  <div className="text-lg font-bold text-ink font-mono mt-0.5">{c.symbol}</div>
                 </div>
 
                 <div className="mt-2.5 flex items-baseline gap-2.5">
-                  <div className="text-xl font-bold text-[#F5F7FA] font-mono">
+                  <div className="text-xl font-bold text-ink font-mono">
                     ₹{c.lastPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </div>
                   <div className={`text-xs font-semibold flex items-center font-mono ${
@@ -223,43 +223,43 @@ export const FuturesMarketStudio: React.FC = () => {
                 </div>
 
                 {/* Basis & Cost of Carry Display */}
-                <div className="mt-3 p-3 bg-[#0D1117] rounded-lg border border-[#202833] space-y-1.5 text-xs">
+                <div className="mt-3 p-3 bg-sidebar rounded-lg border border-hairline space-y-1.5 text-xs">
                   <div className="flex justify-between items-center">
-                    <span className="text-[#9AA4B2]">Cash & Carry Basis</span>
+                    <span className="text-ink-secondary">Cash & Carry Basis</span>
                     <span className={`font-mono font-bold ${isPremium ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
                       {isPremium ? `+₹${c.basis.toFixed(2)} (Premium)` : `-₹${Math.abs(c.basis).toFixed(2)} (Discount)`}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#9AA4B2]">Annualized Cost of Carry</span>
+                    <span className="text-ink-secondary">Annualized Cost of Carry</span>
                     <span className={`font-mono font-semibold ${costOfCarryPct >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
                       {costOfCarryPct >= 0 ? '+' : ''}{costOfCarryPct.toFixed(2)}% p.a.
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#9AA4B2]">Spot Price</span>
-                    <span className="font-mono text-[#F5F7FA]">₹{c.underlyingSpotPrice.toLocaleString('en-IN')}</span>
+                    <span className="text-ink-secondary">Spot Price</span>
+                    <span className="font-mono text-ink">₹{c.underlyingSpotPrice.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#9AA4B2]">Open Interest</span>
-                    <span className="font-mono text-[#3B82F6]">{(c.openInterest / 100000).toFixed(2)} Lakh qty</span>
+                    <span className="text-ink-secondary">Open Interest</span>
+                    <span className="font-mono text-accent">{(c.openInterest / 100000).toFixed(2)} Lakh qty</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#9AA4B2]">Lot Size</span>
-                    <span className="font-mono text-[#F5F7FA] font-bold">{c.lotSize} qty</span>
+                    <span className="text-ink-secondary">Lot Size</span>
+                    <span className="font-mono text-ink font-bold">{c.lotSize} qty</span>
                   </div>
                 </div>
               </div>
 
               {/* Action Button */}
-              <div className="mt-4 pt-3 border-t border-[#202833] flex items-center gap-2">
+              <div className="mt-4 pt-3 border-t border-hairline flex items-center gap-2">
                 <button
                   id={`trade-fut-${c.symbol}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     openTradeModal(c.symbol, 'BUY');
                   }}
-                  className="w-full py-2 bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                  className="w-full py-2 bg-accent hover:bg-accent-strong text-accent-contrast rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <DollarSign className="w-3.5 h-3.5" />
                   <span>Trade Contract</span>
@@ -273,12 +273,12 @@ export const FuturesMarketStudio: React.FC = () => {
       {/* Row: Open Interest Analysis + Rollover Statistics + Order Book Depth */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Open Interest & Term Structure Analysis */}
-        <div className="bg-[#11161E] border border-[#202833] rounded-xl p-5 shadow-xl space-y-3">
-          <h2 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
-            <PieChart className="w-4 h-4 text-[#3B82F6]" />
+        <div className="bg-surface border border-hairline rounded-xl p-5 shadow-xl space-y-3">
+          <h2 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+            <PieChart className="w-4 h-4 text-accent" />
             Open Interest Concentration
           </h2>
-          <p className="text-[11px] text-[#9AA4B2]">
+          <p className="text-[11px] text-ink-secondary">
             Distribution of active contracts across expiry horizons.
           </p>
 
@@ -289,14 +289,14 @@ export const FuturesMarketStudio: React.FC = () => {
               return (
                 <div key={c.symbol} className="space-y-1">
                   <div className="flex justify-between text-xs font-mono">
-                    <span className="text-[#F5F7FA] font-semibold">{c.expiryType} Month ({c.expiry})</span>
-                    <span className="text-[#3B82F6]">{(c.openInterest / 100000).toFixed(2)}L ({sharePct.toFixed(1)}%)</span>
+                    <span className="text-ink font-semibold">{c.expiryType} Month ({c.expiry})</span>
+                    <span className="text-accent">{(c.openInterest / 100000).toFixed(2)}L ({sharePct.toFixed(1)}%)</span>
                   </div>
-                  <div className="h-2 w-full bg-[#0D1117] rounded-full overflow-hidden border border-[#202833]">
+                  <div className="h-2 w-full bg-sidebar rounded-full overflow-hidden border border-hairline">
                     <div
                       style={{ width: `${sharePct}%` }}
                       className={`h-full ${
-                        c.expiryType === 'NEAR' ? 'bg-[#3B82F6]' : c.expiryType === 'NEXT' ? 'bg-[#8B5CF6]' : 'bg-[#10B981]'
+                        c.expiryType === 'NEAR' ? 'bg-accent' : c.expiryType === 'NEXT' ? 'bg-ai' : 'bg-[#10B981]'
                       }`}
                     />
                   </div>
@@ -305,8 +305,8 @@ export const FuturesMarketStudio: React.FC = () => {
             })}
           </div>
 
-          <div className="p-3 bg-[#0D1117] rounded-lg border border-[#202833] text-[11px] text-[#9AA4B2] mt-4">
-            <div className="flex items-center justify-between text-[#F5F7FA] font-semibold mb-1">
+          <div className="p-3 bg-sidebar rounded-lg border border-hairline text-[11px] text-ink-secondary mt-4">
+            <div className="flex items-center justify-between text-ink font-semibold mb-1">
               <span>Term State:</span>
               <span className="text-[#22C55E]">Contango (Normal Premium)</span>
             </div>
@@ -315,54 +315,54 @@ export const FuturesMarketStudio: React.FC = () => {
         </div>
 
         {/* Rollover Statistics */}
-        <div className="bg-[#11161E] border border-[#202833] rounded-xl p-5 shadow-xl space-y-3">
-          <h2 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#8B5CF6]" />
+        <div className="bg-surface border border-hairline rounded-xl p-5 shadow-xl space-y-3">
+          <h2 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+            <Activity className="w-4 h-4 text-ai" />
             Rollover Statistics
           </h2>
-          <p className="text-[11px] text-[#9AA4B2]">
+          <p className="text-[11px] text-ink-secondary">
             Expiry rollover progression versus 3-month benchmark.
           </p>
 
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="p-3 rounded-lg bg-[#0D1117] border border-[#202833]">
-              <span className="text-[10px] text-[#9AA4B2] uppercase font-semibold block">Current Rollover</span>
+            <div className="p-3 rounded-lg bg-sidebar border border-hairline">
+              <span className="text-[10px] text-ink-secondary uppercase font-semibold block">Current Rollover</span>
               <div className="text-xl font-bold text-[#22C55E] font-mono mt-0.5">76.4%</div>
-              <span className="text-[10px] text-[#9AA4B2]">vs 71.2% 3M Avg</span>
+              <span className="text-[10px] text-ink-secondary">vs 71.2% 3M Avg</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#0D1117] border border-[#202833]">
-              <span className="text-[10px] text-[#9AA4B2] uppercase font-semibold block">Roll Cost / Spread</span>
-              <div className="text-xl font-bold text-[#3B82F6] font-mono mt-0.5">+0.48%</div>
-              <span className="text-[10px] text-[#9AA4B2]">48.5 pts spread</span>
+            <div className="p-3 rounded-lg bg-sidebar border border-hairline">
+              <span className="text-[10px] text-ink-secondary uppercase font-semibold block">Roll Cost / Spread</span>
+              <div className="text-xl font-bold text-accent font-mono mt-0.5">+0.48%</div>
+              <span className="text-[10px] text-ink-secondary">48.5 pts spread</span>
             </div>
           </div>
 
-          <div className="p-3 bg-[#0D1117] rounded-lg border border-[#202833] space-y-2 text-xs">
+          <div className="p-3 bg-sidebar rounded-lg border border-hairline space-y-2 text-xs">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#9AA4B2]">Market Buildup Signal</span>
+              <span className="text-ink-secondary">Market Buildup Signal</span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20">
                 Aggressive Long Buildup
               </span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#9AA4B2]">Roll Window Remaining</span>
-              <span className="font-mono text-[#F5F7FA]">4 Trading Sessions</span>
+              <span className="text-ink-secondary">Roll Window Remaining</span>
+              <span className="font-mono text-ink">4 Trading Sessions</span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#9AA4B2]">Institutional Activity</span>
-              <span className="font-mono text-[#F5F7FA]">FII Net Buyers (+₹1,840 Cr)</span>
+              <span className="text-ink-secondary">Institutional Activity</span>
+              <span className="font-mono text-ink">FII Net Buyers (+₹1,840 Cr)</span>
             </div>
           </div>
         </div>
 
         {/* Level-2 Order Book Depth (Bid / Ask 5-level) */}
-        <div className="bg-[#11161E] border border-[#202833] rounded-xl p-5 shadow-xl space-y-3">
+        <div className="bg-surface border border-hairline rounded-xl p-5 shadow-xl space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#3B82F6]" />
+            <h2 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-accent" />
               Level-2 Order Depth
             </h2>
-            <span className="text-[10px] font-mono text-[#9AA4B2] truncate max-w-[120px]">
+            <span className="text-[10px] font-mono text-ink-secondary truncate max-w-[120px]">
               {activeContract?.symbol}
             </span>
           </div>
@@ -370,7 +370,7 @@ export const FuturesMarketStudio: React.FC = () => {
           <div className="grid grid-cols-2 gap-2 text-xs font-mono pt-1">
             {/* Bids */}
             <div>
-              <div className="flex justify-between text-[10px] text-[#9AA4B2] uppercase font-semibold border-b border-[#202833] pb-1">
+              <div className="flex justify-between text-[10px] text-ink-secondary uppercase font-semibold border-b border-hairline pb-1">
                 <span>Orders</span>
                 <span>Qty</span>
                 <span className="text-[#22C55E]">Bid Price</span>
@@ -384,8 +384,8 @@ export const FuturesMarketStudio: React.FC = () => {
                         style={{ width: `${width}%` }}
                         className="absolute right-0 top-0 bottom-0 bg-[#22C55E]/10 pointer-events-none"
                       />
-                      <span className="text-[#667085] relative z-10">{b.orders}</span>
-                      <span className="text-[#9AA4B2] relative z-10">{b.qty}</span>
+                      <span className="text-ink-muted relative z-10">{b.orders}</span>
+                      <span className="text-ink-secondary relative z-10">{b.qty}</span>
                       <span className="text-[#22C55E] font-bold relative z-10">{b.price.toFixed(2)}</span>
                     </div>
                   );
@@ -395,7 +395,7 @@ export const FuturesMarketStudio: React.FC = () => {
 
             {/* Asks */}
             <div>
-              <div className="flex justify-between text-[10px] text-[#9AA4B2] uppercase font-semibold border-b border-[#202833] pb-1">
+              <div className="flex justify-between text-[10px] text-ink-secondary uppercase font-semibold border-b border-hairline pb-1">
                 <span className="text-[#EF4444]">Ask Price</span>
                 <span>Qty</span>
                 <span>Orders</span>
@@ -410,8 +410,8 @@ export const FuturesMarketStudio: React.FC = () => {
                         className="absolute left-0 top-0 bottom-0 bg-[#EF4444]/10 pointer-events-none"
                       />
                       <span className="text-[#EF4444] font-bold relative z-10">{a.price.toFixed(2)}</span>
-                      <span className="text-[#9AA4B2] relative z-10">{a.qty}</span>
-                      <span className="text-[#667085] relative z-10">{a.orders}</span>
+                      <span className="text-ink-secondary relative z-10">{a.qty}</span>
+                      <span className="text-ink-muted relative z-10">{a.orders}</span>
                     </div>
                   );
                 })}
@@ -419,7 +419,7 @@ export const FuturesMarketStudio: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-between text-[10px] font-mono text-[#9AA4B2] pt-2 border-t border-[#202833]">
+          <div className="flex justify-between text-[10px] font-mono text-ink-secondary pt-2 border-t border-hairline">
             <span>Total Bid Qty: <strong className="text-[#22C55E]">4,475</strong></span>
             <span>Total Ask Qty: <strong className="text-[#EF4444]">4,725</strong></span>
           </div>
@@ -427,14 +427,14 @@ export const FuturesMarketStudio: React.FC = () => {
       </div>
 
       {/* Futures Heat Map: Cross-Asset Derivatives Overview */}
-      <div className="bg-[#11161E] border border-[#202833] rounded-xl shadow-xl overflow-hidden">
-        <div className="p-4 border-b border-[#202833] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-surface border border-hairline rounded-xl shadow-xl overflow-hidden">
+        <div className="p-4 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
-              <Grid className="w-4 h-4 text-[#3B82F6]" />
+            <h3 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+              <Grid className="w-4 h-4 text-accent" />
               Futures Market Heat Map & Buildup Tracker
             </h3>
-            <p className="text-[11px] text-[#9AA4B2]">Real-time derivatives momentum, price action vs OI shift</p>
+            <p className="text-[11px] text-ink-secondary">Real-time derivatives momentum, price action vs OI shift</p>
           </div>
           <div className="flex items-center gap-3 text-[10px] font-mono">
             <span className="flex items-center gap-1 text-[#22C55E]">
@@ -443,15 +443,15 @@ export const FuturesMarketStudio: React.FC = () => {
             <span className="flex items-center gap-1 text-[#EF4444]">
               <span className="w-2 h-2 rounded-xs bg-[#EF4444]" /> Short Buildup
             </span>
-            <span className="flex items-center gap-1 text-[#3B82F6]">
-              <span className="w-2 h-2 rounded-xs bg-[#3B82F6]" /> Short Covering
+            <span className="flex items-center gap-1 text-accent">
+              <span className="w-2 h-2 rounded-xs bg-accent" /> Short Covering
             </span>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-[#0D1117] text-[#9AA4B2] text-[11px] font-semibold border-b border-[#202833]">
+            <thead className="bg-sidebar text-ink-secondary text-[11px] font-semibold border-b border-hairline">
               <tr>
                 <th className="py-2.5 px-4">Instrument</th>
                 <th className="py-2.5 px-4 text-right">Futures Price</th>
@@ -468,12 +468,12 @@ export const FuturesMarketStudio: React.FC = () => {
                 const isOiPos = item.oiChangePct >= 0;
 
                 return (
-                  <tr key={item.symbol} className="hover:bg-[#161D27] transition-colors cursor-default">
+                  <tr key={item.symbol} className="hover:bg-elevated transition-colors cursor-default">
                     <td className="py-2.5 px-4 font-sans">
-                      <span className="font-bold text-[#F5F7FA] font-mono block">{item.symbol}</span>
-                      <span className="text-[10px] text-[#9AA4B2]">{item.name}</span>
+                      <span className="font-bold text-ink font-mono block">{item.symbol}</span>
+                      <span className="text-[10px] text-ink-secondary">{item.name}</span>
                     </td>
-                    <td className="py-2.5 px-4 text-right font-bold text-[#F5F7FA]">
+                    <td className="py-2.5 px-4 text-right font-bold text-ink">
                       ₹{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
                     <td className={`py-2.5 px-4 text-right font-bold ${
@@ -487,7 +487,7 @@ export const FuturesMarketStudio: React.FC = () => {
                       {item.basis >= 0 ? '+' : ''}₹{item.basis.toFixed(2)}
                     </td>
                     <td className={`py-2.5 px-4 text-right font-semibold ${
-                      isOiPos ? 'text-[#3B82F6]' : 'text-[#9AA4B2]'
+                      isOiPos ? 'text-accent' : 'text-ink-secondary'
                     }`}>
                       {isOiPos ? '+' : ''}{item.oiChangePct.toFixed(1)}%
                     </td>
@@ -498,7 +498,7 @@ export const FuturesMarketStudio: React.FC = () => {
                           : item.buildup === 'Short Buildup'
                           ? 'bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/20'
                           : item.buildup === 'Short Covering'
-                          ? 'bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20'
+                          ? 'bg-accent/10 text-accent border border-accent/20'
                           : 'bg-[#F59E0B]/10 text-[#F59E0B] border border-[#F59E0B]/20'
                       }`}>
                         {item.buildup}
@@ -507,7 +507,7 @@ export const FuturesMarketStudio: React.FC = () => {
                     <td className="py-2.5 px-4 text-center font-sans">
                       <button
                         onClick={() => openTradeModal(item.symbol, 'BUY')}
-                        className="px-2.5 py-1 rounded bg-[#0D1117] hover:bg-[#161D27] text-[#F5F7FA] border border-[#202833] text-[10px] font-semibold transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-sidebar hover:bg-elevated text-ink border border-hairline text-[10px] font-semibold transition-colors cursor-pointer"
                       >
                         Trade
                       </button>

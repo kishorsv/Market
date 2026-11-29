@@ -30,11 +30,29 @@ export function checkDatabaseHealth(): boolean {
 export function closeDatabase(): void {
   try {
     if (db) {
+      try {
+        db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+      } catch {
+        // ignore checkpoint error on shutdown
+      }
       db.close();
       console.log('[Marketplace DB] Database connection closed cleanly.');
     }
   } catch (err: any) {
     console.warn('[Marketplace DB] Error closing database connection:', err?.message || err);
+  }
+}
+
+function removeCorruptMarketplaceFiles(dbPath: string): void {
+  for (const suffix of ['', '-wal', '-shm', '-journal']) {
+    const target = `${dbPath}${suffix}`;
+    try {
+      if (fs.existsSync(target)) {
+        fs.unlinkSync(target);
+      }
+    } catch {
+      // ignore unlink error
+    }
   }
 }
 
@@ -56,16 +74,33 @@ export function initDatabase(maxRetries = 3, retryDelayMs = 150): DatabaseSync {
       // Enable WAL mode and foreign keys for high performance and integrity
       db.exec(`
         PRAGMA journal_mode = WAL;
+        PRAGMA synchronous = NORMAL;
         PRAGMA foreign_keys = ON;
         PRAGMA busy_timeout = 5000;
       `);
+
+      const check = db.prepare('PRAGMA quick_check').get() as any;
+      if (!check || check.quick_check !== 'ok') {
+        throw new Error('database disk image is malformed');
+      }
 
       createTables();
       seedInitialData();
       return db;
     } catch (err: any) {
       lastError = err;
-      console.warn(`[Marketplace DB] Database connection attempt ${attempt}/${maxRetries} failed:`, err?.message || err);
+      const msg = String(err?.message || err || '');
+      console.warn(`[Marketplace DB] Database connection attempt ${attempt}/${maxRetries} failed:`, msg);
+
+      if (/malformed|corrupt|not a database|disk image/i.test(msg)) {
+        try {
+          if (db) db.close();
+        } catch {
+          // ignore
+        }
+        removeCorruptMarketplaceFiles(DB_PATH);
+      }
+
       if (attempt < maxRetries) {
         const sleepDuration = retryDelayMs * attempt;
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, sleepDuration);

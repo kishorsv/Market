@@ -756,42 +756,42 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
       ctx.imageSmoothingQuality = 'high';
       ctx.scale(scale, scale);
 
-      // 1. Draw Deep Gradient Background
+      // 1. Draw Deep Warm Obsidian Gradient Background
       const bgGradient = ctx.createLinearGradient(0, 0, 0, svgHeight + headerH + footerH);
-      bgGradient.addColorStop(0, '#0a0e17');
-      bgGradient.addColorStop(0.5, '#070a10');
-      bgGradient.addColorStop(1, '#05070c');
+      bgGradient.addColorStop(0, '#101211');
+      bgGradient.addColorStop(0.5, '#0B0C0B');
+      bgGradient.addColorStop(1, '#080908');
       ctx.fillStyle = bgGradient;
       ctx.fillRect(0, 0, svgWidth, svgHeight + headerH + footerH);
 
       // 2. Draw Subtle Outer Border
-      ctx.strokeStyle = '#1e293b';
+      ctx.strokeStyle = '#262C28';
       ctx.lineWidth = 1;
       ctx.strokeRect(0.5, 0.5, svgWidth - 1, svgHeight + headerH + footerH - 1);
 
       // 3. Draw Header Section
-      ctx.strokeStyle = '#1e293b';
+      ctx.strokeStyle = '#262C28';
       ctx.beginPath();
       ctx.moveTo(0, headerH);
       ctx.lineTo(svgWidth, headerH);
       ctx.stroke();
 
-      // Header Brand Accent Line (Cyan to Blue gradient)
+      // Header Brand Accent Line (Gold to Jade-Teal gradient)
       const accentGrad = ctx.createLinearGradient(0, 0, 240, 0);
-      accentGrad.addColorStop(0, '#06b6d4');
-      accentGrad.addColorStop(1, '#3b82f6');
+      accentGrad.addColorStop(0, '#D4A853');
+      accentGrad.addColorStop(1, '#14B8A6');
       ctx.fillStyle = accentGrad;
       ctx.fillRect(0, 0, svgWidth, 3);
 
       // Symbol Title
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#F4F3EE';
       ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
       ctx.fillText(symbol, 20, 36);
 
       // Currency Badge
       const symWidth = ctx.measureText(symbol).width;
       ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = '#06b6d4';
+      ctx.fillStyle = '#D4A853';
       ctx.fillText(currency, 20 + symWidth + 8, 33);
 
       // Price & Performance stats
@@ -1086,7 +1086,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 onClick={() => setTimeframe(tf)}
                 className={`px-2.5 py-1 rounded-lg font-mono text-xs transition-all ${
                   timeframe === tf
-                    ? 'bg-neutral-800 text-white font-bold shadow-sm'
+                    ? 'bg-neutral-800 text-ink font-bold shadow-sm'
                     : 'text-neutral-400 hover:text-neutral-200'
                 }`}
               >
@@ -1099,14 +1099,14 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
           <div className="flex items-center gap-0.5 bg-neutral-950 p-1 rounded-xl border border-neutral-800">
             <button
               onClick={() => handleZoomBy(1.3)}
-              className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded-lg text-neutral-400 hover:text-ink hover:bg-neutral-800 transition-colors"
               title="Zoom In (+)"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => handleZoomBy(0.75)}
-              className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded-lg text-neutral-400 hover:text-ink hover:bg-neutral-800 transition-colors"
               title="Zoom Out (-)"
             >
               <ZoomOut className="w-3.5 h-3.5" />
@@ -1127,7 +1127,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
           <button
             onClick={() => fetchHistoricalDataFromAPI()}
             disabled={isFetchingBackend}
-            className="p-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white transition-all disabled:opacity-50"
+            className="p-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-ink transition-all disabled:opacity-50"
             title="Refresh Historical Performance Data from Backend API (/api/stocks/:symbol/history)"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isFetchingBackend ? 'animate-spin text-blue-400' : ''}`} />
@@ -1157,7 +1157,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
             id="chart-download-png-btn"
             onClick={downloadPNG}
             disabled={isExporting}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white text-xs font-semibold shadow-sm transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-ink text-xs font-semibold shadow-sm transition-all disabled:opacity-50"
             title="Download high-resolution PNG image of current chart view"
           >
             <Download className={`w-3.5 h-3.5 ${isExporting ? 'animate-bounce text-cyan-400' : 'text-cyan-400'}`} />
@@ -1194,7 +1194,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
               ) : (
                 <>
                   <span className="text-neutral-300">
-                    O: <span className="text-white font-semibold">${inspectPoint.open?.toFixed(2)}</span>
+                    O: <span className="text-ink font-semibold">${inspectPoint.open?.toFixed(2)}</span>
                   </span>
                   <span className="text-neutral-300">
                     H: <span className="text-emerald-400 font-semibold">${inspectPoint.high?.toFixed(2)}</span>
@@ -1203,7 +1203,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                     L: <span className="text-rose-400 font-semibold">${inspectPoint.low?.toFixed(2)}</span>
                   </span>
                   <span className="text-neutral-300">
-                    C: <span className="text-white font-bold">${inspectPoint.close?.toFixed(2) ?? '0.00'}</span>
+                    C: <span className="text-ink font-bold">${inspectPoint.close?.toFixed(2) ?? '0.00'}</span>
                   </span>
                   {inspectPoint.changePercent !== undefined && (
                     <span
@@ -1254,7 +1254,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-neutral-900 border border-neutral-800 text-[11px]">
                       <BarChart3 className="w-3 h-3 text-cyan-400" />
                       <span className="text-neutral-400">Vol:</span>
-                      <span className="text-white font-bold">{formatVolume(volActivityStats.vol)}</span>
+                      <span className="text-ink font-bold">{formatVolume(volActivityStats.vol)}</span>
                       <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${volActivityStats.activityBadge}`}>
                         {volActivityStats.activityLabel}
                       </span>
@@ -1297,41 +1297,41 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
           onPointerLeave={handlePointerLeave}
         >
           <defs>
-            {/* Area Gradient for Bullish / Bearish */}
+            {/* Area Gradient for Bullish / Neutral */}
             <linearGradient id="d3AreaGradient" x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
-                stopColor={performanceStats?.isPositive ? '#10b981' : '#3b82f6'}
-                stopOpacity="0.35"
+                stopColor={performanceStats?.isPositive ? '#10b981' : '#D4A853'}
+                stopOpacity="0.32"
               />
               <stop
                 offset="50%"
-                stopColor={performanceStats?.isPositive ? '#10b981' : '#3b82f6'}
+                stopColor={performanceStats?.isPositive ? '#10b981' : '#D4A853'}
                 stopOpacity="0.10"
               />
               <stop
                 offset="100%"
-                stopColor={performanceStats?.isPositive ? '#10b981' : '#3b82f6'}
+                stopColor={performanceStats?.isPositive ? '#10b981' : '#D4A853'}
                 stopOpacity="0.0"
               />
             </linearGradient>
 
             {/* AI Prediction Cone 95% Interval */}
             <linearGradient id="d3Cone95" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.15" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.04" />
             </linearGradient>
 
             {/* AI Prediction Cone 80% Interval */}
             <linearGradient id="d3Cone80" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.10" />
+              <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.10" />
             </linearGradient>
 
             {/* Bollinger Band Cloud */}
             <linearGradient id="d3BollingerGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#a855f7" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#a855f7" stopOpacity="0.03" />
+              <stop offset="0%" stopColor="#D4A853" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#D4A853" stopOpacity="0.03" />
             </linearGradient>
 
             {/* Clip path for zoomed content area */}
@@ -1354,14 +1354,14 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                   y1={y}
                   x2={containerWidth - margins.right}
                   y2={y}
-                  stroke="#262626"
+                  stroke="var(--border-color)"
                   strokeDasharray="3 3"
                   strokeWidth="1"
                 />
                 <text
                   x={containerWidth - margins.right + 8}
                   y={y + 3.5}
-                  fill="#737373"
+                  fill="var(--text-muted)"
                   fontSize="10"
                   fontFamily="monospace"
                 >
@@ -1382,14 +1382,14 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                     y1={margins.top}
                     x2={x}
                     y2={mainChartHeight - margins.bottom}
-                    stroke="#262626"
+                    stroke="var(--border-color)"
                     strokeDasharray="3 3"
                     strokeWidth="1"
                   />
                   <text
                     x={x}
                     y={mainChartHeight - margins.bottom + 18}
-                    fill="#737373"
+                    fill="var(--text-muted)"
                     fontSize="10"
                     fontFamily="monospace"
                     textAnchor="middle"
@@ -1410,14 +1410,14 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 y1={volumeTopY}
                 x2={containerWidth - margins.right}
                 y2={volumeTopY}
-                stroke="#27272a"
+                stroke="var(--border-color)"
                 strokeDasharray="3 3"
                 strokeWidth="1"
               />
               <text
                 x={margins.left + 4}
                 y={volumeTopY - 4}
-                fill="#71717a"
+                fill="var(--text-muted)"
                 fontSize="9"
                 fontFamily="monospace"
                 fontWeight="600"
@@ -1433,7 +1433,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                     y1={vt.y}
                     x2={containerWidth - margins.right}
                     y2={vt.y}
-                    stroke="#1f2937"
+                    stroke="var(--border-color)"
                     strokeDasharray="2 3"
                     strokeWidth="0.75"
                     opacity="0.6"
@@ -1441,10 +1441,10 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                   <text
                     x={containerWidth - margins.right + 8}
                     y={vt.y + 3}
-                    fill="#38bdf8"
+                    fill="var(--accent-primary)"
                     fontSize="9"
                     fontFamily="monospace"
-                    opacity="0.8"
+                    opacity="0.85"
                   >
                     {vt.label}
                   </text>
@@ -1464,8 +1464,8 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                   y={volumeTopY}
                   width={Math.max(0, containerWidth - margins.left - margins.right)}
                   height={volumeOverlayHeight}
-                  fill="#0c1220"
-                  fillOpacity="0.4"
+                  fill="var(--bg-inset)"
+                  fillOpacity="0.45"
                 />
 
                 {/* Individual Period Volume Activity Bars */}
@@ -1526,7 +1526,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
 
             {/* 2. Bollinger Bands Ribbon */}
             {indicators.bollinger && bbAreaPath && (
-              <path d={bbAreaPath} fill="url(#d3BollingerGradient)" stroke="#a855f7" strokeWidth="0.8" strokeDasharray="3 2" opacity="0.7" />
+              <path d={bbAreaPath} fill="url(#d3BollingerGradient)" stroke="#D4A853" strokeWidth="0.8" strokeDasharray="3 2" opacity="0.7" />
             )}
 
             {/* 3. Area Chart Mode */}
@@ -1536,7 +1536,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 <path
                   d={linePath}
                   fill="none"
-                  stroke={performanceStats?.isPositive ? '#10b981' : '#3b82f6'}
+                  stroke={performanceStats?.isPositive ? '#10b981' : '#D4A853'}
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
@@ -1548,7 +1548,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
               <path
                 d={linePath}
                 fill="none"
-                stroke="#3b82f6"
+                stroke="#D4A853"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
@@ -1604,7 +1604,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
               <path
                 d={sma20Path}
                 fill="none"
-                stroke="#60a5fa"
+                stroke="#D4A853"
                 strokeWidth="1.75"
                 strokeLinecap="round"
               />
@@ -1613,7 +1613,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
               <path
                 d={sma50Path}
                 fill="none"
-                stroke="#f59e0b"
+                stroke="#E07A5F"
                 strokeWidth="1.75"
                 strokeLinecap="round"
               />
@@ -1628,7 +1628,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
               <path
                 d={forecastLinePath}
                 fill="none"
-                stroke="#06b6d4"
+                stroke="#14B8A6"
                 strokeWidth="2.5"
                 strokeDasharray="5 3"
                 strokeLinecap="round"
@@ -1643,7 +1643,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                   y1={margins.top}
                   x2={currentXScale(combinedPoints[forecastStartIndex].parsedDate)}
                   y2={mainChartHeight - margins.bottom}
-                  stroke="#06b6d4"
+                  stroke="#14B8A6"
                   strokeDasharray="4 4"
                   strokeWidth="1.5"
                   opacity="0.8"
@@ -1651,7 +1651,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 <text
                   x={currentXScale(combinedPoints[forecastStartIndex].parsedDate) + 6}
                   y={margins.top + 14}
-                  fill="#06b6d4"
+                  fill="#14B8A6"
                   fontSize="9"
                   fontFamily="monospace"
                   fontWeight="bold"
@@ -1671,9 +1671,9 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 y={margins.top}
                 width={containerWidth - margins.left - margins.right}
                 height={rsiPanelHeight}
-                fill="#0a0a0a"
+                fill="var(--bg-inset)"
                 rx="4"
-                stroke="#262626"
+                stroke="var(--border-color)"
                 strokeWidth="1"
               />
 
@@ -1776,15 +1776,15 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 cx={hoverCoords.x}
                 cy={hoverCoords.y}
                 r="4.5"
-                fill="#ffffff"
-                stroke={hoveredPoint.isForecast ? '#06b6d4' : '#3b82f6'}
+                fill="var(--bg-card)"
+                stroke={hoveredPoint.isForecast ? '#14B8A6' : '#D4A853'}
                 strokeWidth="2.5"
               />
 
               {/* Snapped Price Badge on Y-Axis */}
               <g transform={`translate(${containerWidth - margins.right + 2}, ${hoverCoords.y - 10})`}>
-                <rect width="58" height="20" fill="#2563eb" rx="4" />
-                <text x="29" y="14" fill="#ffffff" fontSize="10" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+                <rect width="58" height="20" fill="var(--accent-primary)" rx="4" />
+                <text x="29" y="14" fill="var(--accent-contrast)" fontSize="10" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
                   ${((hoveredPoint.estimatedPrice || hoveredPoint.close) ?? 0).toFixed(2)}
                 </text>
               </g>
@@ -1792,7 +1792,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
               {/* Snapped Volume Badge on Volume Y-Axis */}
               {indicators.volume && hoveredPoint.volume !== undefined && !hoveredPoint.isForecast && (
                 <g transform={`translate(${containerWidth - margins.right + 2}, ${volScale(hoveredPoint.volume) - 9})`}>
-                  <rect width="60" height="18" fill="#0891b2" rx="4" />
+                  <rect width="60" height="18" fill="var(--accent-ai)" rx="4" />
                   <text x="30" y="13" fill="#ffffff" fontSize="9" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
                     {formatVolume(hoveredPoint.volume)}
                   </text>
@@ -1801,8 +1801,8 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
 
               {/* Snapped Date Badge on X-Axis */}
               <g transform={`translate(${hoverCoords.x - 42}, ${mainChartHeight - margins.bottom + 4})`}>
-                <rect width="84" height="18" fill="#1e293b" stroke="#334155" rx="4" />
-                <text x="42" y="13" fill="#cbd5e1" fontSize="10" fontFamily="monospace" textAnchor="middle">
+                <rect width="84" height="18" fill="var(--bg-card)" stroke="var(--border-strong)" rx="4" />
+                <text x="42" y="13" fill="var(--text-primary)" fontSize="10" fontFamily="monospace" textAnchor="middle">
                   {hoveredPoint.timestamp}
                 </text>
               </g>
@@ -1875,7 +1875,7 @@ export const D3InteractiveStockChart = forwardRef<ChartExportHandle, D3ChartProp
                 </div>
                 <button
                   onClick={() => setChartExplanation(null)}
-                  className="text-neutral-400 hover:text-white text-xs px-2 py-0.5 rounded bg-neutral-800"
+                  className="text-neutral-400 hover:text-ink text-xs px-2 py-0.5 rounded bg-neutral-800"
                 >
                   Dismiss
                 </button>

@@ -198,7 +198,7 @@ export const DividendYieldModule: React.FC = () => {
   // Visual helper colors
   const cardBg = isDayTrader ? 'bg-white border-slate-200 shadow-sm' : 'bg-neutral-900 border-neutral-800 shadow-xl';
   const textMuted = isDayTrader ? 'text-slate-500' : 'text-neutral-400';
-  const textBold = isDayTrader ? 'text-slate-900' : 'text-white';
+  const textBold = isDayTrader ? 'text-slate-900' : 'text-ink';
   const subCardBg = isDayTrader ? 'bg-slate-50 border-slate-200' : 'bg-neutral-950/80 border-neutral-800/80';
   const tableHeaderBg = isDayTrader ? 'bg-slate-100 text-slate-700' : 'bg-neutral-800/70 text-neutral-300';
   const tableRowHover = isDayTrader ? 'hover:bg-slate-50' : 'hover:bg-neutral-800/50';
@@ -611,17 +611,18 @@ export const DividendYieldModule: React.FC = () => {
                     <YAxis
                       yAxisId="right"
                       orientation="right"
-                      stroke="#06b6d4"
+                      stroke="#14B8A6"
                       tick={{ fontSize: 11 }}
                       tickFormatter={(val) => `${val}%`}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: isDayTrader ? '#ffffff' : '#171717',
-                        borderColor: isDayTrader ? '#cbd5e1' : '#404040',
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: 'var(--border-color)',
+                        color: 'var(--text-primary)',
                         borderRadius: '0.75rem',
                         fontSize: '12px',
-                        boxShadow: '0 10px 15px -3px rgba(0,0,0,0.4)',
+                        boxShadow: '0 10px 15px -3px rgba(0,0,0,0.25)',
                       }}
                       formatter={(value: any, name: string) => {
                         if (name === 'Dividend Payout ($/sh)') return [`$${Number(value).toFixed(2)}`, name];
@@ -634,13 +635,13 @@ export const DividendYieldModule: React.FC = () => {
                       yAxisId="left"
                       dataKey="totalPayout"
                       name="Dividend Payout ($/sh)"
-                      fill="#3b82f6"
+                      fill="#D4A853"
                       radius={[6, 6, 0, 0]}
                     >
                       {currentAssetDividend.annualHistory.map((entry, index) => (
                         <Cell
                           key={`cell-${index}`}
-                          fill={index === currentAssetDividend.annualHistory.length - 1 ? '#10b981' : '#3b82f6'}
+                          fill={index === currentAssetDividend.annualHistory.length - 1 ? '#10b981' : '#D4A853'}
                         />
                       ))}
                     </Bar>
@@ -649,9 +650,9 @@ export const DividendYieldModule: React.FC = () => {
                       type="monotone"
                       dataKey="yoyGrowthPercent"
                       name="YoY Growth (%)"
-                      stroke="#06b6d4"
+                      stroke="#14B8A6"
                       strokeWidth={2.5}
-                      dot={{ r: 4, fill: '#06b6d4' }}
+                      dot={{ r: 4, fill: '#14B8A6' }}
                     />
                   </ComposedChart>
                 ) : chartVisual === 'yield_vs_price' ? (
@@ -698,9 +699,9 @@ export const DividendYieldModule: React.FC = () => {
                       type="monotone"
                       dataKey="averageStockPrice"
                       name="Average Price"
-                      fill="#3b82f6"
-                      fillOpacity={0.15}
-                      stroke="#3b82f6"
+                      fill="#D4A853"
+                      fillOpacity={0.16}
+                      stroke="#D4A853"
                       strokeWidth={2}
                     />
                     <Line
@@ -718,21 +719,22 @@ export const DividendYieldModule: React.FC = () => {
                     data={currentAssetDividend.quarterlyHistory}
                     margin={{ top: 10, right: 20, left: 0, bottom: 5 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke={isDayTrader ? '#e2e8f0' : '#262626'} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
                     <XAxis
                       dataKey="period"
-                      stroke={isDayTrader ? '#64748b' : '#737373'}
+                      stroke="var(--text-muted)"
                       tick={{ fontSize: 10 }}
                     />
                     <YAxis
-                      stroke={isDayTrader ? '#64748b' : '#737373'}
+                      stroke="var(--text-muted)"
                       tick={{ fontSize: 11 }}
                       tickFormatter={(val) => `$${val}`}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: isDayTrader ? '#ffffff' : '#171717',
-                        borderColor: isDayTrader ? '#cbd5e1' : '#404040',
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: 'var(--border-color)',
+                        color: 'var(--text-primary)',
                         borderRadius: '0.75rem',
                         fontSize: '12px',
                       }}
@@ -741,13 +743,13 @@ export const DividendYieldModule: React.FC = () => {
                     <Bar
                       dataKey="amount"
                       name="Quarterly Distribution ($)"
-                      fill="#8b5cf6"
+                      fill="#14B8A6"
                       radius={[6, 6, 0, 0]}
                     >
                       {currentAssetDividend.quarterlyHistory.map((entry, index) => (
                         <Cell
                           key={`qcell-${index}`}
-                          fill={index >= currentAssetDividend.quarterlyHistory.length - 2 ? '#10b981' : '#8b5cf6'}
+                          fill={index >= currentAssetDividend.quarterlyHistory.length - 2 ? '#10b981' : '#14B8A6'}
                         />
                       ))}
                     </Bar>
@@ -1004,30 +1006,31 @@ export const DividendYieldModule: React.FC = () => {
               >
                 <defs>
                   <linearGradient id="dripGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#D4A853" stopOpacity={0.38} />
+                    <stop offset="95%" stopColor="#D4A853" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="noDripGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#14B8A6" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDayTrader ? '#e2e8f0' : '#262626'} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
                 <XAxis
                   dataKey="year"
-                  stroke={isDayTrader ? '#64748b' : '#737373'}
+                  stroke="var(--text-muted)"
                   tick={{ fontSize: 11 }}
                   tickFormatter={(val) => `Yr ${val}`}
                 />
                 <YAxis
-                  stroke={isDayTrader ? '#64748b' : '#737373'}
+                  stroke="var(--text-muted)"
                   tick={{ fontSize: 11 }}
                   tickFormatter={(val) => `$${(val / 1000).toFixed(0)}k`}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDayTrader ? '#ffffff' : '#171717',
-                    borderColor: isDayTrader ? '#cbd5e1' : '#404040',
+                    backgroundColor: 'var(--bg-card)',
+                    borderColor: 'var(--border-color)',
+                    color: 'var(--text-primary)',
                     borderRadius: '0.75rem',
                     fontSize: '12px',
                   }}
@@ -1041,7 +1044,7 @@ export const DividendYieldModule: React.FC = () => {
                   type="monotone"
                   dataKey="portfolioValueWithDrip"
                   name="With Reinvested Dividends (DRIP)"
-                  stroke="#8b5cf6"
+                  stroke="#D4A853"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#dripGradient)"
@@ -1050,7 +1053,7 @@ export const DividendYieldModule: React.FC = () => {
                   type="monotone"
                   dataKey="portfolioValueWithoutDrip"
                   name="Dividends Taken as Cash (No DRIP)"
-                  stroke="#3b82f6"
+                  stroke="#14B8A6"
                   strokeWidth={2}
                   strokeDasharray="4 4"
                   fillOpacity={1}
@@ -1077,7 +1080,7 @@ export const DividendYieldModule: React.FC = () => {
                 </span>
                 <p className="text-xs text-neutral-300 mt-1">
                   At Year {dripYears}, DRIP generates an estimated{' '}
-                  <strong className="text-white font-mono">
+                  <strong className="text-ink font-mono">
                     $
                     {(
                       dripSimulationPoints[dripSimulationPoints.length - 1].portfolioValueWithDrip -
@@ -1161,7 +1164,7 @@ export const DividendYieldModule: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setSelectedSymbol(asset.symbol)}
-                          className="font-mono font-bold text-white hover:text-blue-400 text-sm flex items-center gap-1"
+                          className="font-mono font-bold text-ink hover:text-blue-400 text-sm flex items-center gap-1"
                         >
                           <span>{asset.symbol}</span>
                           {isCurrent && (
@@ -1208,7 +1211,7 @@ export const DividendYieldModule: React.FC = () => {
                     {/* Shares Held */}
                     <td className="py-3 px-3 text-right font-mono">
                       {asset.sharesHeld && asset.sharesHeld > 0 ? (
-                        <span className="text-white font-bold">{asset.sharesHeld}</span>
+                        <span className="text-ink font-bold">{asset.sharesHeld}</span>
                       ) : (
                         <span className={`${textMuted}`}>—</span>
                       )}
@@ -1254,7 +1257,7 @@ export const DividendYieldModule: React.FC = () => {
                           setSelectedSymbol(asset.symbol);
                           setActiveTab('asset');
                         }}
-                        className="px-2.5 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-xs transition-colors inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-ink text-xs transition-colors inline-flex items-center gap-1"
                       >
                         <span>Analyze</span>
                         <ChevronRight className="w-3 h-3" />

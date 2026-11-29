@@ -69,7 +69,7 @@ export const TechnicalAnalysisStudio: React.FC = () => {
             <Activity className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-white">Technical Analysis Studio</h1>
+            <h1 className="text-2xl font-black text-ink">Technical Analysis Studio</h1>
             <p className="text-xs sm:text-sm text-neutral-400 mt-1">
               Multi-timeframe technical oscillators, moving average matrices, and momentum confluence for{' '}
               <span className="text-blue-400 font-mono font-bold">{selectedStock.symbol}</span>.
@@ -105,7 +105,7 @@ export const TechnicalAnalysisStudio: React.FC = () => {
             Relative Strength Index (RSI)
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white font-mono">{(rsi ?? 0).toFixed(1)}</span>
+            <span className="text-3xl font-black text-ink font-mono">{(rsi ?? 0).toFixed(1)}</span>
             <span className="text-xs font-semibold text-emerald-400">({rsiStatus})</span>
           </div>
           <div className="w-full h-2 bg-neutral-950 rounded-full overflow-hidden border border-neutral-800 relative">
@@ -134,7 +134,7 @@ export const TechnicalAnalysisStudio: React.FC = () => {
 
       {/* Indicator Detailed Table */}
       <motion.div variants={cardEntrance} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+        <h2 className="text-sm font-bold text-ink uppercase tracking-wider">
           Indicator Signal Matrix
         </h2>
 
@@ -154,7 +154,7 @@ export const TechnicalAnalysisStudio: React.FC = () => {
                 const isBear = item.signal === 'BEARISH';
                 return (
                   <tr key={idx} className="hover:bg-neutral-800/40 transition-colors">
-                    <td className="p-3 font-sans font-semibold text-white">{item.name}</td>
+                    <td className="p-3 font-sans font-semibold text-ink">{item.name}</td>
                     <td className="p-3 text-neutral-200">{item.value}</td>
                     <td className="p-3 font-sans">
                       <span

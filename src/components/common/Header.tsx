@@ -104,12 +104,12 @@ export const Header: React.FC = () => {
   return (
     <>
       <MarketLiveStatusBar />
-      <header className="sticky top-0 z-40 bg-[#090b10]/95 backdrop-blur-md border-b border-[#1c202d] text-neutral-100 transition-colors duration-200">
+      <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md border-b border-hairline text-neutral-100 transition-colors duration-200">
         {/* Real-time Top Ticker Ribbon */}
-        <div className="bg-[#0e1017] border-b border-[#181c27] px-4 py-1 text-[11px] font-mono text-neutral-400 overflow-x-auto scrollbar-none flex items-center justify-between gap-4">
+        <div className="bg-inset border-b border-hairline px-4 py-1 text-[11px] font-mono text-neutral-400 overflow-x-auto scrollbar-none flex items-center justify-between gap-4">
           <div className="flex items-center gap-5 whitespace-nowrap overflow-x-auto scrollbar-none py-0.5">
             {/* Live SSE status indicator */}
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#141823] border border-[#202535]">
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-inset border border-hairline">
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
                   sseStatus === 'connected'
@@ -133,7 +133,7 @@ export const Header: React.FC = () => {
               return (
                 <div
                   key={q.symbol}
-                  className="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors"
+                  className="flex items-center gap-1.5 cursor-pointer hover:text-ink transition-colors"
                   onClick={() => {
                     setSelectedSymbol(q.symbol);
                     setActivePage('predictor');
@@ -176,7 +176,7 @@ export const Header: React.FC = () => {
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-black text-sm tracking-wider text-white">NEXORA</span>
+                  <span className="font-black text-sm tracking-wider text-ink">NEXORA</span>
                   <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">
                     TERMINAL
                   </span>
@@ -193,8 +193,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('dashboard')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all relative ${
                   activePage === 'dashboard'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 Dashboard
@@ -204,8 +204,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('market')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activePage === 'market'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 Markets
@@ -216,8 +216,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('options')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                   activePage === 'options'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 <span>Options F&O</span>
@@ -231,8 +231,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('futures')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activePage === 'futures'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 Futures
@@ -243,8 +243,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('screener')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activePage === 'screener'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 Screener
@@ -254,8 +254,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('watchlist')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                   activePage === 'watchlist'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 <span>Watchlist</span>
@@ -270,8 +270,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('portfolio')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activePage === 'portfolio'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 Portfolio
@@ -281,8 +281,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('alerts')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                   activePage === 'alerts'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 <span>Alerts</span>
@@ -295,8 +295,8 @@ export const Header: React.FC = () => {
                 onClick={() => setActivePage('reports')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activePage === 'reports' || activePage === 'news'
-                    ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                    ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                 }`}
               >
                 News
@@ -308,8 +308,8 @@ export const Header: React.FC = () => {
                   onClick={() => setAnalyticsMenuOpen(!analyticsMenuOpen)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
                     isAnalyticsActive
-                      ? 'bg-[#181c2a] text-blue-400 border border-blue-500/30'
-                      : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#131622]'
+                      ? 'bg-elevated text-blue-400 border border-blue-500/30'
+                      : 'text-neutral-400 hover:text-neutral-200 hover:bg-surface'
                   }`}
                 >
                   <span>Analytics</span>
@@ -317,13 +317,13 @@ export const Header: React.FC = () => {
                 </button>
 
                 {analyticsMenuOpen && (
-                  <div className="absolute left-0 mt-1.5 w-44 bg-[#121520] border border-[#242838] rounded-xl shadow-2xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                  <div className="absolute left-0 mt-1.5 w-44 bg-surface border border-hairline rounded-xl shadow-2xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                     <button
                       onClick={() => {
                         setActivePage('technicals');
                         setAnalyticsMenuOpen(false);
                       }}
-                      className="w-full px-3 py-2 text-left text-xs text-neutral-300 hover:text-white hover:bg-[#181c2b] flex items-center gap-2"
+                      className="w-full px-3 py-2 text-left text-xs text-neutral-300 hover:text-ink hover:bg-elevated flex items-center gap-2"
                     >
                       <BarChart3 className="w-3.5 h-3.5 text-blue-400" />
                       <span>Technical Studio</span>
@@ -333,7 +333,7 @@ export const Header: React.FC = () => {
                         setActivePage('models');
                         setAnalyticsMenuOpen(false);
                       }}
-                      className="w-full px-3 py-2 text-left text-xs text-neutral-300 hover:text-white hover:bg-[#181c2b] flex items-center gap-2"
+                      className="w-full px-3 py-2 text-left text-xs text-neutral-300 hover:text-ink hover:bg-elevated flex items-center gap-2"
                     >
                       <Cpu className="w-3.5 h-3.5 text-indigo-400" />
                       <span>Model Lab (ML)</span>
@@ -343,7 +343,7 @@ export const Header: React.FC = () => {
                         setActivePage('backtest');
                         setAnalyticsMenuOpen(false);
                       }}
-                      className="w-full px-3 py-2 text-left text-xs text-neutral-300 hover:text-white hover:bg-[#181c2b] flex items-center gap-2"
+                      className="w-full px-3 py-2 text-left text-xs text-neutral-300 hover:text-ink hover:bg-elevated flex items-center gap-2"
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
                       <span>Backtesting</span>
@@ -353,7 +353,7 @@ export const Header: React.FC = () => {
                         setActivePage('compare');
                         setAnalyticsMenuOpen(false);
                       }}
-                      className="w-full px-3 py-2 text-left text-xs text-neutral-300 hover:text-white hover:bg-[#181c2b] flex items-center gap-2"
+                      className="w-full px-3 py-2 text-left text-xs text-neutral-300 hover:text-ink hover:bg-elevated flex items-center gap-2"
                     >
                       <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
                       <span>Stock Comparison</span>
@@ -369,7 +369,7 @@ export const Header: React.FC = () => {
             {/* Global Search Button with Ctrl+K shortcut */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#131622] hover:bg-[#171b29] border border-[#232738] text-neutral-400 hover:text-neutral-200 transition-colors text-xs"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface hover:bg-elevated border border-hairline text-neutral-400 hover:text-neutral-200 transition-colors text-xs"
               title="Global Search (Ctrl + K / ⌘ + K)"
             >
               <Search className="w-3.5 h-3.5 text-neutral-400" />
@@ -383,7 +383,7 @@ export const Header: React.FC = () => {
             <div className="relative" ref={notificationsRef}>
               <button
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
-                className="p-2 rounded-xl bg-[#131622] hover:bg-[#171b29] border border-[#232738] text-neutral-400 hover:text-white transition-colors relative"
+                className="p-2 rounded-xl bg-surface hover:bg-elevated border border-hairline text-neutral-400 hover:text-ink transition-colors relative"
                 title="Notifications"
               >
                 <Bell className="w-4 h-4" />
@@ -401,7 +401,7 @@ export const Header: React.FC = () => {
             {/* Settings & Profile Trigger */}
             <button
               onClick={() => setSettingsOpen(true)}
-              className="p-2 rounded-xl bg-[#131622] hover:bg-[#171b29] border border-[#232738] text-neutral-400 hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-surface hover:bg-elevated border border-hairline text-neutral-400 hover:text-ink transition-colors"
               title="Terminal Settings & Profile"
             >
               <Settings className="w-4 h-4" />
@@ -414,7 +414,7 @@ export const Header: React.FC = () => {
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       {/* Mobile Dedicated Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0c0e15]/95 backdrop-blur-md border-t border-[#1e2332] px-2 py-1.5 flex items-center justify-around">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-sidebar/95 backdrop-blur-md border-t border-hairline px-2 py-1.5 flex items-center justify-around">
         <button
           onClick={() => setActivePage('dashboard')}
           className={`flex flex-col items-center gap-1 p-2 rounded-xl text-[10px] font-semibold transition-colors ${

@@ -1,68 +1,60 @@
 /**
  * NEXORA AI Centralized Design System Tokens
- * Defines consistent surfaces, borders, typography, status colors, and micro-transitions.
+ * Sovereign Obsidian & Champagne Gold Institutional Palette
  */
 
 export const tokens = {
   colors: {
-    // Deep obsidian & charcoal surfaces
+    // Primary warm obsidian canvas & graphite surfaces
     background: {
-      primary: '#07090E',
-      secondary: '#0B0F17',
-      surface: '#10141E',
-      surfaceElevated: '#151B28',
-      surfaceHover: '#1B2232',
-      surfaceActive: '#222B3F',
-      glass: 'rgba(16, 20, 30, 0.72)',
-      glassElevated: 'rgba(21, 27, 40, 0.85)',
+      primary: '#0B0C0B',
+      secondary: '#101211',
+      surface: '#151816',
+      surfaceElevated: '#1D211E',
+      surfaceHover: '#232825',
+      surfaceActive: '#2C332E',
     },
-    // Borders & dividers
+    // Hairline borders & dividers
     border: {
-      subtle: 'rgba(255, 255, 255, 0.05)',
-      default: 'rgba(255, 255, 255, 0.09)',
-      strong: 'rgba(255, 255, 255, 0.16)',
-      focus: '#3B82F6',
-      accentGlow: 'rgba(59, 130, 246, 0.25)',
-      aiGlow: 'rgba(139, 92, 246, 0.25)',
+      subtle: 'rgba(244, 243, 238, 0.06)',
+      default: '#262C28',
+      strong: '#37403B',
+      focus: '#D4A853',
     },
-    // Typography
+    // Warm alabaster typography
     text: {
-      primary: '#F8FAFC',
-      secondary: '#94A3B8',
-      tertiary: '#64748B',
-      disabled: '#475569',
-      inverse: '#07090E',
+      primary: '#F4F3EE',
+      secondary: '#A6ACA6',
+      tertiary: '#767E78',
+      disabled: '#525954',
+      inverse: '#0B0C0B',
     },
-    // Semantics & Status (Financial)
+    // Semantics & Status
     status: {
       positive: '#10B981', // Emerald 500
-      positiveBg: 'rgba(16, 185, 129, 0.10)',
-      positiveBorder: 'rgba(16, 185, 129, 0.24)',
-      
+      positiveBg: 'rgba(16, 185, 129, 0.12)',
+      positiveBorder: 'rgba(16, 185, 129, 0.28)',
+
       negative: '#F43F5E', // Rose 500
-      negativeBg: 'rgba(244, 63, 94, 0.10)',
-      negativeBorder: 'rgba(244, 63, 94, 0.24)',
-      
-      interactive: '#3B82F6', // Blue 500
-      interactiveHover: '#2563EB',
-      interactiveBg: 'rgba(59, 130, 246, 0.12)',
-      interactiveBorder: 'rgba(59, 130, 246, 0.26)',
+      negativeBg: 'rgba(244, 63, 94, 0.12)',
+      negativeBorder: 'rgba(244, 63, 94, 0.28)',
 
-      ai: '#8B5CF6', // Violet 500
-      aiBg: 'rgba(139, 92, 246, 0.12)',
-      aiBorder: 'rgba(139, 92, 246, 0.28)',
+      interactive: '#D4A853', // Burnished Champagne Gold
+      interactiveHover: '#E3BC6C',
+      interactiveBg: 'rgba(212, 168, 83, 0.12)',
+      interactiveBorder: 'rgba(212, 168, 83, 0.30)',
 
-      cyan: '#06B6D4',
-      cyanBg: 'rgba(6, 182, 212, 0.12)',
-      cyanBorder: 'rgba(6, 182, 212, 0.28)',
-      
+      ai: '#14B8A6', // Precision Jade-Teal
+      aiBg: 'rgba(20, 184, 166, 0.12)',
+      aiBorder: 'rgba(20, 184, 166, 0.30)',
+
       warning: '#F59E0B', // Amber 500
       warningBg: 'rgba(245, 158, 11, 0.12)',
       warningBorder: 'rgba(245, 158, 11, 0.28)',
-      
-      neutral: '#64748B',
-      neutralBg: 'rgba(100, 116, 139, 0.10)',
-      neutralBorder: 'rgba(100, 116, 139, 0.20)',
+
+      neutral: '#767E78',
+      neutralBg: 'rgba(118, 126, 120, 0.12)',
+      neutralBorder: 'rgba(118, 126, 120, 0.24)',
     },
   },
   radius: {
@@ -71,18 +63,17 @@ export const tokens = {
     md: '8px',
     lg: '12px',
     xl: '16px',
-    '2xl': '20px',
     full: '9999px',
   },
   typography: {
-    fontMono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-    fontSans: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    fontMono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+    fontDisplay: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif',
+    fontSans: '"DM Sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif',
   },
   transitions: {
-    micro: 'all 0.12s cubic-bezier(0.16, 1, 0.3, 1)',
-    fast: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
-    normal: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-    smooth: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+    fast: 'all 0.15s cubic-bezier(0.16, 1, 0.3, 1)',
+    normal: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+    smooth: 'all 0.32s cubic-bezier(0.16, 1, 0.3, 1)',
   },
 } as const;
 

@@ -298,7 +298,7 @@ export const PortfolioSimulator: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                  <h2 className="text-lg sm:text-xl font-black text-ink tracking-tight">
                     Portfolio Simulation & Paper Trading
                   </h2>
                   <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-1">
@@ -369,7 +369,7 @@ export const PortfolioSimulator: React.FC = () => {
                         resetPaperPortfolio(amt);
                         setIsResetConfirmOpen(false);
                       }}
-                      className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-200 hover:bg-neutral-800 hover:text-white flex items-center justify-between"
+                      className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-200 hover:bg-neutral-800 hover:text-ink flex items-center justify-between"
                     >
                       <span>${(amt / 1000).toFixed(0)}k Starting Cash</span>
                       <ArrowUpRight className="w-3 h-3 text-neutral-500" />
@@ -407,7 +407,7 @@ export const PortfolioSimulator: React.FC = () => {
             <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">
               Total Net Equity
             </span>
-            <div className="text-xl sm:text-2xl font-black font-mono text-white mt-1">
+            <div className="text-xl sm:text-2xl font-black font-mono text-ink mt-1">
               ${(positionsValuation?.totalPortfolioEquity ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[11px]">
@@ -581,7 +581,7 @@ export const PortfolioSimulator: React.FC = () => {
             {positionsValuation.detailedPositions.length === 0 ? (
               <div className="text-center py-12 px-4 rounded-xl border border-dashed border-neutral-800 bg-neutral-950/40">
                 <Briefcase className="w-10 h-10 text-neutral-600 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-white">No Open Paper Positions</h3>
+                <h3 className="text-base font-bold text-ink">No Open Paper Positions</h3>
                 <p className="text-xs text-neutral-400 max-w-md mx-auto mt-1">
                   You have no active holdings in your simulated portfolio. Test your strategy by placing a paper trade using real-time prices.
                 </p>
@@ -607,7 +607,7 @@ export const PortfolioSimulator: React.FC = () => {
                         onClick={() => setPositionsViewMode('table')}
                         className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
                           positionsViewMode === 'table'
-                            ? 'bg-neutral-800 text-white shadow-sm font-bold'
+                            ? 'bg-neutral-800 text-ink shadow-sm font-bold'
                             : 'text-neutral-400 hover:text-neutral-200'
                         }`}
                       >
@@ -667,7 +667,7 @@ export const PortfolioSimulator: React.FC = () => {
                               <button
                                 onClick={() => setSelectedSymbol(pos.symbol)}
                                 title="Inspect in main interactive chart"
-                                className="font-bold text-white hover:text-blue-400 flex items-center gap-1 transition-colors"
+                                className="font-bold text-ink hover:text-blue-400 flex items-center gap-1 transition-colors"
                               >
                                 {pos.symbol}
                                 <ExternalLink className="w-2.5 h-2.5 opacity-50 group-hover:opacity-100" />
@@ -706,7 +706,7 @@ export const PortfolioSimulator: React.FC = () => {
                                     ? 'text-emerald-400'
                                     : pos.tickDirection === 'down'
                                     ? 'text-rose-400'
-                                    : 'text-white'
+                                    : 'text-ink'
                                 }`}
                               >
                                 ${(pos.currentPrice ?? 0).toFixed(2)}
@@ -723,7 +723,7 @@ export const PortfolioSimulator: React.FC = () => {
                           </td>
 
                           {/* Current Value */}
-                          <td className="py-3 text-right font-bold text-white">
+                          <td className="py-3 text-right font-bold text-ink">
                             ${(pos.currentValue ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
 
@@ -741,8 +741,8 @@ export const PortfolioSimulator: React.FC = () => {
                           <td className="py-3 text-center font-sans">
                             {editingPosId === pos.id ? (
                               <div className="flex flex-col gap-1 p-2 bg-neutral-950 border border-neutral-750 rounded-lg min-w-[130px]">
-                                <div className="text-[10px] text-neutral-400">SL: $<input type="number" step="0.5" value={editSl} onChange={(e) => setEditSl(e.target.value)} className="w-14 bg-neutral-800 text-white rounded px-1" /></div>
-                                <div className="text-[10px] text-neutral-400">TP: $<input type="number" step="0.5" value={editTp} onChange={(e) => setEditTp(e.target.value)} className="w-14 bg-neutral-800 text-white rounded px-1" /></div>
+                                <div className="text-[10px] text-neutral-400">SL: $<input type="number" step="0.5" value={editSl} onChange={(e) => setEditSl(e.target.value)} className="w-14 bg-neutral-800 text-ink rounded px-1" /></div>
+                                <div className="text-[10px] text-neutral-400">TP: $<input type="number" step="0.5" value={editTp} onChange={(e) => setEditTp(e.target.value)} className="w-14 bg-neutral-800 text-ink rounded px-1" /></div>
                                 <div className="flex gap-1 justify-center mt-1">
                                   <button onClick={() => { updatePositionBrackets(pos.id, editSl ? parseFloat(editSl) : undefined, editTp ? parseFloat(editTp) : undefined); setEditingPosId(null); }} className="px-1.5 py-0.5 rounded text-[9px] bg-blue-600 text-white">Save</button>
                                   <button onClick={() => setEditingPosId(null)} className="px-1.5 py-0.5 rounded text-[9px] bg-neutral-800 text-neutral-400">Cancel</button>
@@ -770,7 +770,7 @@ export const PortfolioSimulator: React.FC = () => {
                                   setEditTp(pos.takeProfitPrice ? pos.takeProfitPrice.toString() : '');
                                 }}
                                 title="Adjust Stop Loss / Take Profit"
-                                className="p-1 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+                                className="p-1 rounded hover:bg-neutral-800 text-neutral-400 hover:text-ink transition-colors"
                               >
                                 <Sliders className="w-3.5 h-3.5" />
                               </button>
@@ -838,12 +838,12 @@ export const PortfolioSimulator: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-amber-400" />
-                <h3 className="font-bold text-white text-sm uppercase tracking-wider">
+                <h3 className="font-bold text-ink text-sm uppercase tracking-wider">
                   Paper Order Placement Ticket
                 </h3>
               </div>
               <span className="text-xs text-neutral-400 font-mono">
-                Buying Power: <strong className="text-white">${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+                Buying Power: <strong className="text-ink">${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
               </span>
             </div>
 
@@ -882,7 +882,7 @@ export const PortfolioSimulator: React.FC = () => {
                     value={orderSymbol}
                     onChange={(e) => handleSelectSymbol(e.target.value.toUpperCase())}
                     placeholder="e.g. NVDA, AAPL, TSLA"
-                    className="w-full px-3 py-2 bg-neutral-900 border border-neutral-750 rounded-xl text-white font-mono font-bold uppercase text-sm focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-900 border border-neutral-750 rounded-xl text-ink font-mono font-bold uppercase text-sm focus:outline-none focus:border-blue-500"
                     required
                   />
                 </div>
@@ -892,7 +892,7 @@ export const PortfolioSimulator: React.FC = () => {
                     Current Live Market Price
                   </label>
                   <div className="px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl font-mono text-sm flex items-center justify-between">
-                    <span className="font-bold text-white">${currentLivePrice.toFixed(2)}</span>
+                    <span className="font-bold text-ink">${currentLivePrice.toFixed(2)}</span>
                     <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-sans">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                       Live Stream
@@ -984,7 +984,7 @@ export const PortfolioSimulator: React.FC = () => {
                     min="0.1"
                     value={limitPrice}
                     onChange={(e) => setLimitPrice(e.target.value)}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-750 rounded-lg text-white font-mono text-sm focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-750 rounded-lg text-ink font-mono text-sm focus:outline-none focus:border-blue-500"
                     placeholder={currentLivePrice.toFixed(2)}
                     required
                   />
@@ -1021,7 +1021,7 @@ export const PortfolioSimulator: React.FC = () => {
                     step="1"
                     value={orderShares}
                     onChange={(e) => setOrderShares(e.target.value)}
-                    className="col-span-2 px-3 py-2 bg-neutral-900 border border-neutral-750 rounded-xl text-white font-mono font-bold text-sm focus:outline-none focus:border-blue-500"
+                    className="col-span-2 px-3 py-2 bg-neutral-900 border border-neutral-750 rounded-xl text-ink font-mono font-bold text-sm focus:outline-none focus:border-blue-500"
                     required
                   />
                   <div className="px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-right font-mono text-xs text-neutral-400 flex items-center justify-end">
@@ -1039,7 +1039,7 @@ export const PortfolioSimulator: React.FC = () => {
                 <select
                   value={strategyTag}
                   onChange={(e) => setStrategyTag(e.target.value as StrategyTag)}
-                  className="w-full px-3 py-2 bg-neutral-900 border border-neutral-750 rounded-xl text-white text-xs focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-neutral-900 border border-neutral-750 rounded-xl text-ink text-xs focus:outline-none focus:border-blue-500"
                 >
                   {STRATEGY_OPTIONS.map((opt) => (
                     <option key={opt.tag} value={opt.tag}>
@@ -1054,7 +1054,7 @@ export const PortfolioSimulator: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-emerald-400" />
-                    <span className="text-xs font-bold text-white">Risk Bracket Orders (SL / TP)</span>
+                    <span className="text-xs font-bold text-ink">Risk Bracket Orders (SL / TP)</span>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -1085,7 +1085,7 @@ export const PortfolioSimulator: React.FC = () => {
                         value={stopLossPrice}
                         onChange={(e) => setStopLossPrice(e.target.value)}
                         placeholder={(currentLivePrice * 0.95).toFixed(2)}
-                        className="w-full px-2.5 py-1.5 bg-neutral-950 border border-rose-500/30 rounded-lg text-white font-mono text-xs focus:outline-none"
+                        className="w-full px-2.5 py-1.5 bg-neutral-950 border border-rose-500/30 rounded-lg text-ink font-mono text-xs focus:outline-none"
                       />
                     </div>
 
@@ -1099,7 +1099,7 @@ export const PortfolioSimulator: React.FC = () => {
                         value={takeProfitPrice}
                         onChange={(e) => setTakeProfitPrice(e.target.value)}
                         placeholder={(currentLivePrice * 1.10).toFixed(2)}
-                        className="w-full px-2.5 py-1.5 bg-neutral-950 border border-emerald-500/30 rounded-lg text-white font-mono text-xs focus:outline-none"
+                        className="w-full px-2.5 py-1.5 bg-neutral-950 border border-emerald-500/30 rounded-lg text-ink font-mono text-xs focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1141,7 +1141,7 @@ export const PortfolioSimulator: React.FC = () => {
             {paperPortfolio.pendingOrders.length === 0 ? (
               <div className="text-center py-12 px-4 rounded-xl border border-dashed border-neutral-800 bg-neutral-950/40">
                 <Clock className="w-10 h-10 text-neutral-600 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-white">No Pending Limit Orders</h3>
+                <h3 className="text-base font-bold text-ink">No Pending Limit Orders</h3>
                 <p className="text-xs text-neutral-400 max-w-md mx-auto mt-1">
                   Limit orders are executed when actual live market price crosses your entry price. You currently have no pending orders.
                 </p>
@@ -1150,7 +1150,7 @@ export const PortfolioSimulator: React.FC = () => {
                     setOrderType('LIMIT');
                     setActiveTab('order');
                   }}
-                  className="mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-neutral-800 hover:bg-neutral-700 text-white inline-flex items-center gap-1.5"
+                  className="mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-neutral-800 hover:bg-neutral-700 text-ink inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Place a Limit Order</span>
@@ -1178,7 +1178,7 @@ export const PortfolioSimulator: React.FC = () => {
                         <tr key={order.id} className="hover:bg-neutral-800/30 transition-colors">
                           <td className="py-3 pl-2 font-sans">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-white">{order.symbol}</span>
+                              <span className="font-bold text-ink">{order.symbol}</span>
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                                   order.side === 'BUY'
@@ -1239,7 +1239,7 @@ export const PortfolioSimulator: React.FC = () => {
             {paperPortfolio.tradeHistory.length === 0 ? (
               <div className="text-center py-12 px-4 rounded-xl border border-dashed border-neutral-800 bg-neutral-950/40">
                 <CheckCircle2 className="w-10 h-10 text-neutral-600 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-white">No Trade History Yet</h3>
+                <h3 className="text-base font-bold text-ink">No Trade History Yet</h3>
                 <p className="text-xs text-neutral-400 max-w-md mx-auto mt-1">
                   Executed buys and sells will appear here with an institutional performance audit log.
                 </p>
@@ -1274,7 +1274,7 @@ export const PortfolioSimulator: React.FC = () => {
                           </td>
 
                           <td className="py-3 font-sans">
-                            <span className="font-bold text-white">{trade.symbol}</span>
+                            <span className="font-bold text-ink">{trade.symbol}</span>
                           </td>
 
                           <td className="py-3 text-center font-sans">
@@ -1297,7 +1297,7 @@ export const PortfolioSimulator: React.FC = () => {
                             ${(trade.price ?? 0).toFixed(2)}
                           </td>
 
-                          <td className="py-3 text-right font-bold text-white">
+                          <td className="py-3 text-right font-bold text-ink">
                             ${(trade.totalAmount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
 
@@ -1342,7 +1342,7 @@ export const PortfolioSimulator: React.FC = () => {
                 <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">
                   Closed Trades
                 </span>
-                <span className="text-xl font-mono font-bold text-white mt-1 block">
+                <span className="text-xl font-mono font-bold text-ink mt-1 block">
                   {strategyAnalytics.totalTrades}
                 </span>
               </div>
@@ -1379,7 +1379,7 @@ export const PortfolioSimulator: React.FC = () => {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-blue-400" />
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-ink uppercase tracking-wider">
                   Strategy Playbook Comparison Matrix
                 </h4>
               </div>
@@ -1411,7 +1411,7 @@ export const PortfolioSimulator: React.FC = () => {
                         const isPos = row.netPnl >= 0;
                         return (
                           <tr key={row.tag} className="hover:bg-neutral-800/30 transition-colors">
-                            <td className="py-3 pl-2 font-sans font-bold text-white flex items-center gap-2">
+                            <td className="py-3 pl-2 font-sans font-bold text-ink flex items-center gap-2">
                               <span>
                                 {STRATEGY_OPTIONS.find((s) => s.tag === row.tag)?.icon || '📌'}
                               </span>
@@ -1445,7 +1445,7 @@ export const PortfolioSimulator: React.FC = () => {
             <div className="pt-2">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
-                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                  <h4 className="text-sm font-bold text-ink flex items-center gap-2">
                     <PieChart className="w-4 h-4 text-emerald-400" />
                     <span>Active Capital Allocation & Performance Heatmap</span>
                   </h4>

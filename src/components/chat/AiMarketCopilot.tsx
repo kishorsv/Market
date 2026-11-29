@@ -91,27 +91,27 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
 
   return (
     <div
-      className="bg-[#11161E] border border-[#202833] rounded-xl flex flex-col h-[600px] shadow-2xl overflow-hidden ai-glow"
+      className="bg-surface border border-hairline rounded-xl flex flex-col h-[600px] shadow-2xl overflow-hidden ai-glow"
       id="ai-market-copilot"
     >
       {/* Copilot Header */}
-      <div className="p-4 border-b border-[#202833] flex items-center justify-between bg-[#0D1117]/80">
+      <div className="p-4 border-b border-hairline flex items-center justify-between bg-sidebar/80">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3B82F6]/20 via-[#6366F1]/20 to-[#8B5CF6]/20 border border-[#6366F1]/40 flex items-center justify-center text-[#8B5CF6]">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent/20 via-accent/20 to-ai/20 border border-accent/40 flex items-center justify-center text-ai">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gradient-to-r from-[#6366F1]/20 to-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/40">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gradient-to-r from-accent/20 to-ai/20 text-ai border border-ai/40">
                 ✦ AI INSIGHT
               </span>
-              <h2 className="text-sm font-bold text-[#F5F7FA]">ARTHA AI Market Copilot</h2>
+              <h2 className="text-sm font-bold text-ink">ARTHA AI Market Copilot</h2>
               <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20 font-mono">
                 Groq 1,000+ T/s
               </span>
             </div>
-            <p className="text-[11px] text-[#9AA4B2] mt-0.5">
-              Active Context: <strong className="text-[#F5F7FA] font-mono">{currentSymbol}</strong> <span className="text-[#667085]">({currentName})</span> • Grounded Quantitative Signals
+            <p className="text-[11px] text-ink-secondary mt-0.5">
+              Active Context: <strong className="text-ink font-mono">{currentSymbol}</strong> <span className="text-ink-muted">({currentName})</span> • Grounded Quantitative Signals
             </p>
           </div>
         </div>
@@ -119,7 +119,7 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
         <div className="flex items-center gap-2">
           <button
             onClick={() => setMessages([messages[0]])}
-            className="p-1.5 rounded-lg text-[#667085] hover:text-[#F5F7FA] hover:bg-[#161D27] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors cursor-pointer"
             title="Reset conversation"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -134,20 +134,20 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
           return (
             <div key={idx} className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
               {!isUser && (
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#3B82F6]/20 to-[#8B5CF6]/20 border border-[#6366F1]/40 flex items-center justify-center text-[#8B5CF6] shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-accent/20 to-ai/20 border border-accent/40 flex items-center justify-center text-ai shrink-0 mt-0.5">
                   <Bot className="w-3.5 h-3.5" />
                 </div>
               )}
               <div
                 className={`max-w-[85%] p-3.5 rounded-xl text-xs leading-relaxed ${
                   isUser
-                    ? 'bg-[#3B82F6] text-white rounded-br-none shadow-md'
-                    : 'bg-[#0D1117] text-[#F5F7FA] border border-[#202833] rounded-bl-none shadow-md'
+                    ? 'bg-accent text-accent-contrast rounded-br-none shadow-md'
+                    : 'bg-sidebar text-ink border border-hairline rounded-bl-none shadow-md'
                 }`}
               >
                 <div className="whitespace-pre-wrap">{m.content}</div>
                 {m.provider && (
-                  <div className="mt-2.5 pt-2 border-t border-[#202833] flex items-center justify-between text-[10px] text-[#667085] font-mono">
+                  <div className="mt-2.5 pt-2 border-t border-hairline flex items-center justify-between text-[10px] text-ink-muted font-mono">
                     <span>Engine: {m.provider}</span>
                     <span className="flex items-center gap-1 text-[#F59E0B]">
                       <ShieldCheck className="w-3 h-3" /> Grounded Analysis
@@ -156,7 +156,7 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
                 )}
               </div>
               {isUser && (
-                <div className="w-7 h-7 rounded-full bg-[#161D27] border border-[#202833] flex items-center justify-center text-[#9AA4B2] shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded-full bg-elevated border border-hairline flex items-center justify-center text-ink-secondary shrink-0 mt-0.5">
                   <User className="w-3.5 h-3.5" />
                 </div>
               )}
@@ -165,8 +165,8 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
         })}
 
         {loading && (
-          <div className="flex gap-3 items-center text-[#9AA4B2] text-xs">
-            <div className="w-7 h-7 rounded-full bg-[#6366F1]/20 border border-[#6366F1]/40 flex items-center justify-center text-[#8B5CF6] animate-pulse">
+          <div className="flex gap-3 items-center text-ink-secondary text-xs">
+            <div className="w-7 h-7 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center text-ai animate-pulse">
               <Sparkles className="w-3.5 h-3.5" />
             </div>
             <span className="animate-pulse">Synthesizing institutional technicals and option skew...</span>
@@ -175,7 +175,7 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
       </div>
 
       {/* Suggested Prompt Chips */}
-      <div className="px-4 py-2 bg-[#0D1117]/60 border-t border-[#202833] flex gap-2 overflow-x-auto scrollbar-none">
+      <div className="px-4 py-2 bg-sidebar/60 border-t border-hairline flex gap-2 overflow-x-auto scrollbar-none">
         {[
           `Analyze ${currentSymbol} technical momentum`,
           `What are key support & resistance zones?`,
@@ -185,7 +185,7 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
           <button
             key={i}
             onClick={() => handleSend(prompt)}
-            className="px-2.5 py-1 rounded-md bg-[#161D27] hover:bg-[#202833] border border-[#202833] hover:border-[#6366F1]/50 text-[#9AA4B2] hover:text-[#F5F7FA] text-[11px] whitespace-nowrap transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-md bg-elevated hover:bg-hairline border border-hairline hover:border-accent/50 text-ink-secondary hover:text-ink text-[11px] whitespace-nowrap transition-colors cursor-pointer"
           >
             {prompt}
           </button>
@@ -193,7 +193,7 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
       </div>
 
       {/* Input Area */}
-      <div className="p-3 border-t border-[#202833] bg-[#0D1117]">
+      <div className="p-3 border-t border-hairline bg-sidebar">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -207,18 +207,18 @@ I am your institutional market copilot powered by Groq LPU & Gemini. Ask me abou
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask ARTHA AI about technicals, Greeks, or market structure..."
-            className="flex-1 bg-[#11161E] border border-[#202833] rounded-lg px-3 py-2 text-xs text-[#F5F7FA] placeholder-[#667085] focus:outline-none focus:border-[#3B82F6] transition-colors"
+            className="flex-1 bg-surface border border-hairline rounded-lg px-3 py-2 text-xs text-ink placeholder-[#667085] focus:outline-none focus:border-accent transition-colors"
           />
           <button
             type="submit"
             id="ai-send-btn"
             disabled={!input.trim() || loading}
-            className="p-2 bg-gradient-to-r from-[#3B82F6] to-[#6366F1] hover:from-[#2563EB] hover:to-[#4F46E5] disabled:opacity-40 text-white rounded-lg text-xs font-bold transition-all shadow-md shadow-blue-600/20 cursor-pointer"
+            className="p-2 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent-strong disabled:opacity-40 text-white rounded-lg text-xs font-bold transition-all shadow-md shadow-blue-600/20 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
           </button>
         </form>
-        <div className="text-[10px] text-[#667085] text-center mt-1.5 font-sans">
+        <div className="text-[10px] text-ink-muted text-center mt-1.5 font-sans">
           Institutional intelligence only. Not SEBI registered investment advice or guaranteed return forecasts.
         </div>
       </div>

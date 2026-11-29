@@ -100,7 +100,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, variant = 'gr
 
           <div className="flex items-center justify-between pt-3 border-t border-neutral-800">
             <div className="flex items-baseline gap-2">
-              <span className="text-lg font-bold text-white">${product.salePrice.toFixed(2)}</span>
+              <span className="text-lg font-bold text-ink">${product.salePrice.toFixed(2)}</span>
               {product.basePrice > product.salePrice && (
                 <span className="text-xs text-neutral-500 line-through">${product.basePrice.toFixed(2)}</span>
               )}
@@ -220,7 +220,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, variant = 'gr
         {/* Price & Action */}
         <div className="pt-3 border-t border-neutral-800/80 flex items-center justify-between">
           <div>
-            <div className="text-base font-extrabold text-white tracking-tight">
+            <div className="text-base font-extrabold text-ink tracking-tight">
               ${product.salePrice.toFixed(2)}
             </div>
             {product.basePrice > product.salePrice && (

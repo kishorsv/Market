@@ -379,7 +379,7 @@ export const WatchlistPage: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-white">Monitored Watchlist & Alerts</h1>
+              <h1 className="text-2xl font-black text-ink">Monitored Watchlist & Alerts</h1>
               <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-xs font-semibold font-mono">
                 {stocks.length} Assets • {alerts.length} Thresholds
               </span>
@@ -601,44 +601,18 @@ export const WatchlistPage: React.FC = () => {
       {activeTab === 'securities' && (
         <>
           {stocks.length === 0 ? (
-            <div className="relative rounded-3xl bg-[#090D15]/90 border border-white/[0.08] p-12 text-center overflow-hidden shadow-2xl backdrop-blur-xl space-y-5 max-w-xl mx-auto my-8">
-              {/* Animated Radar Sweep Background */}
-              <div className="relative w-32 h-32 mx-auto flex items-center justify-center">
-                <div className="absolute inset-0 rounded-full border border-blue-500/20" />
-                <div className="absolute inset-3 rounded-full border border-blue-500/25" />
-                <div className="absolute inset-8 rounded-full border border-cyan-500/30" />
-                <div className="absolute inset-0 rounded-full border-t-2 border-r-2 border-cyan-400/60 animate-spin" style={{ animationDuration: '3s' }} />
-                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-lg shadow-blue-500/20">
-                  <Bookmark className="w-6 h-6 animate-pulse" />
-                </div>
-              </div>
-
-              <div className="space-y-1.5 relative z-10">
-                <div className="text-[10px] font-mono font-bold tracking-widest text-cyan-400 uppercase">
-                  RADAR SCANNING IDLE
-                </div>
-                <h3 className="text-xl font-black text-white tracking-tight">
-                  Your Market Radar is Waiting
-                </h3>
-                <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
-                  Track key equities, option chain strikes, and benchmark indices to receive automated alert notifications.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2 relative z-10">
-                <button
-                  onClick={() => setActivePage('market')}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
-                >
-                  Explore Markets
-                </button>
-                <button
-                  onClick={() => setIsSearchOpen(true)}
-                  className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border border-white/[0.08] text-xs font-semibold transition-all cursor-pointer"
-                >
-                  Search Securities (⌘K)
-                </button>
-              </div>
+            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-12 text-center text-neutral-400 space-y-3">
+              <Bookmark className="w-10 h-10 mx-auto text-neutral-600" />
+              <h3 className="text-base font-bold text-ink">Your Watchlist is Empty</h3>
+              <p className="text-xs text-neutral-400 max-w-sm mx-auto">
+                Search for any stock or explore the market directory to bookmark assets and set target alerts.
+              </p>
+              <button
+                onClick={() => setIsSearchOpen(true)}
+                className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md shadow-blue-500/20 inline-block"
+              >
+                Search Securities
+              </button>
             </div>
           ) : (
             <>
@@ -651,7 +625,7 @@ export const WatchlistPage: React.FC = () => {
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm font-black text-white">1-Click Watchlist Price Targets</h3>
+                        <h3 className="text-sm font-black text-ink">1-Click Watchlist Price Targets</h3>
                         <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold font-mono">
                           All {stocks.length} Monitored Stocks
                         </span>
@@ -803,7 +777,7 @@ export const WatchlistPage: React.FC = () => {
                           key={stock.symbol}
                           className="flex-shrink-0 px-2.5 py-1 rounded-lg bg-neutral-900 border border-neutral-800 text-[11px] font-mono flex items-center gap-1.5"
                         >
-                          <span className="font-bold text-white">{stock.symbol}</span>
+                          <span className="font-bold text-ink">{stock.symbol}</span>
                           <span className="text-neutral-500 text-[10px]">
                             ${(computed.currentPrice ?? 0).toFixed(2)}
                           </span>
@@ -831,33 +805,33 @@ export const WatchlistPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-[#11161E] border border-[#202833] rounded-xl p-5 shadow-xl space-y-4">
+              <div className="bg-surface border border-hairline rounded-xl p-5 shadow-xl space-y-4">
                 {/* Search, Filter and Actions Toolbar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#202833]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-hairline">
                   <div className="flex items-center gap-2 flex-1 max-w-md">
                     <div className="relative flex-1">
-                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#667085]" />
+                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
                       <input
                         type="text"
                         placeholder="Search symbol, company, or sector..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-[#0D1117] border border-[#202833] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#F5F7FA] placeholder-[#667085] focus:outline-none focus:border-[#3B82F6]"
+                        className="w-full bg-sidebar border border-hairline rounded-lg pl-8 pr-3 py-1.5 text-xs text-ink placeholder-[#667085] focus:outline-none focus:border-accent"
                       />
                     </div>
                   </div>
 
                   {/* Market Filter Chips */}
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[10px] uppercase font-bold text-[#667085] mr-1">Filter:</span>
+                    <span className="text-[10px] uppercase font-bold text-ink-muted mr-1">Filter:</span>
                     {(['ALL', 'GAINERS', 'LOSERS', 'NEUTRAL'] as const).map((mode) => (
                       <button
                         key={mode}
                         onClick={() => setMarketFilter(mode)}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
                           marketFilter === mode
-                            ? 'bg-[#3B82F6] text-white shadow-xs'
-                            : 'bg-[#0D1117] text-[#9AA4B2] hover:text-[#F5F7FA] border border-[#202833]'
+                            ? 'bg-accent text-accent-contrast shadow-xs'
+                            : 'bg-sidebar text-ink-secondary hover:text-ink border border-hairline'
                         }`}
                       >
                         {mode === 'ALL' ? `All (${stocks.length})` : mode}
@@ -869,71 +843,71 @@ export const WatchlistPage: React.FC = () => {
                 {/* Professional Institutional Table */}
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#0D1117] text-[#9AA4B2] border-b border-[#202833] select-none">
+                    <thead className="bg-sidebar text-ink-secondary border-b border-hairline select-none">
                       <tr>
                         {/* 1. Symbol */}
                         <th
                           onClick={() => toggleSort('symbol')}
-                          className="p-3 font-semibold cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                          className="p-3 font-semibold cursor-pointer hover:text-ink transition-colors"
                         >
                           <div className="flex items-center gap-1">
                             <span>Symbol</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                            <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                           </div>
                         </th>
 
                         {/* 2. Company */}
                         <th
                           onClick={() => toggleSort('name')}
-                          className="p-3 font-semibold cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                          className="p-3 font-semibold cursor-pointer hover:text-ink transition-colors"
                         >
                           <div className="flex items-center gap-1">
                             <span>Company</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                            <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                           </div>
                         </th>
 
                         {/* 3. Price */}
                         <th
                           onClick={() => toggleSort('price')}
-                          className="p-3 font-semibold text-right cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                          className="p-3 font-semibold text-right cursor-pointer hover:text-ink transition-colors"
                         >
                           <div className="flex items-center justify-end gap-1">
                             <span>Price</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                            <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                           </div>
                         </th>
 
                         {/* 4. Change */}
                         <th
                           onClick={() => toggleSort('change')}
-                          className="p-3 font-semibold text-right cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                          className="p-3 font-semibold text-right cursor-pointer hover:text-ink transition-colors"
                         >
                           <div className="flex items-center justify-end gap-1">
                             <span>Change</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                            <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                           </div>
                         </th>
 
                         {/* 5. Change % */}
                         <th
                           onClick={() => toggleSort('changePercent')}
-                          className="p-3 font-semibold text-right cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                          className="p-3 font-semibold text-right cursor-pointer hover:text-ink transition-colors"
                         >
                           <div className="flex items-center justify-end gap-1">
                             <span>Change %</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                            <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                           </div>
                         </th>
 
                         {/* 6. Volume */}
                         <th
                           onClick={() => toggleSort('volume')}
-                          className="p-3 font-semibold text-right cursor-pointer hover:text-[#F5F7FA] transition-colors"
+                          className="p-3 font-semibold text-right cursor-pointer hover:text-ink transition-colors"
                         >
                           <div className="flex items-center justify-end gap-1">
                             <span>Volume</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#667085]" />
+                            <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                           </div>
                         </th>
 
@@ -951,7 +925,7 @@ export const WatchlistPage: React.FC = () => {
                     <tbody className="divide-y divide-[#202833]/60 font-mono">
                       {displayedStocks.length === 0 ? (
                         <tr>
-                          <td colSpan={9} className="p-8 text-center text-[#667085] font-sans">
+                          <td colSpan={9} className="p-8 text-center text-ink-muted font-sans">
                             No securities match the active filter or query.
                           </td>
                         </tr>
@@ -977,15 +951,15 @@ export const WatchlistPage: React.FC = () => {
                           return (
                             <tr
                               key={stock.symbol}
-                              className="hover:bg-[#161D27] transition-colors group cursor-default"
+                              className="hover:bg-elevated transition-colors group cursor-default"
                             >
                               {/* 1. Symbol */}
                               <td className="p-3 font-sans">
-                                <div className="font-bold text-[#F5F7FA] text-sm flex items-center gap-1.5 font-mono">
+                                <div className="font-bold text-ink text-sm flex items-center gap-1.5 font-mono">
                                   <span>{stock.symbol}</span>
                                   {stockAlerts.some((a) => a.status === 'ACTIVE') && (
                                     <span
-                                      className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]"
+                                      className="w-1.5 h-1.5 rounded-full bg-accent"
                                       title="Active Price Alert Monitoring"
                                     />
                                   )}
@@ -993,12 +967,12 @@ export const WatchlistPage: React.FC = () => {
                               </td>
 
                               {/* 2. Company */}
-                              <td className="p-3 font-sans text-xs text-[#9AA4B2] max-w-[200px] truncate">
+                              <td className="p-3 font-sans text-xs text-ink-secondary max-w-[200px] truncate">
                                 {stock.name}
                               </td>
 
                               {/* 3. Price */}
-                              <td className="p-3 text-right font-bold text-sm text-[#F5F7FA] font-mono">
+                              <td className="p-3 text-right font-bold text-sm text-ink font-mono">
                                 ₹{currentPrice.toFixed(2)}
                               </td>
 
@@ -1009,7 +983,7 @@ export const WatchlistPage: React.FC = () => {
                                     ? 'text-[#22C55E]'
                                     : isNegative
                                     ? 'text-[#EF4444]'
-                                    : 'text-[#9AA4B2]'
+                                    : 'text-ink-secondary'
                                 }`}
                               >
                                 {isPositive ? '+' : ''}₹{Math.abs(currentChange).toFixed(2)}
@@ -1022,7 +996,7 @@ export const WatchlistPage: React.FC = () => {
                                     ? 'text-[#22C55E]'
                                     : isNegative
                                     ? 'text-[#EF4444]'
-                                    : 'text-[#9AA4B2]'
+                                    : 'text-ink-secondary'
                                 }`}
                               >
                                 <span
@@ -1040,7 +1014,7 @@ export const WatchlistPage: React.FC = () => {
                               </td>
 
                               {/* 6. Volume */}
-                              <td className="p-3 text-right font-mono text-xs text-[#9AA4B2]">
+                              <td className="p-3 text-right font-mono text-xs text-ink-secondary">
                                 {volumeFormatted}
                               </td>
 
@@ -1057,7 +1031,7 @@ export const WatchlistPage: React.FC = () => {
                                 <span
                                   className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono inline-flex items-center gap-1 ${
                                     isBull
-                                      ? 'bg-[#6366F1]/15 text-[#8B5CF6] border border-[#6366F1]/30'
+                                      ? 'bg-accent/15 text-ai border border-accent/30'
                                       : 'bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30'
                                   }`}
                                 >
@@ -1081,7 +1055,7 @@ export const WatchlistPage: React.FC = () => {
 
                                   <button
                                     onClick={() => openAlertModal(stock.symbol)}
-                                    className="p-1.5 rounded bg-[#0D1117] hover:bg-[#161D27] text-[#9AA4B2] hover:text-[#F5F7FA] border border-[#202833] transition-colors cursor-pointer"
+                                    className="p-1.5 rounded bg-sidebar hover:bg-elevated text-ink-secondary hover:text-ink border border-hairline transition-colors cursor-pointer"
                                     title="Set Alert Threshold"
                                   >
                                     <Bell className="w-3.5 h-3.5" />
@@ -1092,14 +1066,14 @@ export const WatchlistPage: React.FC = () => {
                                       setSelectedSymbol(stock.symbol);
                                       setActivePage('predictor');
                                     }}
-                                    className="px-2.5 py-1 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                                    className="px-2.5 py-1 rounded bg-accent hover:bg-accent-strong text-accent-contrast text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                                   >
                                     <span>Analyze</span>
                                   </button>
 
                                   <button
                                     onClick={() => removeFromWatchlist(stock.symbol)}
-                                    className="p-1.5 rounded bg-[#0D1117] hover:bg-[#EF4444]/20 hover:text-[#EF4444] text-[#667085] border border-[#202833] transition-colors cursor-pointer"
+                                    className="p-1.5 rounded bg-sidebar hover:bg-[#EF4444]/20 hover:text-[#EF4444] text-ink-muted border border-hairline transition-colors cursor-pointer"
                                     title="Remove from Watchlist"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -1144,7 +1118,7 @@ export const WatchlistPage: React.FC = () => {
               <span className="text-[11px] text-neutral-400 uppercase font-semibold">
                 Desktop Notifications
               </span>
-              <div className="text-sm font-bold text-white mt-1 flex items-center gap-1.5">
+              <div className="text-sm font-bold text-ink mt-1 flex items-center gap-1.5">
                 {browserNotificationPermission === 'granted' ? (
                   <>
                     <CheckCircle className="w-4 h-4 text-emerald-400" />
@@ -1229,7 +1203,7 @@ export const WatchlistPage: React.FC = () => {
           {filteredAlerts.length === 0 ? (
             <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-10 text-center text-neutral-400 space-y-2">
               <Bell className="w-8 h-8 mx-auto text-neutral-600" />
-              <h4 className="text-sm font-bold text-white">No Price Alerts in this Category</h4>
+              <h4 className="text-sm font-bold text-ink">No Price Alerts in this Category</h4>
               <p className="text-xs text-neutral-400">
                 Set price target thresholds above resistance or below support floors for stocks in your watchlist.
               </p>
@@ -1244,7 +1218,7 @@ export const WatchlistPage: React.FC = () => {
                 </button>
                 <button
                   onClick={() => openAlertModal()}
-                  className="px-3.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-white text-xs font-semibold"
+                  className="px-3.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-ink text-xs font-semibold"
                 >
                   Custom Target Alert
                 </button>
@@ -1273,7 +1247,7 @@ export const WatchlistPage: React.FC = () => {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-base font-black text-white font-mono">
+                          <span className="text-base font-black text-ink font-mono">
                             {alert.symbol}
                           </span>
                           <span
@@ -1308,7 +1282,7 @@ export const WatchlistPage: React.FC = () => {
                     <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-neutral-950 border border-neutral-850 font-mono text-xs">
                       <div>
                         <span className="text-[10px] text-neutral-500 uppercase font-sans">Target</span>
-                        <div className="text-base font-bold text-white">
+                        <div className="text-base font-bold text-ink">
                           ${alert.targetPrice.toFixed(2)}
                         </div>
                       </div>
@@ -1388,7 +1362,7 @@ export const WatchlistPage: React.FC = () => {
         <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-ink flex items-center gap-2">
                 <Clock className="w-4 h-4 text-blue-400" />
                 <span>Price Alert Breach Audit Log</span>
               </h3>
@@ -1415,7 +1389,7 @@ export const WatchlistPage: React.FC = () => {
           {alertHistory.length === 0 ? (
             <div className="py-12 text-center text-neutral-400 space-y-2">
               <CheckCircle className="w-8 h-8 mx-auto text-neutral-600" />
-              <h4 className="text-sm font-bold text-white">No Price Threshold Breaches Yet</h4>
+              <h4 className="text-sm font-bold text-ink">No Price Threshold Breaches Yet</h4>
               <p className="text-xs text-neutral-400 max-w-sm mx-auto">
                 When market prices cross your active alert levels, audit events will be logged here in real time.
               </p>
@@ -1445,7 +1419,7 @@ export const WatchlistPage: React.FC = () => {
                       <td className="p-3 text-neutral-400 font-sans text-[11px]">
                         {new Date(item.timestamp).toLocaleString()}
                       </td>
-                      <td className="p-3 font-sans font-bold text-white">{item.symbol}</td>
+                      <td className="p-3 font-sans font-bold text-ink">{item.symbol}</td>
                       <td className="p-3 font-sans">
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -1457,7 +1431,7 @@ export const WatchlistPage: React.FC = () => {
                           {item.condition === 'ABOVE' ? '▲ Rises Above' : '▼ Falls Below'}
                         </span>
                       </td>
-                      <td className="p-3 text-white font-bold">${item.targetPrice.toFixed(2)}</td>
+                      <td className="p-3 text-ink font-bold">${item.targetPrice.toFixed(2)}</td>
                       <td className="p-3 text-amber-400 font-bold">${item.breachPrice.toFixed(2)}</td>
                       <td className="p-3 font-sans">
                         {item.browserNotificationSent ? (

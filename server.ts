@@ -28,7 +28,7 @@ import {
 import { ModelType, PredictionHorizon, BacktestConfig } from './src/types/stock';
 import { initDatabase, checkDatabaseHealth, closeDatabase } from './server/db/marketplaceDb';
 import { marketplaceRouter } from './server/routes/marketplaceRoutes';
-import { initMarketDatabase, isDatabaseHealthy, getDatabaseType, execute, generateUUID } from './server/db/marketDb';
+import { initMarketDatabase, isDatabaseHealthy, getDatabaseType, execute, generateUUID, closeMarketDatabase } from './server/db/marketDb';
 import { marketRouter } from './server/routes/marketRoutes';
 
 // Global Process Exception and Rejection Handling
@@ -673,6 +673,7 @@ Provide concise insights on:
     console.log(`[NEXORA AI] Received ${signal}. Initiating graceful shutdown...`);
     server.close(() => {
       console.log('[NEXORA AI] HTTP server closed cleanly.');
+      closeMarketDatabase();
       closeDatabase();
       process.exit(0);
     });

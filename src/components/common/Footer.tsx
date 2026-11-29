@@ -27,9 +27,9 @@ export const Footer: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-lg bg-blue-600 flex items-center justify-center">
-                <Brain className="w-3.5 h-3.5 text-white" />
+                <Brain className="w-3.5 h-3.5 text-ink" />
               </div>
-              <span className="font-bold text-white tracking-wider text-sm">NEXORA AI</span>
+              <span className="font-bold text-ink tracking-wider text-sm">NEXORA AI</span>
             </div>
             <p className="text-[11px] leading-relaxed text-neutral-400">
               Enterprise-grade quantitative intelligence engine integrating walk-forward machine learning ensembles, real-time technical indicators, and explainable AI market signal fusion.
@@ -71,22 +71,22 @@ export const Footer: React.FC = () => {
               Platform Modules
             </h5>
             <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-              <button onClick={() => setActivePage('predictor')} className="text-left hover:text-white transition-colors">
+              <button onClick={() => setActivePage('predictor')} className="text-left hover:text-ink transition-colors">
                 AI Predictor
               </button>
-              <button onClick={() => setActivePage('technicals')} className="text-left hover:text-white transition-colors">
+              <button onClick={() => setActivePage('technicals')} className="text-left hover:text-ink transition-colors">
                 Technical Studio
               </button>
-              <button onClick={() => setActivePage('backtest')} className="text-left hover:text-white transition-colors">
+              <button onClick={() => setActivePage('backtest')} className="text-left hover:text-ink transition-colors">
                 Backtesting Lab
               </button>
-              <button onClick={() => setActivePage('models')} className="text-left hover:text-white transition-colors">
+              <button onClick={() => setActivePage('models')} className="text-left hover:text-ink transition-colors">
                 Model Arena
               </button>
-              <button onClick={() => setActivePage('market')} className="text-left hover:text-white transition-colors">
+              <button onClick={() => setActivePage('market')} className="text-left hover:text-ink transition-colors">
                 Sector Heatmap
               </button>
-              <button onClick={() => setActivePage('compare')} className="text-left hover:text-white transition-colors">
+              <button onClick={() => setActivePage('compare')} className="text-left hover:text-ink transition-colors">
                 Stock Comparison
               </button>
             </div>

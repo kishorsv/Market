@@ -80,8 +80,8 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
   };
 
   return (
-    <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-[#12141d] border border-[#242838] rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#242838] bg-[#161924]">
+    <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-surface border border-hairline rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-hairline bg-elevated">
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-blue-400" />
           <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-200">
@@ -97,7 +97,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
           {unreadCount > 0 && (
             <button
               onClick={markAllNotificationsAsRead}
-              className="text-[11px] text-neutral-400 hover:text-white flex items-center gap-1 transition-colors"
+              className="text-[11px] text-neutral-400 hover:text-ink flex items-center gap-1 transition-colors"
               title="Mark all as read"
             >
               <Check className="w-3 h-3" />
@@ -106,7 +106,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
           )}
           <button
             onClick={onClose}
-            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800 transition-colors"
+            className="text-neutral-400 hover:text-ink p-1 rounded hover:bg-neutral-800 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -127,8 +127,8 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
             <div
               key={item.id}
               onClick={() => handleItemClick(item)}
-              className={`p-3.5 hover:bg-[#191d2b] transition-colors cursor-pointer flex items-start gap-3 ${
-                !item.read ? 'bg-[#151926]/60' : ''
+              className={`p-3.5 hover:bg-elevated transition-colors cursor-pointer flex items-start gap-3 ${
+                !item.read ? 'bg-surface/60' : ''
               }`}
             >
               <div
@@ -170,7 +170,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
       </div>
 
       {alertHistory.length > 0 && (
-        <div className="p-2 border-t border-[#242838] bg-[#141722] text-center">
+        <div className="p-2 border-t border-hairline bg-inset text-center">
           <button
             onClick={clearTriggeredAlerts}
             className="text-[11px] text-neutral-400 hover:text-rose-400 flex items-center justify-center gap-1.5 mx-auto transition-colors"

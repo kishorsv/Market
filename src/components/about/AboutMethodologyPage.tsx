@@ -21,7 +21,7 @@ export const AboutMethodologyPage: React.FC = () => {
             <BookOpen className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-white">Quantitative Research Methodology</h1>
+            <h1 className="text-2xl font-black text-ink">Quantitative Research Methodology</h1>
             <p className="text-xs sm:text-sm text-neutral-400">
               Technical documentation on model architectures, walk-forward validation, and feature engineering.
             </p>
@@ -31,7 +31,7 @@ export const AboutMethodologyPage: React.FC = () => {
 
       {/* Section 1: Time-Series Integrity & Preventing Lookahead Bias */}
       <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <h2 className="text-base font-bold text-white flex items-center gap-2">
+        <h2 className="text-base font-bold text-ink flex items-center gap-2">
           <Terminal className="w-4 h-4 text-blue-400" />
           1. Chronological Walk-Forward Validation (Zero Data Leakage)
         </h2>
@@ -50,34 +50,34 @@ export const AboutMethodologyPage: React.FC = () => {
 
       {/* Section 2: Model Architecture Families */}
       <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <h2 className="text-base font-bold text-white flex items-center gap-2">
+        <h2 className="text-base font-bold text-ink flex items-center gap-2">
           <Cpu className="w-4 h-4 text-cyan-400" />
           2. Model Ensemble Architecture
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 space-y-1.5">
-            <h4 className="font-bold text-white">Gradient Boosted Trees (XGBoost)</h4>
+            <h4 className="font-bold text-ink">Gradient Boosted Trees (XGBoost)</h4>
             <p className="text-neutral-400 leading-relaxed">
               Iteratively optimizes second-order Taylor loss functions with tree shrinkage (learning rate 0.05) to capture non-linear momentum interactions.
             </p>
           </div>
 
           <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 space-y-1.5">
-            <h4 className="font-bold text-white">Temporal LSTM Recurrent Networks</h4>
+            <h4 className="font-bold text-ink">Temporal LSTM Recurrent Networks</h4>
             <p className="text-neutral-400 leading-relaxed">
               Sequential deep learning cells with forget, input, and output gates that retain multi-week memory patterns without vanishing gradients.
             </p>
           </div>
 
           <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 space-y-1.5">
-            <h4 className="font-bold text-white">Random Forest Classifiers</h4>
+            <h4 className="font-bold text-ink">Random Forest Classifiers</h4>
             <p className="text-neutral-400 leading-relaxed">
               Ensemble of 150 randomized decision trees using bootstrap aggregation (bagging) to minimize single-feature variance.
             </p>
           </div>
 
           <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 space-y-1.5">
-            <h4 className="font-bold text-white">Ridge Regularized Linear Models</h4>
+            <h4 className="font-bold text-ink">Ridge Regularized Linear Models</h4>
             <p className="text-neutral-400 leading-relaxed">
               L2-regularized linear baseline providing completely transparent, interpretable weights across standardized technical indicators.
             </p>
@@ -87,7 +87,7 @@ export const AboutMethodologyPage: React.FC = () => {
 
       {/* Section 3: Uncertainty Intervals */}
       <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <h2 className="text-base font-bold text-white flex items-center gap-2">
+        <h2 className="text-base font-bold text-ink flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
           3. Confidence Intervals & Expanding Uncertainty Cones
         </h2>

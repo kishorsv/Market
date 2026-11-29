@@ -63,13 +63,13 @@ export const CartDrawer: React.FC = () => {
                 <ShoppingCart className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-base text-white">Your Shopping Cart</h3>
+                <h3 className="font-bold text-base text-ink">Your Shopping Cart</h3>
                 <p className="text-xs text-neutral-400">{cart.itemCount} items in cart</p>
               </div>
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="p-2 text-neutral-400 hover:text-white rounded-xl hover:bg-neutral-800 transition-colors"
+              className="p-2 text-neutral-400 hover:text-ink rounded-xl hover:bg-neutral-800 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -82,7 +82,7 @@ export const CartDrawer: React.FC = () => {
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-neutral-300 flex items-center gap-1">
                     <Truck className="w-3.5 h-3.5 text-blue-400" />
-                    Add <strong className="text-white">${remainingForFreeShipping.toFixed(2)}</strong> more for FREE Shipping!
+                    Add <strong className="text-ink">${remainingForFreeShipping.toFixed(2)}</strong> more for FREE Shipping!
                   </span>
                   <span className="text-blue-400 font-bold">{freeShippingPercent}%</span>
                 </div>
@@ -108,7 +108,7 @@ export const CartDrawer: React.FC = () => {
                 <div className="w-14 h-14 rounded-2xl bg-neutral-800 flex items-center justify-center mx-auto text-neutral-500">
                   <ShoppingCart className="w-7 h-7" />
                 </div>
-                <h4 className="font-bold text-sm text-white">Your cart is currently empty</h4>
+                <h4 className="font-bold text-sm text-ink">Your cart is currently empty</h4>
                 <p className="text-xs text-neutral-400 max-w-xs mx-auto">
                   Browse our catalog to find premium computing, audio, and fitness equipment.
                 </p>
@@ -144,7 +144,7 @@ export const CartDrawer: React.FC = () => {
                           setIsCartOpen(false);
                           navigateToProduct(item.productSlug);
                         }}
-                        className="text-xs font-bold text-white hover:text-blue-400 cursor-pointer truncate"
+                        className="text-xs font-bold text-ink hover:text-blue-400 cursor-pointer truncate"
                       >
                         {item.productTitle}
                       </h4>
@@ -157,23 +157,23 @@ export const CartDrawer: React.FC = () => {
                       <div className="flex items-center border border-neutral-800 rounded-lg p-0.5 bg-neutral-900">
                         <button
                           onClick={() => updateCartQuantity(item.id, item.quantity - 1)}
-                          className="w-6 h-6 flex items-center justify-center text-neutral-400 hover:text-white text-xs font-bold"
+                          className="w-6 h-6 flex items-center justify-center text-neutral-400 hover:text-ink text-xs font-bold"
                         >
                           -
                         </button>
-                        <span className="w-6 text-center text-xs font-bold text-white">
+                        <span className="w-6 text-center text-xs font-bold text-ink">
                           {item.quantity}
                         </span>
                         <button
                           onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
-                          className="w-6 h-6 flex items-center justify-center text-neutral-400 hover:text-white text-xs font-bold"
+                          className="w-6 h-6 flex items-center justify-center text-neutral-400 hover:text-ink text-xs font-bold"
                         >
                           +
                         </button>
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-extrabold text-white">
+                        <span className="text-xs font-extrabold text-ink">
                           ${item.itemTotal.toFixed(2)}
                         </span>
                         <button
@@ -201,11 +201,11 @@ export const CartDrawer: React.FC = () => {
                     <div className="flex items-center gap-2 text-emerald-400 font-semibold">
                       <Tag className="w-3.5 h-3.5" />
                       <span>Code &ldquo;{cart.coupon.code}&rdquo; Applied</span>
-                      <span className="text-white">(-${cart.coupon.discountAmount.toFixed(2)})</span>
+                      <span className="text-ink">(-${cart.coupon.discountAmount.toFixed(2)})</span>
                     </div>
                     <button
                       onClick={removeCoupon}
-                      className="text-neutral-400 hover:text-white text-[11px] underline"
+                      className="text-neutral-400 hover:text-ink text-[11px] underline"
                     >
                       Remove
                     </button>
@@ -218,12 +218,12 @@ export const CartDrawer: React.FC = () => {
                         placeholder="Promo code (e.g. WELCOME10)"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
-                        className="flex-1 px-3 py-1.5 text-xs bg-neutral-900 border border-neutral-800 rounded-xl text-white uppercase placeholder-neutral-500 outline-none focus:border-blue-500"
+                        className="flex-1 px-3 py-1.5 text-xs bg-neutral-900 border border-neutral-800 rounded-xl text-ink uppercase placeholder-neutral-500 outline-none focus:border-blue-500"
                       />
                       <button
                         onClick={() => handleApplyCoupon()}
                         disabled={couponLoading || !couponInput.trim()}
-                        className="px-3 py-1.5 bg-neutral-800 hover:bg-neutral-750 text-white rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
+                        className="px-3 py-1.5 bg-neutral-800 hover:bg-neutral-750 text-ink rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
                       >
                         Apply
                       </button>
@@ -250,7 +250,7 @@ export const CartDrawer: React.FC = () => {
               <div className="space-y-1.5 text-xs text-neutral-400">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="text-white font-medium">${cart.subtotal.toFixed(2)}</span>
+                  <span className="text-ink font-medium">${cart.subtotal.toFixed(2)}</span>
                 </div>
                 {cart.discountAmount > 0 && (
                   <div className="flex justify-between text-emerald-400 font-medium">
@@ -260,17 +260,17 @@ export const CartDrawer: React.FC = () => {
                 )}
                 <div className="flex justify-between">
                   <span>Estimated Shipping</span>
-                  <span className="text-white font-medium">
+                  <span className="text-ink font-medium">
                     {cart.shippingFee === 0 ? 'FREE' : `$${cart.shippingFee.toFixed(2)}`}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Estimated Tax (8.25%)</span>
-                  <span className="text-white font-medium">${cart.taxAmount.toFixed(2)}</span>
+                  <span className="text-ink font-medium">${cart.taxAmount.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-neutral-800 text-sm font-extrabold text-white">
+                <div className="flex justify-between pt-2 border-t border-neutral-800 text-sm font-extrabold text-ink">
                   <span>Total</span>
-                  <span className="text-base font-black text-white">${cart.total.toFixed(2)}</span>
+                  <span className="text-base font-black text-ink">${cart.total.toFixed(2)}</span>
                 </div>
               </div>
 

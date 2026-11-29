@@ -70,7 +70,7 @@ export const MarketplaceContainer: React.FC = () => {
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-3 duration-200">
           <div
-            className={`px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold text-white border flex items-center gap-2 ${
+            className={`px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold text-ink border flex items-center gap-2 ${
               toast.type === 'success'
                 ? 'bg-emerald-950 border-emerald-800 text-emerald-200'
                 : toast.type === 'error'

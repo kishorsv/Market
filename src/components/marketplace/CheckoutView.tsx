@@ -56,7 +56,7 @@ export const CheckoutView: React.FC = () => {
         <div className="w-16 h-16 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center justify-center mx-auto text-neutral-400">
           <Package className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold text-white">Your cart is empty</h2>
+        <h2 className="text-xl font-bold text-ink">Your cart is empty</h2>
         <p className="text-xs text-neutral-400">Add items to your cart before proceeding to checkout.</p>
         <button
           onClick={() => setMarketView('catalog')}
@@ -97,7 +97,7 @@ export const CheckoutView: React.FC = () => {
     <div className="space-y-8 pb-16 max-w-6xl mx-auto">
       {/* Header & Steps Indicator */}
       <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight mb-2">Secure Checkout</h1>
+        <h1 className="text-2xl font-bold text-ink tracking-tight mb-2">Secure Checkout</h1>
         <div className="flex items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
             <Lock className="w-3.5 h-3.5" />
@@ -147,7 +147,7 @@ export const CheckoutView: React.FC = () => {
           {step === 'shipping' && (
             <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
-                <h3 className="font-bold text-base text-white">Shipping Address</h3>
+                <h3 className="font-bold text-base text-ink">Shipping Address</h3>
                 <button
                   type="button"
                   onClick={() =>
@@ -175,7 +175,7 @@ export const CheckoutView: React.FC = () => {
                     type="text"
                     value={shippingAddress.fullName}
                     onChange={(e) => setShippingAddress({ ...shippingAddress, fullName: e.target.value })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                     placeholder="Recipient's legal name"
                     required
                   />
@@ -187,7 +187,7 @@ export const CheckoutView: React.FC = () => {
                     type="text"
                     value={shippingAddress.addressLine1}
                     onChange={(e) => setShippingAddress({ ...shippingAddress, addressLine1: e.target.value })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                     placeholder="House number and street name"
                     required
                   />
@@ -200,7 +200,7 @@ export const CheckoutView: React.FC = () => {
                       type="text"
                       value={shippingAddress.addressLine2 || ''}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, addressLine2: e.target.value })}
-                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                       placeholder="Apt, Suite, Unit"
                     />
                   </div>
@@ -210,7 +210,7 @@ export const CheckoutView: React.FC = () => {
                       type="text"
                       value={shippingAddress.city}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
-                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                       required
                     />
                   </div>
@@ -223,7 +223,7 @@ export const CheckoutView: React.FC = () => {
                       type="text"
                       value={shippingAddress.state}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, state: e.target.value })}
-                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                       required
                     />
                   </div>
@@ -233,7 +233,7 @@ export const CheckoutView: React.FC = () => {
                       type="text"
                       value={shippingAddress.postalCode}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, postalCode: e.target.value })}
-                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                       required
                     />
                   </div>
@@ -243,7 +243,7 @@ export const CheckoutView: React.FC = () => {
                       type="text"
                       value={shippingAddress.country}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, country: e.target.value })}
-                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                       required
                     />
                   </div>
@@ -255,7 +255,7 @@ export const CheckoutView: React.FC = () => {
                     type="tel"
                     value={shippingAddress.phone}
                     onChange={(e) => setShippingAddress({ ...shippingAddress, phone: e.target.value })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                     placeholder="For courier delivery notifications"
                     required
                   />
@@ -279,7 +279,7 @@ export const CheckoutView: React.FC = () => {
           {step === 'delivery' && (
             <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 space-y-5">
               <div className="pb-3 border-b border-neutral-800">
-                <h3 className="font-bold text-base text-white">Choose Delivery Speed</h3>
+                <h3 className="font-bold text-base text-ink">Choose Delivery Speed</h3>
                 <p className="text-xs text-neutral-400">All shipments include tracking & signature confirmation</p>
               </div>
 
@@ -295,7 +295,7 @@ export const CheckoutView: React.FC = () => {
                   <div className="flex items-center gap-3.5">
                     <Truck className="w-5 h-5 text-blue-400" />
                     <div>
-                      <h4 className="font-bold text-xs text-white">USPS Ground Advantage (4-5 Business Days)</h4>
+                      <h4 className="font-bold text-xs text-ink">USPS Ground Advantage (4-5 Business Days)</h4>
                       <p className="text-[11px] text-neutral-400">Reliable insured standard ground fulfillment</p>
                     </div>
                   </div>
@@ -315,7 +315,7 @@ export const CheckoutView: React.FC = () => {
                   <div className="flex items-center gap-3.5">
                     <Truck className="w-5 h-5 text-indigo-400" />
                     <div>
-                      <h4 className="font-bold text-xs text-white">UPS 2nd Day Air (2 Business Days)</h4>
+                      <h4 className="font-bold text-xs text-ink">UPS 2nd Day Air (2 Business Days)</h4>
                       <p className="text-[11px] text-neutral-400">Fast expedited air transit</p>
                     </div>
                   </div>
@@ -333,7 +333,7 @@ export const CheckoutView: React.FC = () => {
                   <div className="flex items-center gap-3.5">
                     <Truck className="w-5 h-5 text-emerald-400" />
                     <div>
-                      <h4 className="font-bold text-xs text-white">FedEx Priority Overnight (Next Morning Delivery)</h4>
+                      <h4 className="font-bold text-xs text-ink">FedEx Priority Overnight (Next Morning Delivery)</h4>
                       <p className="text-[11px] text-neutral-400">Highest priority delivery slot guaranteed</p>
                     </div>
                   </div>
@@ -345,7 +345,7 @@ export const CheckoutView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStep('shipping')}
-                  className="text-xs text-neutral-400 hover:text-white flex items-center gap-1.5"
+                  className="text-xs text-neutral-400 hover:text-ink flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Back
                 </button>
@@ -365,7 +365,7 @@ export const CheckoutView: React.FC = () => {
           {step === 'payment' && (
             <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 space-y-5">
               <div className="pb-3 border-b border-neutral-800">
-                <h3 className="font-bold text-base text-white">Payment Details</h3>
+                <h3 className="font-bold text-base text-ink">Payment Details</h3>
                 <p className="text-xs text-neutral-400">Simulated PCI secure gateway integration</p>
               </div>
 
@@ -405,7 +405,7 @@ export const CheckoutView: React.FC = () => {
                       type="text"
                       value={cardDetails.cardNumber}
                       onChange={(e) => setCardDetails({ ...cardDetails, cardNumber: e.target.value })}
-                      className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500 font-mono"
+                      className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500 font-mono"
                     />
                   </div>
 
@@ -415,7 +415,7 @@ export const CheckoutView: React.FC = () => {
                       type="text"
                       value={cardDetails.cardHolder}
                       onChange={(e) => setCardDetails({ ...cardDetails, cardHolder: e.target.value })}
-                      className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                     />
                   </div>
 
@@ -426,7 +426,7 @@ export const CheckoutView: React.FC = () => {
                         type="text"
                         value={cardDetails.expiry}
                         onChange={(e) => setCardDetails({ ...cardDetails, expiry: e.target.value })}
-                        className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500 font-mono"
+                        className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500 font-mono"
                       />
                     </div>
                     <div>
@@ -436,7 +436,7 @@ export const CheckoutView: React.FC = () => {
                         maxLength={4}
                         value={cardDetails.cvc}
                         onChange={(e) => setCardDetails({ ...cardDetails, cvc: e.target.value })}
-                        className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500 font-mono"
+                        className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500 font-mono"
                       />
                     </div>
                   </div>
@@ -446,7 +446,7 @@ export const CheckoutView: React.FC = () => {
                   <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                     <CheckCircle className="w-6 h-6" />
                   </div>
-                  <h4 className="font-bold text-sm text-white">Digital Wallet Ready</h4>
+                  <h4 className="font-bold text-sm text-ink">Digital Wallet Ready</h4>
                   <p className="text-xs text-neutral-400 max-w-xs mx-auto">
                     One-touch biometric authorization enabled. Your default card will be charged on final review.
                   </p>
@@ -457,7 +457,7 @@ export const CheckoutView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStep('delivery')}
-                  className="text-xs text-neutral-400 hover:text-white flex items-center gap-1.5"
+                  className="text-xs text-neutral-400 hover:text-ink flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Back
                 </button>
@@ -477,7 +477,7 @@ export const CheckoutView: React.FC = () => {
           {step === 'review' && (
             <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 space-y-6">
               <div className="pb-3 border-b border-neutral-800">
-                <h3 className="font-bold text-base text-white">Final Review & Confirmation</h3>
+                <h3 className="font-bold text-base text-ink">Final Review & Confirmation</h3>
                 <p className="text-xs text-neutral-400">Please review shipping and payment details before authorizing charge.</p>
               </div>
 
@@ -495,7 +495,7 @@ export const CheckoutView: React.FC = () => {
                       Edit
                     </button>
                   </div>
-                  <p className="font-bold text-white">{shippingAddress.fullName}</p>
+                  <p className="font-bold text-ink">{shippingAddress.fullName}</p>
                   <p className="text-neutral-400">{shippingAddress.addressLine1}</p>
                   {shippingAddress.addressLine2 && <p className="text-neutral-400">{shippingAddress.addressLine2}</p>}
                   <p className="text-neutral-400">
@@ -516,7 +516,7 @@ export const CheckoutView: React.FC = () => {
                       Edit
                     </button>
                   </div>
-                  <p className="font-bold text-white">
+                  <p className="font-bold text-ink">
                     {paymentMethod === 'CARD' ? `Card ending in ${cardDetails.cardNumber.slice(-4)}` : 'Digital Wallet'}
                   </p>
                   <p className="text-neutral-400 mt-1">
@@ -544,11 +544,11 @@ export const CheckoutView: React.FC = () => {
                       <div className="flex items-center gap-3 min-w-0">
                         <img src={it.image} alt="" className="w-10 h-10 rounded-lg object-cover bg-neutral-900 flex-shrink-0" />
                         <div className="min-w-0">
-                          <p className="font-bold text-white truncate">{it.productTitle}</p>
+                          <p className="font-bold text-ink truncate">{it.productTitle}</p>
                           <p className="text-[11px] text-neutral-400">Qty: {it.quantity}</p>
                         </div>
                       </div>
-                      <span className="font-bold text-white">${it.itemTotal.toFixed(2)}</span>
+                      <span className="font-bold text-ink">${it.itemTotal.toFixed(2)}</span>
                     </div>
                   ))}
                 </div>
@@ -558,7 +558,7 @@ export const CheckoutView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStep('payment')}
-                  className="text-xs text-neutral-400 hover:text-white flex items-center gap-1.5"
+                  className="text-xs text-neutral-400 hover:text-ink flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Back
                 </button>
@@ -580,7 +580,7 @@ export const CheckoutView: React.FC = () => {
         {/* Right Sticky Order Summary (5 cols) */}
         <div className="lg:col-span-5 bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-5 sticky top-24">
           <div className="pb-3 border-b border-neutral-800 flex items-center justify-between">
-            <h3 className="font-bold text-sm text-white">Order Summary</h3>
+            <h3 className="font-bold text-sm text-ink">Order Summary</h3>
             <span className="text-xs text-neutral-400">{cart.itemCount} items</span>
           </div>
 
@@ -590,10 +590,10 @@ export const CheckoutView: React.FC = () => {
               <div key={item.id} className="flex items-center gap-3 text-xs">
                 <img src={item.image} alt="" className="w-12 h-12 object-cover rounded-xl bg-neutral-950 border border-neutral-800 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-white truncate">{item.productTitle}</p>
+                  <p className="font-medium text-ink truncate">{item.productTitle}</p>
                   <p className="text-[11px] text-neutral-400">Qty: {item.quantity}</p>
                 </div>
-                <span className="font-bold text-white">${item.itemTotal.toFixed(2)}</span>
+                <span className="font-bold text-ink">${item.itemTotal.toFixed(2)}</span>
               </div>
             ))}
           </div>
@@ -602,7 +602,7 @@ export const CheckoutView: React.FC = () => {
           <div className="space-y-2 text-xs text-neutral-400 pt-3 border-t border-neutral-800">
             <div className="flex justify-between">
               <span>Items Subtotal</span>
-              <span className="text-white font-medium">${cart.subtotal.toFixed(2)}</span>
+              <span className="text-ink font-medium">${cart.subtotal.toFixed(2)}</span>
             </div>
 
             {cart.discountAmount > 0 && (
@@ -614,19 +614,19 @@ export const CheckoutView: React.FC = () => {
 
             <div className="flex justify-between">
               <span>Shipping Fee ({deliveryMethod})</span>
-              <span className="text-white font-medium">
+              <span className="text-ink font-medium">
                 {shippingFee === 0 ? 'FREE' : `$${shippingFee.toFixed(2)}`}
               </span>
             </div>
 
             <div className="flex justify-between">
               <span>Estimated Sales Tax (8.25%)</span>
-              <span className="text-white font-medium">${cart.taxAmount.toFixed(2)}</span>
+              <span className="text-ink font-medium">${cart.taxAmount.toFixed(2)}</span>
             </div>
 
-            <div className="flex justify-between pt-3 border-t border-neutral-800 text-sm font-extrabold text-white">
+            <div className="flex justify-between pt-3 border-t border-neutral-800 text-sm font-extrabold text-ink">
               <span>Order Total</span>
-              <span className="text-lg font-black text-white">${grandTotal.toFixed(2)}</span>
+              <span className="text-lg font-black text-ink">${grandTotal.toFixed(2)}</span>
             </div>
           </div>
 

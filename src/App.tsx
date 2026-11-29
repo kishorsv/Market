@@ -27,7 +27,6 @@ import { MarketplaceContainer } from './components/marketplace/MarketplaceContai
 import { OptionChainStudio } from './components/options/OptionChainStudio';
 import { FuturesMarketStudio } from './components/derivatives/FuturesMarketStudio';
 import { InstitutionalScreener } from './components/screener/InstitutionalScreener';
-import { MarketNewsFeed } from './components/news/MarketNewsFeed';
 import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 const AppContent: React.FC = () => {
@@ -76,12 +75,6 @@ const AppContent: React.FC = () => {
       case 'analyst':
         return <NEXORAAnalystChat />;
       case 'news':
-        return (
-          <div className="space-y-8">
-            <MarketNewsFeed />
-            <AIReportGenerator />
-          </div>
-        );
       case 'reports':
         return <AIReportGenerator />;
       case 'about':
@@ -96,11 +89,9 @@ const AppContent: React.FC = () => {
   return (
     <div
       id="app-root-shell"
-      className={`min-h-screen ${
-        isDayTrader ? 'bg-[#F8FAFC] text-slate-900' : 'bg-[#07090E] text-[#F8FAFC]'
-      } flex flex-col selection:bg-[#3B82F6] selection:text-white font-sans transition-colors duration-200`}
+      className="min-h-screen bg-canvas text-ink flex flex-col selection:bg-accent selection:text-accent-contrast font-sans transition-colors duration-200"
     >
-      {/* 1. Dark Premium Sidebar */}
+      {/* 1. Institutional Navigation Sidebar */}
       <Sidebar
         collapsed={sidebarCollapsed}
         setCollapsed={setSidebarCollapsed}
@@ -108,13 +99,13 @@ const AppContent: React.FC = () => {
         setMobileOpen={setMobileSidebarOpen}
       />
 
-      {/* 2. Clean Floating Top Navigation */}
+      {/* 2. Floating Top Navigation */}
       <TopNavbar
         onToggleMobileMenu={() => setMobileSidebarOpen(true)}
         collapsed={sidebarCollapsed}
       />
 
-      {/* 3. Live Market Status & Telemetry Strip */}
+      {/* 3. Live Market Session & Margin Bar */}
       <div className={`transition-all duration-200 ${sidebarCollapsed ? 'lg:pl-18' : 'lg:pl-64'}`}>
         <MarketLiveStatusBar />
       </div>
@@ -129,10 +120,10 @@ const AppContent: React.FC = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={activePage}
-            initial={{ opacity: 0, y: 8, filter: 'blur(3px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -8, filter: 'blur(3px)' }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-7xl mx-auto"
           >
             {renderActivePage()}
@@ -158,22 +149,23 @@ const AppContent: React.FC = () => {
           return (
             <div
               key={n.id}
-              className="pointer-events-auto bg-[#0F1420]/95 backdrop-blur-xl border border-white/[0.1] text-white p-3.5 rounded-2xl shadow-2xl flex items-start gap-3 max-w-sm animate-in slide-in-from-bottom-2 duration-150"
+              className="pointer-events-auto bg-surface border border-hairline text-ink p-3.5 rounded-xl shadow-xl flex items-start gap-3 max-w-sm animate-in slide-in-from-bottom-2 duration-150"
             >
               {n.type === 'success' ? (
-                <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
               ) : n.type === 'error' ? (
-                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
               ) : (
-                <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
               )}
               <div className="space-y-0.5 flex-1 text-xs">
-                <h5 className="font-bold text-white">{n.title}</h5>
-                <p className="text-[11px] text-slate-300 leading-snug">{n.message}</p>
+                <h5 className="font-semibold text-ink">{n.title}</h5>
+                <p className="text-[11px] text-ink-secondary leading-snug">{n.message}</p>
               </div>
               <button
                 onClick={() => removeNotification(n.id)}
-                className="text-slate-400 hover:text-white p-0.5 cursor-pointer transition-colors"
+                className="text-ink-muted hover:text-ink p-0.5 cursor-pointer transition-colors"
+                aria-label="Dismiss notification"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

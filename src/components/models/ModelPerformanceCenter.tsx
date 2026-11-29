@@ -61,7 +61,7 @@ export const ModelPerformanceCenter: React.FC = () => {
             <Cpu className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-white">Model Performance & Machine Learning Arena</h1>
+            <h1 className="text-2xl font-black text-ink">Model Performance & Machine Learning Arena</h1>
             <p className="text-xs sm:text-sm text-neutral-400 mt-1">
               Walk-forward evaluation, error distributions, confusion matrices, and explainability metrics for{' '}
               <span className="text-blue-400 font-mono font-bold">{selectedSymbol}</span>.
@@ -90,7 +90,7 @@ export const ModelPerformanceCenter: React.FC = () => {
               <span>{tab.label}</span>
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-md ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-neutral-800 text-neutral-400'
+                  isSelected ? 'bg-white/20 text-ink' : 'bg-neutral-800 text-neutral-400'
                 }`}
               >
                 {tab.badge}
@@ -117,14 +117,14 @@ export const ModelPerformanceCenter: React.FC = () => {
             {/* Mean Absolute Error (MAE) */}
             <div className="bg-neutral-900 border border-neutral-800 p-4 rounded-2xl space-y-1">
               <span className="text-[11px] text-neutral-400 block font-medium">MAE (Absolute Error)</span>
-              <div className="text-2xl font-black text-white font-mono">${metrics.mae}</div>
+              <div className="text-2xl font-black text-ink font-mono">${metrics.mae}</div>
               <span className="text-[10px] text-neutral-400">Avg deviation</span>
             </div>
 
             {/* Root Mean Squared Error (RMSE) */}
             <div className="bg-neutral-900 border border-neutral-800 p-4 rounded-2xl space-y-1">
               <span className="text-[11px] text-neutral-400 block font-medium">RMSE</span>
-              <div className="text-2xl font-black text-white font-mono">${metrics.rmse}</div>
+              <div className="text-2xl font-black text-ink font-mono">${metrics.rmse}</div>
               <span className="text-[10px] text-neutral-400">Penalizes large errors</span>
             </div>
 
@@ -243,7 +243,7 @@ export const ModelPerformanceCenter: React.FC = () => {
 
           {/* Model Strengths, Weaknesses, & Full Comparison Arena Table */}
           <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-6">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <h2 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
               <BarChart className="w-4 h-4 text-cyan-400" />
               Machine Learning Model Arena (Comparative Matrix)
             </h2>
@@ -276,14 +276,14 @@ export const ModelPerformanceCenter: React.FC = () => {
                           isCurrent ? 'bg-blue-600/15 font-semibold' : 'hover:bg-neutral-800/40'
                         }`}
                       >
-                        <td className="p-3 font-sans font-bold text-white flex items-center gap-2">
+                        <td className="p-3 font-sans font-bold text-ink flex items-center gap-2">
                           {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />}
                           <span>{m.name}</span>
                         </td>
                         <td className="p-3 font-sans text-neutral-400">{m.category}</td>
                         <td className="p-3 text-emerald-400 font-bold">{m.directionalAccuracy}%</td>
-                        <td className="p-3 text-white">${m.mae}</td>
-                        <td className="p-3 text-white">${m.rmse}</td>
+                        <td className="p-3 text-ink">${m.mae}</td>
+                        <td className="p-3 text-ink">${m.rmse}</td>
                         <td className="p-3 text-cyan-400">{m.precision}%</td>
                         <td className="p-3 text-amber-400">{m.trainingTimeMs}ms</td>
                         <td className="p-3 font-sans text-[11px] text-neutral-300">

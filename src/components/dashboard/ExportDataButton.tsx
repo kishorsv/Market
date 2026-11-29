@@ -157,7 +157,7 @@ export const ExportDataButton: React.FC<ExportDataButtonProps> = ({
         <span>Export Data</span>
         <ChevronDown
           className={`w-3 h-3 text-neutral-400 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-white' : ''
+            isOpen ? 'rotate-180 text-ink' : ''
           }`}
         />
       </button>
@@ -176,13 +176,13 @@ export const ExportDataButton: React.FC<ExportDataButtonProps> = ({
                 <FileDown className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white leading-tight">Export Analytical View</h4>
+                <h4 className="text-sm font-bold text-ink leading-tight">Export Analytical View</h4>
                 <p className="text-[11px] text-neutral-400">Download current workstation intelligence</p>
               </div>
             </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded-lg text-neutral-400 hover:text-ink hover:bg-neutral-800 transition-colors"
               title="Close export menu"
             >
               <X className="w-4 h-4" />
@@ -201,25 +201,25 @@ export const ExportDataButton: React.FC<ExportDataButtonProps> = ({
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-3 h-3 text-neutral-500 flex-shrink-0" />
                 <span className="truncate">
-                  Range: <strong className="text-white font-sans">{timeframe}</strong> ({stockHistory.length} bars)
+                  Range: <strong className="text-ink font-sans">{timeframe}</strong> ({stockHistory.length} bars)
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Cpu className="w-3 h-3 text-neutral-500 flex-shrink-0" />
                 <span className="truncate">
-                  Model: <strong className="text-white font-sans">{selectedModel.toUpperCase()}</strong> ({selectedHorizon})
+                  Model: <strong className="text-ink font-sans">{selectedModel.toUpperCase()}</strong> ({selectedHorizon})
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Layers className="w-3 h-3 text-neutral-500 flex-shrink-0" />
                 <span className="truncate">
-                  Chart: <strong className="text-white font-sans capitalize">{chartType}</strong>
+                  Chart: <strong className="text-ink font-sans capitalize">{chartType}</strong>
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-3 h-3 text-neutral-500 flex-shrink-0" />
                 <span className="truncate">
-                  Technicals: <strong className="text-white font-sans">{activeIndicatorCount} active</strong>
+                  Technicals: <strong className="text-ink font-sans">{activeIndicatorCount} active</strong>
                 </span>
               </div>
             </div>
@@ -235,7 +235,7 @@ export const ExportDataButton: React.FC<ExportDataButtonProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">CSV Data & Technicals</span>
+                    <span className="text-xs font-bold text-ink">CSV Data & Technicals</span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-700 text-neutral-300 font-mono">
                       .csv
                     </span>
@@ -263,7 +263,7 @@ export const ExportDataButton: React.FC<ExportDataButtonProps> = ({
                   </>
                 ) : exportSuccess === 'csv' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-white" />
+                    <Check className="w-3.5 h-3.5 text-ink" />
                     <span>CSV Downloaded!</span>
                   </>
                 ) : (
@@ -283,7 +283,7 @@ export const ExportDataButton: React.FC<ExportDataButtonProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">PDF Analytical Dossier</span>
+                    <span className="text-xs font-bold text-ink">PDF Analytical Dossier</span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-700 text-neutral-300 font-mono">
                       .pdf
                     </span>
@@ -311,7 +311,7 @@ export const ExportDataButton: React.FC<ExportDataButtonProps> = ({
                   </>
                 ) : exportSuccess === 'pdf' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-white" />
+                    <Check className="w-3.5 h-3.5 text-ink" />
                     <span>PDF Downloaded!</span>
                   </>
                 ) : (

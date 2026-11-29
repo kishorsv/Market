@@ -96,7 +96,7 @@ export const BacktestingLab: React.FC = () => {
               <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
                 <SlidersHorizontal className="w-5 h-5" />
               </div>
-              <h1 className="text-2xl font-black text-white">Algorithmic Backtesting Lab</h1>
+              <h1 className="text-2xl font-black text-ink">Algorithmic Backtesting Lab</h1>
             </div>
             <p className="text-xs sm:text-sm text-neutral-400 mt-1">
               Historical simulation engine for <span className="text-blue-400 font-mono font-bold">{selectedSymbol}</span> with slippage, stop-losses, and performance attribution.
@@ -133,7 +133,7 @@ export const BacktestingLab: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white text-xs">{s.name}</span>
+                  <span className="font-semibold text-ink text-xs">{s.name}</span>
                   {strategy === s.id && <CheckCircle2 className="w-4 h-4 text-blue-400" />}
                 </div>
                 <p className="text-[11px] text-neutral-400 mt-1 leading-snug">{s.desc}</p>
@@ -153,7 +153,7 @@ export const BacktestingLab: React.FC = () => {
             <div className="space-y-2 bg-neutral-950/60 p-4 rounded-xl border border-neutral-800">
               <div className="flex items-center justify-between">
                 <span className="text-neutral-400">Starting Portfolio Capital</span>
-                <span className="font-mono font-bold text-white">${(initialCapital ?? 0).toLocaleString()}</span>
+                <span className="font-mono font-bold text-ink">${(initialCapital ?? 0).toLocaleString()}</span>
               </div>
               <input
                 type="range"
@@ -175,7 +175,7 @@ export const BacktestingLab: React.FC = () => {
             <div className="space-y-2 bg-neutral-950/60 p-4 rounded-xl border border-neutral-800">
               <div className="flex items-center justify-between">
                 <span className="text-neutral-400">Commission & Slippage Fee</span>
-                <span className="font-mono font-bold text-white">{tradeFeePercent}%</span>
+                <span className="font-mono font-bold text-ink">{tradeFeePercent}%</span>
               </div>
               <input
                 type="range"
@@ -291,7 +291,7 @@ export const BacktestingLab: React.FC = () => {
             {/* Sharpe Ratio */}
             <div className="bg-neutral-900 border border-neutral-800 p-4 rounded-2xl space-y-1">
               <span className="text-[11px] text-neutral-400 block font-medium">Sharpe Ratio</span>
-              <div className="text-xl sm:text-2xl font-black text-white font-mono">
+              <div className="text-xl sm:text-2xl font-black text-ink font-mono">
                 {result.sharpeRatio.toFixed(2)}
               </div>
               <span className="text-[10px] text-neutral-400">Risk-adjusted return</span>
@@ -321,7 +321,7 @@ export const BacktestingLab: React.FC = () => {
           {/* Equity Curve SVG Visualizer */}
           <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-800 pb-3">
-              <h3 className="font-bold text-white text-sm flex items-center gap-2">
+              <h3 className="font-bold text-ink text-sm flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-blue-400" />
                 Portfolio Equity Curve vs Benchmark
               </h3>
@@ -360,15 +360,15 @@ export const BacktestingLab: React.FC = () => {
                   return (
                     <g>
                       {/* Grid */}
-                      <line x1="20" y1="20" x2="780" y2="20" stroke="#262626" strokeDasharray="3 3" />
-                      <line x1="20" y1="100" x2="780" y2="100" stroke="#262626" strokeDasharray="3 3" />
-                      <line x1="20" y1="180" x2="780" y2="180" stroke="#262626" strokeDasharray="3 3" />
+                      <line x1="20" y1="20" x2="780" y2="20" stroke="var(--border-color)" strokeDasharray="3 3" />
+                      <line x1="20" y1="100" x2="780" y2="100" stroke="var(--border-color)" strokeDasharray="3 3" />
+                      <line x1="20" y1="180" x2="780" y2="180" stroke="var(--border-color)" strokeDasharray="3 3" />
 
                       {/* Benchmark Line */}
-                      <path d={benchPath} fill="none" stroke="#525252" strokeWidth="1.5" strokeDasharray="4 2" />
+                      <path d={benchPath} fill="none" stroke="var(--text-muted)" strokeWidth="1.5" strokeDasharray="4 2" />
 
                       {/* Strategy Line */}
-                      <path d={stratPath} fill="none" stroke="#3b82f6" strokeWidth="2.5" />
+                      <path d={stratPath} fill="none" stroke="var(--accent-primary)" strokeWidth="2.5" />
                     </g>
                   );
                 })()}
@@ -378,7 +378,7 @@ export const BacktestingLab: React.FC = () => {
 
           {/* Trade Execution Audit Log Table */}
           <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4">
-            <h3 className="font-bold text-white text-sm flex items-center justify-between">
+            <h3 className="font-bold text-ink text-sm flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-400" />
                 Detailed Execution Log ({result.trades.length} Orders)
@@ -416,7 +416,7 @@ export const BacktestingLab: React.FC = () => {
                           {t.type}
                         </span>
                       </td>
-                      <td className="p-2.5 text-white">${t.price.toFixed(2)}</td>
+                      <td className="p-2.5 text-ink">${t.price.toFixed(2)}</td>
                       <td className="p-2.5 text-neutral-300">{t.shares}</td>
                       <td className="p-2.5 text-neutral-300">${(t.amount ?? 0).toLocaleString()}</td>
                       <td className="p-2.5 text-neutral-500">${t.fee.toFixed(2)}</td>

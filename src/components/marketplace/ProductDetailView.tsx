@@ -120,7 +120,7 @@ export const ProductDetailView: React.FC = () => {
     <div className="space-y-10 pb-16">
       {/* Breadcrumb Navigation */}
       <nav className="flex items-center gap-2 text-xs text-neutral-400">
-        <button onClick={() => setMarketView('explore')} className="hover:text-white transition-colors">
+        <button onClick={() => setMarketView('explore')} className="hover:text-ink transition-colors">
           Home
         </button>
         <ChevronRight className="w-3 h-3 text-neutral-600" />
@@ -128,7 +128,7 @@ export const ProductDetailView: React.FC = () => {
           onClick={() => {
             setMarketView('catalog');
           }}
-          className="hover:text-white transition-colors"
+          className="hover:text-ink transition-colors"
         >
           {product.category?.name || 'Catalog'}
         </button>
@@ -201,14 +201,14 @@ export const ProductDetailView: React.FC = () => {
                   navigator.clipboard?.writeText(window.location.href);
                   showToast('Product link copied to clipboard!', 'success');
                 }}
-                className="text-neutral-400 hover:text-white text-xs flex items-center gap-1.5 p-1.5 rounded-lg hover:bg-neutral-850"
+                className="text-neutral-400 hover:text-ink text-xs flex items-center gap-1.5 p-1.5 rounded-lg hover:bg-neutral-850"
               >
                 <Share2 className="w-3.5 h-3.5" /> Share
               </button>
             </div>
 
             {/* Product Title */}
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight leading-snug">
               {product.title}
             </h1>
 
@@ -225,7 +225,7 @@ export const ProductDetailView: React.FC = () => {
                   <Store className="w-3.5 h-3.5 text-emerald-400" />
                   <span>
                     Fulfilled by{' '}
-                    <strong className="text-white font-medium">{product.seller.storeName}</strong>
+                    <strong className="text-ink font-medium">{product.seller.storeName}</strong>
                   </span>
                   <span className="text-[10px] text-emerald-400 bg-emerald-950/50 border border-emerald-800/40 px-1.5 py-0.2 rounded font-semibold">
                     Verified Merchant
@@ -236,7 +236,7 @@ export const ProductDetailView: React.FC = () => {
 
             {/* Price Display */}
             <div className="flex items-baseline gap-3 pt-2">
-              <span className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+              <span className="text-3xl sm:text-4xl font-black text-ink tracking-tight">
                 ${currentPrice.toFixed(2)}
               </span>
               {product.basePrice > currentPrice && (
@@ -310,15 +310,15 @@ export const ProductDetailView: React.FC = () => {
                   <button
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     disabled={quantity <= 1 || isOutOfStock}
-                    className="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-white disabled:opacity-30 text-sm font-bold"
+                    className="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-ink disabled:opacity-30 text-sm font-bold"
                   >
                     -
                   </button>
-                  <span className="w-10 text-center text-xs font-bold text-white">{quantity}</span>
+                  <span className="w-10 text-center text-xs font-bold text-ink">{quantity}</span>
                   <button
                     onClick={() => setQuantity((q) => Math.min(currentStock, q + 1))}
                     disabled={quantity >= currentStock || isOutOfStock}
-                    className="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-white disabled:opacity-30 text-sm font-bold"
+                    className="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-ink disabled:opacity-30 text-sm font-bold"
                   >
                     +
                   </button>
@@ -374,7 +374,7 @@ export const ProductDetailView: React.FC = () => {
           <button
             onClick={() => setActiveTab('specs')}
             className={`pb-2 text-xs sm:text-sm font-bold transition-all relative ${
-              activeTab === 'specs' ? 'text-blue-400' : 'text-neutral-400 hover:text-white'
+              activeTab === 'specs' ? 'text-blue-400' : 'text-neutral-400 hover:text-ink'
             }`}
           >
             Technical Specifications
@@ -386,7 +386,7 @@ export const ProductDetailView: React.FC = () => {
           <button
             onClick={() => setActiveTab('ai-summary')}
             className={`pb-2 text-xs sm:text-sm font-bold transition-all relative flex items-center gap-1.5 ${
-              activeTab === 'ai-summary' ? 'text-blue-400' : 'text-neutral-400 hover:text-white'
+              activeTab === 'ai-summary' ? 'text-blue-400' : 'text-neutral-400 hover:text-ink'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-blue-400" />
@@ -399,7 +399,7 @@ export const ProductDetailView: React.FC = () => {
           <button
             onClick={() => setActiveTab('reviews')}
             className={`pb-2 text-xs sm:text-sm font-bold transition-all relative ${
-              activeTab === 'reviews' ? 'text-blue-400' : 'text-neutral-400 hover:text-white'
+              activeTab === 'reviews' ? 'text-blue-400' : 'text-neutral-400 hover:text-ink'
             }`}
           >
             Customer Reviews ({product.reviews?.length || product.reviewCount})
@@ -412,7 +412,7 @@ export const ProductDetailView: React.FC = () => {
         {/* Tab 1: Specifications */}
         {activeTab === 'specs' && (
           <div className="space-y-4">
-            <h4 className="text-sm font-bold text-white mb-2">Detailed Product Specifications</h4>
+            <h4 className="text-sm font-bold text-ink mb-2">Detailed Product Specifications</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {product.specifications && Object.keys(product.specifications).length > 0 ? (
                 Object.entries(product.specifications).map(([key, val]) => (
@@ -421,7 +421,7 @@ export const ProductDetailView: React.FC = () => {
                     className="p-3 bg-neutral-950 border border-neutral-800 rounded-xl flex items-center justify-between text-xs"
                   >
                     <span className="text-neutral-400 font-medium">{key}</span>
-                    <span className="text-white font-semibold">{val}</span>
+                    <span className="text-ink font-semibold">{val}</span>
                   </div>
                 ))
               ) : (
@@ -439,7 +439,7 @@ export const ProductDetailView: React.FC = () => {
                 <Sparkles className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="font-bold text-sm text-white">Gemini 3.8 Customer Sentiment Analysis</h4>
+                <h4 className="font-bold text-sm text-ink">Gemini 3.8 Customer Sentiment Analysis</h4>
                 <p className="text-xs text-neutral-400">
                   Synthesizing hundreds of verified owner purchase reviews to surface honest pros and cons.
                 </p>
@@ -509,7 +509,7 @@ export const ProductDetailView: React.FC = () => {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
               <div className="flex items-center gap-4">
-                <div className="text-3xl font-black text-white">{product.rating.toFixed(1)}</div>
+                <div className="text-3xl font-black text-ink">{product.rating.toFixed(1)}</div>
                 <div>
                   <div className="flex items-center text-amber-400 text-xs">
                     {[1, 2, 3, 4, 5].map((s) => (
@@ -533,7 +533,7 @@ export const ProductDetailView: React.FC = () => {
                         <div className="w-6 h-6 rounded-full bg-blue-600/30 text-blue-400 flex items-center justify-center font-bold text-xs">
                           {rev.userName[0]}
                         </div>
-                        <span className="text-xs font-bold text-white">{rev.userName}</span>
+                        <span className="text-xs font-bold text-ink">{rev.userName}</span>
                         {rev.isVerifiedPurchase && (
                           <span className="text-[10px] text-emerald-400 font-medium bg-emerald-950/60 border border-emerald-800/40 px-1.5 py-0.2 rounded">
                             Verified Purchase
@@ -564,7 +564,7 @@ export const ProductDetailView: React.FC = () => {
       {/* Related Products Carousel */}
       {product.relatedProducts && product.relatedProducts.length > 0 && (
         <div className="space-y-4 pt-4">
-          <h3 className="text-lg font-bold text-white tracking-tight">Frequently Bought Together</h3>
+          <h3 className="text-lg font-bold text-ink tracking-tight">Frequently Bought Together</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {product.relatedProducts.map((rel) => (
               <div
@@ -579,9 +579,9 @@ export const ProductDetailView: React.FC = () => {
                   alt={rel.title}
                   className="w-full h-36 object-cover rounded-xl mb-3 bg-neutral-950"
                 />
-                <h4 className="font-semibold text-xs text-white line-clamp-1 mb-1">{rel.title}</h4>
+                <h4 className="font-semibold text-xs text-ink line-clamp-1 mb-1">{rel.title}</h4>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-white">${rel.salePrice.toFixed(2)}</span>
+                  <span className="font-bold text-ink">${rel.salePrice.toFixed(2)}</span>
                   <div className="flex items-center text-amber-400 text-[11px]">
                     <Star className="w-3 h-3 fill-current mr-0.5" />
                     {rel.rating.toFixed(1)}

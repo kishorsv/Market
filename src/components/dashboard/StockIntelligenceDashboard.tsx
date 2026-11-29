@@ -1,16 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
+import { motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
-import { FlagshipHeroMarketCard } from './FlagshipHeroMarketCard';
-import { AiIntelligencePanel } from './AiIntelligencePanel';
-import { InteractiveMarketGrid } from './InteractiveMarketGrid';
+import { InteractiveStockChart, ChartExportHandle } from '../charts/InteractiveStockChart';
 import { MarketCard } from './MarketCard';
 import { MarketSentimentIndex } from './MarketSentimentIndex';
 import { AiMarketCopilot } from '../chat/AiMarketCopilot';
-import { MarketNewsFeed } from '../news/MarketNewsFeed';
-import { AnimatedCounter } from '../common/AnimatedCounter';
-import { DataFlowStream } from '../common/DataFlowStream';
-import { LiveIndicator } from '../common/LiveIndicator';
 import { api } from '../../services/api';
 import {
   Brain,
@@ -30,20 +24,12 @@ import {
   ChevronRight,
   Clock,
   ShieldCheck,
-  Flame,
-  BarChart2,
-  Sliders,
 } from 'lucide-react';
-import { StockSummary } from '../../types/stock';
+import { PredictionHorizon, TimeFrame } from '../../types/stock';
 
 export const StockIntelligenceDashboard: React.FC = () => {
+  const chartRef = useRef<ChartExportHandle>(null);
   const [marketIndices, setMarketIndices] = useState<any[]>([]);
-  const [catalogStocks, setCatalogStocks] = useState<StockSummary[]>([]);
-  const [topGainers, setTopGainers] = useState<StockSummary[]>([]);
-  const [topLosers, setTopLosers] = useState<StockSummary[]>([]);
-  const [highVolume, setHighVolume] = useState<StockSummary[]>([]);
-  const [activeMoverTab, setActiveMoverTab] = useState<'gainers' | 'losers' | 'volume'>('gainers');
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
   const {
     selectedSymbol,
@@ -51,10 +37,8 @@ export const StockIntelligenceDashboard: React.FC = () => {
     selectedStock,
     stockHistory,
     currentPrediction,
-    timeframe,
-    setTimeframe,
-    chartType,
-    setChartType,
+    selectedHorizon,
+    setSelectedHorizon,
     watchlist,
     setActivePage,
     alerts,
@@ -64,42 +48,23 @@ export const StockIntelligenceDashboard: React.FC = () => {
     refreshStockData,
   } = useApp();
 
-  // Load macro indices & full catalog from backend
+  // Load macro indices for the overview cards
   useEffect(() => {
     let mounted = true;
     api
       .getMarketOverview()
       .then((data) => {
-        if (!mounted) return;
-        if (data?.indices) setMarketIndices(data.indices);
-        if (data?.topGainers) setTopGainers(data.topGainers);
-        if (data?.topLosers) setTopLosers(data.topLosers);
-        if (data?.highVolume) setHighVolume(data.highVolume);
+        if (mounted && data?.indices) {
+          setMarketIndices(data.indices);
+        }
       })
-      .catch((err) => console.error('Failed to load market overview', err));
-
-    api
-      .searchStocks('')
-      .then((stocks) => {
-        if (mounted && stocks) setCatalogStocks(stocks);
-      })
-      .catch(() => {});
-
+      .catch((err) => console.error('Failed to load indices', err));
     return () => {
       mounted = false;
     };
   }, []);
 
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await refreshStockData();
-    } finally {
-      setTimeout(() => setIsRefreshing(false), 500);
-    }
-  };
-
-  // Dynamic greeting based on time of day
+  // Time-based dynamic greeting
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';
@@ -210,58 +175,38 @@ export const StockIntelligenceDashboard: React.FC = () => {
     });
   }, [livePrices, selectedStock]);
 
-  const activeMoversList = activeMoverTab === 'gainers'
-    ? topGainers
-    : activeMoverTab === 'losers'
-    ? topLosers
-    : highVolume;
-
   return (
-    <div className="space-y-7">
-      {/* 1. FINANCIAL COMMAND CENTER TOP BAR */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#080B11]/95 border border-white/[0.08] rounded-3xl p-5 sm:p-7 shadow-2xl backdrop-blur-2xl relative overflow-hidden">
-        {/* Subtle Ambient Radial Lighting */}
-        <div className="absolute -top-24 -left-24 w-80 h-80 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-purple-600/10 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="relative z-10 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <LiveIndicator status="live" label="MARKET LIVE" />
-            <span className="text-slate-600 text-xs">•</span>
-            <span className="text-[11px] font-mono text-slate-300 font-semibold">
-              NSE / BSE REGULAR SESSION
-            </span>
-            <span className="text-slate-600 text-xs">•</span>
-            <span className="text-[11px] font-mono text-cyan-400">
-              India VIX: 13.45 (-0.42%)
+    <div className="space-y-6">
+      {/* 1. TOP HEADER: GREETING & MARKET SENTIMENT OVERVIEW */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface border border-hairline rounded-xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+        <div>
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#22C55E] font-semibold">
+              NSE / BSE Regular Session • Real-time Data Feed
             </span>
           </div>
-
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Financial Command Center
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+            {greeting}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-xl">
-            Real-time institutional liquidity feeds, continuous Black-Scholes Greeks, and multi-horizon AI consensus.
+          <p className="text-xs sm:text-sm text-ink-secondary mt-1">
+            Institutional volatility regimes, F&O derivatives structure, and grounded AI insights.
           </p>
         </div>
 
-        {/* Data Stream Conduit + Quick Action Buttons */}
-        <div className="flex flex-wrap items-center gap-3 relative z-10">
-          <DataFlowStream fromLabel="TICK INGEST" toLabel="GREEKS ENGINE" rate="1.2M/s" />
-
+        <div className="flex items-center gap-2.5">
           <button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="px-3.5 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border border-white/[0.08] text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+            onClick={() => refreshStockData()}
+            className="btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
             title="Sync live quote data"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-slate-300 ${isRefreshing ? 'animate-spin text-blue-400' : ''}`} />
-            <span>Sync Feeds</span>
+            <RefreshCw className="w-3.5 h-3.5 text-ink-secondary" />
+            <span>Sync Feed</span>
           </button>
 
           <button
             onClick={() => openTradeModal(selectedSymbol, 'BUY')}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-blue-500/30 transition-all cursor-pointer"
+            className="btn-primary px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer shadow-md"
           >
             <Plus className="w-4 h-4" />
             <span>Quick Order</span>
@@ -269,94 +214,96 @@ export const StockIntelligenceDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. LAYERED SUMMARY METRICS: Market Regime, Portfolio, Today's P&L, Watchlist */}
+      {/* 2. SUMMARY METRICS ROW: Market Status, Portfolio Summary, Watchlist */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Market Status Card */}
-        <div className="bg-[#090D15]/90 border border-white/[0.08] rounded-2xl p-4 shadow-lg space-y-1 backdrop-blur-xl">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between font-mono">
-            <span>Market Regime</span>
-            <Globe2 className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="bg-surface border border-hairline rounded-xl p-4 shadow-md space-y-1">
+          <div className="text-[11px] font-semibold text-ink-secondary uppercase tracking-wider flex items-center justify-between">
+            <span>Market Status</span>
+            <Globe2 className="w-3.5 h-3.5 text-accent" />
           </div>
-          <div className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <span>Low Volatility Expansion</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          <div className="text-base sm:text-lg font-bold text-ink flex items-center gap-2">
+            <span>NSE / BSE Active</span>
+            <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
           </div>
-          <div className="text-[11px] text-slate-400 font-mono">
-            India VIX: <span className="text-white">13.45</span> • PCR: <span className="text-emerald-400">1.18</span>
+          <div className="text-[11px] text-ink-muted font-mono">
+            India VIX: <span className="text-ink">13.45</span> • Regime: <span className="text-[#22C55E]">Low Volatility</span>
           </div>
         </div>
 
         {/* Portfolio Summary Card */}
         <div
           onClick={() => setActivePage('portfolio')}
-          className="bg-[#090D15]/90 hover:bg-[#111724] border border-white/[0.08] hover:border-blue-500/50 rounded-2xl p-4 shadow-lg space-y-1 cursor-pointer transition-all group backdrop-blur-xl"
+          className="bg-surface hover:bg-elevated border border-hairline hover:border-accent/50 rounded-xl p-4 shadow-md space-y-1 cursor-pointer transition-all group"
         >
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between font-mono">
-            <span>Portfolio Net Asset</span>
-            <Briefcase className="w-3.5 h-3.5 text-blue-400" />
+          <div className="text-[11px] font-semibold text-ink-secondary uppercase tracking-wider flex items-center justify-between">
+            <span>Portfolio Value</span>
+            <Briefcase className="w-3.5 h-3.5 text-accent" />
           </div>
-          <div className="text-base sm:text-lg font-bold font-mono text-white font-tabular">
-            <AnimatedCounter value={portfolioMetrics.totalValue} prefix="₹" decimals={2} />
+          <div className="text-base sm:text-lg font-bold font-mono text-ink font-tabular">
+            ₹{portfolioMetrics.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
-          <div className="text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Cash: ₹{portfolioMetrics.cashBalance.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-            <span className="text-blue-400 font-medium group-hover:translate-x-0.5 transition-transform">Manage →</span>
+          <div className="text-[11px] text-ink-secondary flex items-center justify-between">
+            <span>Cash: ₹{(portfolioMetrics.cashBalance).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+            <span className="text-accent font-medium group-hover:translate-x-0.5 transition-transform">View →</span>
           </div>
         </div>
 
         {/* Today's P&L Card */}
-        <div className="bg-[#090D15]/90 border border-white/[0.08] rounded-2xl p-4 shadow-lg space-y-1 backdrop-blur-xl">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between font-mono">
-            <span>Today's Realized P&L</span>
-            <Activity className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="bg-surface border border-hairline rounded-xl p-4 shadow-md space-y-1">
+          <div className="text-[11px] font-semibold text-ink-secondary uppercase tracking-wider flex items-center justify-between">
+            <span>Today's P&L</span>
+            <Activity className="w-3.5 h-3.5 text-[#22C55E]" />
           </div>
-          <div className="text-base sm:text-lg font-bold font-mono text-emerald-400 font-tabular flex items-center gap-1.5">
-            <span>+<AnimatedCounter value={Math.abs(portfolioMetrics.todayChange ?? 0)} prefix="₹" decimals={2} /></span>
-            <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+          <div className="text-base sm:text-lg font-bold font-mono text-[#22C55E] font-tabular flex items-center gap-1.5">
+            <span>+₹{Math.abs(portfolioMetrics.todayChange ?? 0).toFixed(2)}</span>
+            <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-[#22C55E]/10 border border-hairline">
               +{(portfolioMetrics.todayChangePct ?? 0).toFixed(2)}%
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 font-mono">
-            Return: <span className="text-emerald-400 font-semibold">+{(portfolioMetrics.totalReturnPct ?? 0).toFixed(2)}%</span>
+          <div className="text-[11px] text-ink-muted font-mono">
+            Total Return: <span className="text-[#22C55E] font-semibold">+{(portfolioMetrics.totalReturnPct ?? 0).toFixed(2)}%</span>
           </div>
         </div>
 
-        {/* Watchlist & Armed Alerts Card */}
+        {/* Watchlist Quick Summary Card */}
         <div
           onClick={() => setActivePage('watchlist')}
-          className="bg-[#090D15]/90 hover:bg-[#111724] border border-white/[0.08] hover:border-purple-500/50 rounded-2xl p-4 shadow-lg space-y-1 cursor-pointer transition-all group backdrop-blur-xl"
+          className="bg-surface hover:bg-elevated border border-hairline hover:border-accent/50 rounded-xl p-4 shadow-md space-y-1 cursor-pointer transition-all group"
         >
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between font-mono">
-            <span>Radar Watchlist</span>
-            <Bookmark className="w-3.5 h-3.5 text-purple-400" />
+          <div className="text-[11px] font-semibold text-ink-secondary uppercase tracking-wider flex items-center justify-between">
+            <span>Watchlist</span>
+            <Bookmark className="w-3.5 h-3.5 text-accent" />
           </div>
-          <div className="text-base sm:text-lg font-bold text-white font-mono flex items-center gap-2">
+          <div className="text-base sm:text-lg font-bold text-ink font-mono flex items-center gap-2">
             <span>{watchlist.length} Securities</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/[0.08]">
-              Arm Active
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-sidebar text-ink-secondary border border-hairline">
+              Active
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 flex items-center justify-between">
+          <div className="text-[11px] text-ink-secondary flex items-center justify-between">
             <span>Guards: {alerts.filter((a) => a.status === 'ACTIVE').length} armed</span>
-            <span className="text-purple-400 font-medium group-hover:translate-x-0.5 transition-transform">Radar →</span>
+            <span className="text-accent font-medium group-hover:translate-x-0.5 transition-transform">Manage →</span>
           </div>
         </div>
       </div>
 
-      {/* 3. MAJOR BENCHMARKS & EQUITIES: MINI SPARKLINE CARDS */}
-      <div className="space-y-3">
+      {/* 3. MAJOR INDICES: COMPACT PREMIUM CARDS WITH SPARKLINE CHARTS */}
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <h2 className="font-bold uppercase tracking-wider text-slate-300">
-              Benchmark Indices & High-Volume Leaders
+          <div className="flex items-center gap-2">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-secondary">
+              Major Benchmarks & Leaders
             </h2>
+            <span className="text-[10px] text-ink-muted font-mono">
+              Live Indian Equities & Indices
+            </span>
           </div>
           <button
             onClick={() => setActivePage('market')}
-            className="text-xs text-blue-400 hover:text-blue-300 font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+            className="text-xs text-accent hover:text-accent font-semibold transition-colors flex items-center gap-1"
           >
-            <span>All Benchmarks</span>
+            <span>All Markets</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -378,138 +325,256 @@ export const StockIntelligenceDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. FLAGSHIP HERO MARKET CARD (LARGE INTERACTIVE CHART & AMBIENT DEPTH) */}
+      {/* 4. MAIN INTERACTIVE CHART & TECHNICALS VIEW */}
       {selectedStock && (
-        <FlagshipHeroMarketCard
-          stock={selectedStock}
-          history={stockHistory}
-          forecastPoints={currentPrediction?.forecastPoints || currentPrediction?.predictions || []}
-          timeframe={timeframe}
-          setTimeframe={setTimeframe}
-          chartType={chartType}
-          setChartType={setChartType}
-          onTrade={() => openTradeModal(selectedStock.symbol, 'BUY')}
-        />
-      )}
+        <div className="bg-surface border border-hairline rounded-xl p-4 sm:p-6 shadow-xl space-y-5">
+          {/* Chart Header Row */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-hairline">
+            <div className="flex flex-wrap items-center gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-sidebar border border-hairline flex items-center justify-center font-bold text-sm font-mono text-ink shrink-0">
+                {selectedStock.symbol.substring(0, 3)}
+              </div>
 
-      {/* 5. MARKET MOVERS & ORDER FLOW TABS */}
-      <div className="bg-[#090D15]/95 border border-white/[0.08] rounded-3xl p-6 shadow-xl space-y-4 backdrop-blur-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
-              <Flame className="w-4 h-4" />
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-xl font-bold font-mono text-ink tracking-tight">
+                    {selectedStock.symbol}
+                  </h3>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded font-mono bg-sidebar text-ink-secondary border border-hairline">
+                    {selectedStock.exchange}
+                  </span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-accent/10 text-accent border border-accent/20">
+                    {selectedStock.sector}
+                  </span>
+                </div>
+                <p className="text-xs text-ink-secondary mt-0.5 truncate max-w-sm">
+                  {selectedStock.name}
+                </p>
+              </div>
+
+              <div className="lg:border-l lg:border-hairline lg:pl-4">
+                <div className="text-xl sm:text-2xl font-bold font-mono text-ink font-tabular tracking-tight">
+                  ₹{(selectedStock.price ?? 0).toFixed(2)}
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-mono font-bold font-tabular mt-0.5">
+                  <span
+                    className={`flex items-center gap-0.5 ${
+                      (selectedStock.changePercent ?? 0) >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'
+                    }`}
+                  >
+                    {(selectedStock.changePercent ?? 0) >= 0 ? (
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    ) : (
+                      <ArrowDownRight className="w-3.5 h-3.5" />
+                    )}
+                    {(selectedStock.changePercent ?? 0) >= 0 ? '+' : ''}
+                    {(selectedStock.changePercent ?? 0).toFixed(2)}%
+                  </span>
+                  <span className="text-ink-muted">
+                    (₹{Math.abs(selectedStock.change ?? 0).toFixed(2)})
+                  </span>
+                </div>
+              </div>
             </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                Market Movers & Order Flow Accumulation
-              </h3>
-              <p className="text-[11px] text-slate-400 font-mono">
-                Live volume surges and directional momentum ranking
-              </p>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => openTradeModal(selectedStock.symbol, 'BUY')}
+                className="btn-primary px-4 py-2 text-xs cursor-pointer shadow-md"
+              >
+                Trade {selectedStock.symbol}
+              </button>
             </div>
           </div>
 
-          {/* Movers Switcher Tabs */}
-          <div className="flex items-center gap-1 bg-[#101522] p-1 rounded-xl border border-white/[0.08]">
-            <button
-              onClick={() => setActiveMoverTab('gainers')}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                activeMoverTab === 'gainers'
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Top Gainers
-            </button>
-            <button
-              onClick={() => setActiveMoverTab('losers')}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                activeMoverTab === 'losers'
-                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Top Losers
-            </button>
-            <button
-              onClick={() => setActiveMoverTab('volume')}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                activeMoverTab === 'volume'
-                  ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Most Active
-            </button>
+          {/* D3 Interactive Chart Container */}
+          <div className="w-full">
+            <InteractiveStockChart
+              ref={chartRef}
+              symbol={selectedStock.symbol}
+              history={stockHistory}
+              forecastPoints={currentPrediction?.forecastPoints || currentPrediction?.predictions || []}
+            />
+          </div>
+
+          {/* Statistics Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 pt-3 border-t border-hairline text-xs font-tabular">
+            <div className="bg-sidebar p-2.5 rounded-lg border border-hairline">
+              <div className="text-[10px] text-ink-muted uppercase">Prev Close</div>
+              <div className="font-bold text-ink font-mono mt-0.5">
+                ₹{(selectedStock.previousClose ?? selectedStock.price ?? 0).toFixed(2)}
+              </div>
+            </div>
+            <div className="bg-sidebar p-2.5 rounded-lg border border-hairline">
+              <div className="text-[10px] text-ink-muted uppercase">Day High</div>
+              <div className="font-bold text-[#22C55E] font-mono mt-0.5">
+                ₹{(selectedStock.dayHigh ?? selectedStock.price ?? 0).toFixed(2)}
+              </div>
+            </div>
+            <div className="bg-sidebar p-2.5 rounded-lg border border-hairline">
+              <div className="text-[10px] text-ink-muted uppercase">Day Low</div>
+              <div className="font-bold text-[#EF4444] font-mono mt-0.5">
+                ₹{(selectedStock.dayLow ?? selectedStock.price ?? 0).toFixed(2)}
+              </div>
+            </div>
+            <div className="bg-sidebar p-2.5 rounded-lg border border-hairline">
+              <div className="text-[10px] text-ink-muted uppercase">Volume</div>
+              <div className="font-bold text-ink font-mono mt-0.5">
+                {selectedStock.volume != null ? `${(selectedStock.volume / 1e6).toFixed(1)}M` : 'N/A'}
+              </div>
+            </div>
+            <div className="bg-sidebar p-2.5 rounded-lg border border-hairline">
+              <div className="text-[10px] text-ink-muted uppercase">Market Cap</div>
+              <div className="font-bold text-ink font-mono mt-0.5">
+                {selectedStock.marketCap != null ? `₹${(selectedStock.marketCap / 1e9).toFixed(1)}B` : 'N/A'}
+              </div>
+            </div>
+            <div className="bg-sidebar p-2.5 rounded-lg border border-hairline">
+              <div className="text-[10px] text-ink-muted uppercase">P/E Ratio</div>
+              <div className="font-bold text-ink font-mono mt-0.5">
+                {selectedStock.peRatio != null ? `${selectedStock.peRatio.toFixed(1)}x` : 'N/A'}
+              </div>
+            </div>
+            <div className="bg-sidebar p-2.5 rounded-lg border border-hairline">
+              <div className="text-[10px] text-ink-muted uppercase">52W Range</div>
+              <div className="font-bold text-ink-secondary font-mono mt-0.5 truncate">
+                {selectedStock.fiftyTwoWeekLow != null && selectedStock.fiftyTwoWeekHigh != null
+                  ? `₹${selectedStock.fiftyTwoWeekLow.toFixed(0)} - ₹${selectedStock.fiftyTwoWeekHigh.toFixed(0)}`
+                  : 'N/A'}
+              </div>
+            </div>
+            <div className="bg-sidebar p-2.5 rounded-lg border border-hairline">
+              <div className="text-[10px] text-ink-muted uppercase">Div Yield</div>
+              <div className="font-bold text-ink font-mono mt-0.5">
+                {selectedStock.dividendYield != null
+                  ? `${(selectedStock.dividendYield * 100).toFixed(2)}%`
+                  : '0.00%'}
+              </div>
+            </div>
           </div>
         </div>
+      )}
 
-        {/* Movers Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {activeMoversList.slice(0, 4).map((mover) => {
-            const isGain = (mover.changePercent ?? 0) >= 0;
+      {/* 5. MARKET SENTIMENT & RISK GAUGE */}
+      <MarketSentimentIndex />
+
+      {/* 6. AI FORECAST CONSENSUS (DISTINCTIVE AI VISUAL IDENTITY) */}
+      {currentPrediction && selectedStock && (
+        <div className="bg-surface border border-hairline rounded-xl p-5 shadow-xl space-y-4 relative overflow-hidden ai-glow">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-accent/20 to-ai/20 text-ai border border-ai/30">
+                <Brain className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-ai/20 text-ai border border-ai/40 tracking-wider">
+                    ✦ AI INSIGHT
+                  </span>
+                  <h4 className="text-sm font-bold text-ink">
+                    Neural Consensus Forecast ({selectedHorizon}) — {selectedStock.symbol}
+                  </h4>
+                </div>
+                <p className="text-[11px] text-ink-secondary mt-0.5">
+                  Multi-model quantitative projection with statistical confidence intervals.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 bg-sidebar p-1 rounded-lg border border-hairline">
+              {(['1D', '7D', '14D', '30D', '90D'] as PredictionHorizon[]).map((h) => (
+                <button
+                  key={h}
+                  onClick={() => setSelectedHorizon(h)}
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
+                    selectedHorizon === h
+                      ? 'bg-gradient-to-r from-accent to-ai text-white shadow-xs'
+                      : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {h}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {(() => {
+            const lower80 =
+              currentPrediction.confidenceInterval?.lower80 ??
+              currentPrediction.targetPriceRange?.min ??
+              currentPrediction.forecastPoints?.[currentPrediction.forecastPoints.length - 1]?.lowerBand80 ??
+              (currentPrediction.targetPrice ? currentPrediction.targetPrice * 0.95 : 0);
+
+            const upper80 =
+              currentPrediction.confidenceInterval?.upper80 ??
+              currentPrediction.targetPriceRange?.max ??
+              currentPrediction.forecastPoints?.[currentPrediction.forecastPoints.length - 1]?.upperBand80 ??
+              (currentPrediction.targetPrice ? currentPrediction.targetPrice * 1.05 : 0);
+
+            const direction =
+              currentPrediction.direction ||
+              currentPrediction.estimatedDirection ||
+              'BULLISH';
+
+            const confidence =
+              currentPrediction.confidence ??
+              currentPrediction.confidenceScore ??
+              85;
+
+            const expectedDelta = (selectedStock.price ?? 0) > 0
+              ? (((currentPrediction.targetPrice ?? selectedStock.price ?? 0) - (selectedStock.price ?? 0)) / (selectedStock.price ?? 1)) * 100
+              : (currentPrediction.expectedReturnPercent ?? 0);
+            const safeDelta = Number.isFinite(expectedDelta) ? expectedDelta : 0;
+            const safeTargetPrice = Number.isFinite(currentPrediction.targetPrice) ? currentPrediction.targetPrice : (selectedStock.price ?? 0);
+            const safeLower80 = Number.isFinite(lower80) ? lower80 : (selectedStock.price ?? 0) * 0.95;
+            const safeUpper80 = Number.isFinite(upper80) ? upper80 : (selectedStock.price ?? 0) * 1.05;
+
             return (
-              <div
-                key={mover.symbol}
-                onClick={() => setSelectedSymbol(mover.symbol)}
-                className="p-3.5 rounded-2xl bg-[#101522]/80 hover:bg-[#151D2E] border border-white/[0.06] hover:border-white/20 transition-all cursor-pointer flex items-center justify-between group shadow-sm"
-              >
-                <div>
-                  <div className="font-bold font-mono text-white text-sm group-hover:text-blue-400 transition-colors">
-                    {mover.symbol}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-tabular">
+                <div className="bg-sidebar p-3.5 rounded-lg border border-hairline">
+                  <div className="text-[10px] text-ink-muted uppercase font-semibold">Model Target Price</div>
+                  <div className="text-xl font-bold font-mono text-[#22C55E] mt-1">
+                    ₹{safeTargetPrice.toFixed(2)}
                   </div>
-                  <div className="text-[11px] text-slate-400 truncate max-w-[120px]">
-                    {mover.name}
+                  <div className={`text-[11px] font-mono mt-0.5 ${safeDelta >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
+                    {safeDelta >= 0 ? '+' : ''}{safeDelta.toFixed(2)}% expected delta
                   </div>
                 </div>
 
-                <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-sm">
-                    ₹{(mover.price ?? 0).toFixed(2)}
+                <div className="bg-sidebar p-3.5 rounded-lg border border-hairline">
+                  <div className="text-[10px] text-ink-muted uppercase font-semibold">Confidence Interval (80%)</div>
+                  <div className="text-base font-bold font-mono text-ink mt-1">
+                    ₹{safeLower80.toFixed(2)} - ₹{safeUpper80.toFixed(2)}
                   </div>
+                  <div className="text-[11px] text-ink-muted mt-0.5">Monte Carlo statistical band</div>
+                </div>
+
+                <div className="bg-sidebar p-3.5 rounded-lg border border-hairline">
+                  <div className="text-[10px] text-ink-muted uppercase font-semibold">Signal Direction</div>
                   <div
-                    className={`text-[11px] font-mono font-semibold flex items-center justify-end gap-0.5 ${
-                      isGain ? 'text-emerald-400' : 'text-rose-400'
+                    className={`text-base font-bold uppercase mt-1 flex items-center gap-1.5 ${
+                      direction === 'BULLISH' ? 'text-[#22C55E]' : 'text-[#EF4444]'
                     }`}
                   >
-                    {isGain ? '+' : ''}{(mover.changePercent ?? 0).toFixed(2)}%
+                    {direction === 'BULLISH' ? (
+                      <ArrowUpRight className="w-4 h-4" />
+                    ) : (
+                      <ArrowDownRight className="w-4 h-4" />
+                    )}
+                    <span>{direction}</span>
                   </div>
+                  <div className="text-[11px] text-ink-muted mt-0.5">Model Confidence: {confidence}%</div>
                 </div>
               </div>
             );
-          })}
+          })()}
         </div>
-      </div>
-
-      {/* 6. AI INTELLIGENCE PANEL (AI CORE + 6 SATELLITES: TREND, MOMENTUM, VOLUME, VOLATILITY, SENTIMENT, ACTIVITY) */}
-      {selectedStock && (
-        <AiIntelligencePanel
-          stock={selectedStock}
-          prediction={currentPrediction}
-        />
       )}
 
-      {/* 7. INTERACTIVE MARKET GRID (ASSET DISCOVERY DIRECTORY) */}
-      {catalogStocks.length > 0 && (
-        <InteractiveMarketGrid
-          stocks={catalogStocks}
-          selectedSymbol={selectedSymbol}
-          onSelectStock={(sym) => setSelectedSymbol(sym)}
-        />
-      )}
-
-      {/* 8. MARKET SENTIMENT & RISK GAUGE */}
-      <MarketSentimentIndex />
-
-      {/* 9. MARKET NEWS WIRE FEED */}
-      <MarketNewsFeed />
-
-      {/* 10. AI COPILOT INTERFACE */}
+      {/* 7. AI COPILOT INTERFACE */}
       <div className="mt-8">
         <AiMarketCopilot />
       </div>
     </div>
   );
 };
-
-export default StockIntelligenceDashboard;

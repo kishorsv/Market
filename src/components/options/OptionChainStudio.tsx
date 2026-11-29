@@ -115,26 +115,26 @@ export const OptionChainStudio: React.FC = () => {
   return (
     <div className="space-y-5 pb-12 animate-in fade-in duration-200" id="option-chain-studio">
       {/* Header & Controls Panel */}
-      <div className="bg-[#11161E] border border-[#202833] rounded-xl p-5 shadow-xl">
+      <div className="bg-surface border border-hairline rounded-xl p-5 shadow-xl">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20">
                 NSE / NFO DIRECT FEED
               </span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-accent/10 text-accent border border-accent/20">
                 BLACK-SCHOLES GREEKS
               </span>
             </div>
-            <h1 className="text-xl font-bold text-[#F5F7FA] mt-2 flex items-center gap-3 tracking-tight">
+            <h1 className="text-xl font-bold text-ink mt-2 flex items-center gap-3 tracking-tight">
               Option Chain Studio
               {chainData && (
-                <span className="text-sm font-normal text-[#9AA4B2]">
-                  Spot: <strong className="text-[#F5F7FA] font-mono">₹{chainData.underlyingPrice.toLocaleString('en-IN')}</strong>
+                <span className="text-sm font-normal text-ink-secondary">
+                  Spot: <strong className="text-ink font-mono">₹{chainData.underlyingPrice.toLocaleString('en-IN')}</strong>
                 </span>
               )}
             </h1>
-            <p className="text-xs text-[#9AA4B2] mt-0.5">
+            <p className="text-xs text-ink-secondary mt-0.5">
               High-density institutional European contracts with live Open Interest, Volatility skew, and real-time Greek attribution.
             </p>
           </div>
@@ -142,12 +142,12 @@ export const OptionChainStudio: React.FC = () => {
           {/* Underlying & Expiry Selectors */}
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
             <div>
-              <label className="text-[10px] uppercase font-semibold text-[#9AA4B2] block mb-1">Underlying</label>
+              <label className="text-[10px] uppercase font-semibold text-ink-secondary block mb-1">Underlying</label>
               <select
                 id="underlying-selector"
                 value={underlying}
                 onChange={(e) => setUnderlying(e.target.value)}
-                className="bg-[#0D1117] border border-[#202833] text-[#F5F7FA] rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-[#3B82F6] cursor-pointer"
+                className="bg-sidebar border border-hairline text-ink rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-accent cursor-pointer"
               >
                 <option value="NIFTY 50">NIFTY 50 (Index)</option>
                 <option value="BANK NIFTY">BANK NIFTY (Index)</option>
@@ -160,12 +160,12 @@ export const OptionChainStudio: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[10px] uppercase font-semibold text-[#9AA4B2] block mb-1">Expiry Date</label>
+              <label className="text-[10px] uppercase font-semibold text-ink-secondary block mb-1">Expiry Date</label>
               <select
                 id="expiry-selector"
                 value={selectedExpiry}
                 onChange={(e) => setSelectedExpiry(e.target.value)}
-                className="bg-[#0D1117] border border-[#202833] text-[#F5F7FA] rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-[#3B82F6] cursor-pointer font-mono"
+                className="bg-sidebar border border-hairline text-ink rounded-lg px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-accent cursor-pointer font-mono"
               >
                 {chainData?.availableExpiries?.map((exp) => (
                   <option key={exp} value={exp}>
@@ -177,16 +177,16 @@ export const OptionChainStudio: React.FC = () => {
 
             {/* Fast Strike Filter */}
             <div>
-              <label className="text-[10px] uppercase font-semibold text-[#9AA4B2] block mb-1">Range</label>
-              <div className="flex items-center gap-1 bg-[#0D1117] p-1 rounded-lg border border-[#202833]">
+              <label className="text-[10px] uppercase font-semibold text-ink-secondary block mb-1">Range</label>
+              <div className="flex items-center gap-1 bg-sidebar p-1 rounded-lg border border-hairline">
                 {(['ALL', 'NEAR_ATM'] as const).map((mode) => (
                   <button
                     key={mode}
                     onClick={() => setStrikeFilter(mode)}
                     className={`px-2 py-0.5 text-[11px] font-semibold rounded cursor-pointer transition-colors ${
                       strikeFilter === mode
-                        ? 'bg-[#3B82F6] text-white'
-                        : 'text-[#9AA4B2] hover:text-[#F5F7FA]'
+                        ? 'bg-accent text-accent-contrast'
+                        : 'text-ink-secondary hover:text-ink'
                     }`}
                   >
                     {mode === 'NEAR_ATM' ? 'Near ATM (±5)' : 'All Strikes'}
@@ -201,8 +201,8 @@ export const OptionChainStudio: React.FC = () => {
                 onClick={() => setViewGreeks(!viewGreeks)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors border cursor-pointer ${
                   viewGreeks
-                    ? 'bg-[#3B82F6] text-white border-[#3B82F6]'
-                    : 'bg-[#0D1117] text-[#9AA4B2] border-[#202833] hover:text-[#F5F7FA]'
+                    ? 'bg-accent text-accent-contrast border-accent'
+                    : 'bg-sidebar text-ink-secondary border-hairline hover:text-ink'
                 }`}
               >
                 <Sliders className="w-3.5 h-3.5" />
@@ -215,10 +215,10 @@ export const OptionChainStudio: React.FC = () => {
                 id="refresh-chain-btn"
                 onClick={fetchOptionChain}
                 disabled={loading}
-                className="p-2 rounded-lg bg-[#0D1117] hover:bg-[#161D27] border border-[#202833] text-[#9AA4B2] hover:text-[#F5F7FA] transition-colors cursor-pointer"
+                className="p-2 rounded-lg bg-sidebar hover:bg-elevated border border-hairline text-ink-secondary hover:text-ink transition-colors cursor-pointer"
                 title="Refresh option chain"
               >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#3B82F6]' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-accent' : ''}`} />
               </button>
             </div>
           </div>
@@ -226,10 +226,10 @@ export const OptionChainStudio: React.FC = () => {
 
         {/* Institutional Analytics Bar (PCR, Max Pain, OI Totals) */}
         {chainData && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-[#202833]">
-            <div className="bg-[#0D1117] p-3 rounded-lg border border-[#202833]">
-              <span className="text-[10px] text-[#9AA4B2] uppercase font-semibold block">PCR (Open Interest)</span>
-              <div className="text-base font-bold text-[#F5F7FA] font-mono mt-0.5 flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-hairline">
+            <div className="bg-sidebar p-3 rounded-lg border border-hairline">
+              <span className="text-[10px] text-ink-secondary uppercase font-semibold block">PCR (Open Interest)</span>
+              <div className="text-base font-bold text-ink font-mono mt-0.5 flex items-center gap-2">
                 {chainData.pcrOI}
                 <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
                   chainData.pcrOI > 1 ? 'bg-[#22C55E]/10 text-[#22C55E]' : 'bg-[#EF4444]/10 text-[#EF4444]'
@@ -239,22 +239,22 @@ export const OptionChainStudio: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-[#0D1117] p-3 rounded-lg border border-[#202833]">
-              <span className="text-[10px] text-[#9AA4B2] uppercase font-semibold block">Max Pain Strike</span>
+            <div className="bg-sidebar p-3 rounded-lg border border-hairline">
+              <span className="text-[10px] text-ink-secondary uppercase font-semibold block">Max Pain Strike</span>
               <div className="text-base font-bold text-[#F59E0B] font-mono mt-0.5">
                 ₹{chainData.maxPainStrike.toLocaleString('en-IN')}
               </div>
             </div>
 
-            <div className="bg-[#0D1117] p-3 rounded-lg border border-[#202833]">
-              <span className="text-[10px] text-[#9AA4B2] uppercase font-semibold block">Total Call OI (CE)</span>
+            <div className="bg-sidebar p-3 rounded-lg border border-hairline">
+              <span className="text-[10px] text-ink-secondary uppercase font-semibold block">Total Call OI (CE)</span>
               <div className="text-base font-bold text-[#EF4444] font-mono mt-0.5">
                 {(chainData.totalCallOI / 100000).toFixed(2)} Lakh
               </div>
             </div>
 
-            <div className="bg-[#0D1117] p-3 rounded-lg border border-[#202833]">
-              <span className="text-[10px] text-[#9AA4B2] uppercase font-semibold block">Total Put OI (PE)</span>
+            <div className="bg-sidebar p-3 rounded-lg border border-hairline">
+              <span className="text-[10px] text-ink-secondary uppercase font-semibold block">Total Put OI (PE)</span>
               <div className="text-base font-bold text-[#22C55E] font-mono mt-0.5">
                 {(chainData.totalPutOI / 100000).toFixed(2)} Lakh
               </div>
@@ -264,20 +264,20 @@ export const OptionChainStudio: React.FC = () => {
       </div>
 
       {/* Payoff Visualizer Strategy Selector */}
-      <div className="bg-[#11161E] border border-[#202833] rounded-xl p-5 shadow-xl">
+      <div className="bg-surface border border-hairline rounded-xl p-5 shadow-xl">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3">
           <div>
-            <h2 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
-              <Activity className="w-4 h-4 text-[#3B82F6]" />
+            <h2 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+              <Activity className="w-4 h-4 text-accent" />
               Payoff Graph Preview & Strategy Engine
             </h2>
-            <p className="text-[11px] text-[#9AA4B2] mt-0.5">
+            <p className="text-[11px] text-ink-secondary mt-0.5">
               Simulate option payoff curves at expiry to analyze break-even points, max risk, and reward profiles.
             </p>
           </div>
 
           {/* Strategy selection buttons */}
-          <div className="flex flex-wrap items-center gap-1 bg-[#0D1117] p-1 rounded-lg border border-[#202833]">
+          <div className="flex flex-wrap items-center gap-1 bg-sidebar p-1 rounded-lg border border-hairline">
             {(['NONE', 'LONG_CALL', 'LONG_PUT', 'BULL_CALL_SPREAD', 'STRADDLE'] as const).map((strat) => (
               <button
                 key={strat}
@@ -285,8 +285,8 @@ export const OptionChainStudio: React.FC = () => {
                 onClick={() => setActiveStrategy(strat)}
                 className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${
                   activeStrategy === strat
-                    ? 'bg-[#3B82F6] text-white shadow-xs'
-                    : 'text-[#9AA4B2] hover:text-[#F5F7FA]'
+                    ? 'bg-accent text-accent-contrast shadow-xs'
+                    : 'text-ink-secondary hover:text-ink'
                 }`}
               >
                 {strat.replace(/_/g, ' ')}
@@ -297,11 +297,11 @@ export const OptionChainStudio: React.FC = () => {
 
         {/* Payoff Graph */}
         {activeStrategy !== 'NONE' && (
-          <div className="mt-3 p-4 bg-[#0D1117] rounded-lg border border-[#202833]">
+          <div className="mt-3 p-4 bg-sidebar rounded-lg border border-hairline">
             <div className="h-40 w-full flex items-end gap-1 relative pt-6 pb-2">
               {/* Zero line */}
-              <div className="absolute left-0 right-0 top-1/2 border-t border-dashed border-[#202833] pointer-events-none z-0">
-                <span className="absolute right-2 -top-4 text-[10px] text-[#667085] font-mono">0 P&L Line</span>
+              <div className="absolute left-0 right-0 top-1/2 border-t border-dashed border-hairline pointer-events-none z-0">
+                <span className="absolute right-2 -top-4 text-[10px] text-ink-muted font-mono">0 P&L Line</span>
               </div>
 
               {payoffPoints.map((pt, idx) => {
@@ -325,7 +325,7 @@ export const OptionChainStudio: React.FC = () => {
                       }`}
                     />
                     {/* Tooltip on hover */}
-                    <div className="absolute bottom-full mb-1 hidden group-hover:flex flex-col items-center bg-[#161D27] text-[#F5F7FA] text-[10px] px-2 py-1 rounded shadow-lg z-20 pointer-events-none whitespace-nowrap border border-[#202833]">
+                    <div className="absolute bottom-full mb-1 hidden group-hover:flex flex-col items-center bg-elevated text-ink text-[10px] px-2 py-1 rounded shadow-lg z-20 pointer-events-none whitespace-nowrap border border-hairline">
                       <span>Price: ₹{pt.price}</span>
                       <span className={isPositive ? 'text-[#22C55E]' : 'text-[#EF4444]'}>
                         P&L: ₹{pt.payoff}
@@ -335,7 +335,7 @@ export const OptionChainStudio: React.FC = () => {
                 );
               })}
             </div>
-            <div className="flex justify-between text-[11px] text-[#9AA4B2] font-mono mt-1 px-1">
+            <div className="flex justify-between text-[11px] text-ink-secondary font-mono mt-1 px-1">
               <span>₹{payoffPoints[0]?.price}</span>
               <span className="text-[#F59E0B] font-semibold">ATM: ₹{chainData?.maxPainStrike}</span>
               <span>₹{payoffPoints[payoffPoints.length - 1]?.price}</span>
@@ -345,16 +345,16 @@ export const OptionChainStudio: React.FC = () => {
       </div>
 
       {/* High-Density Option Chain Table */}
-      <div className="bg-[#11161E] border border-[#202833] rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-surface border border-hairline rounded-xl overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse" id="option-chain-table">
             <thead>
               {/* Primary Header: Calls (Left) / Strike (Center) / Puts (Right) */}
-              <tr className="bg-[#080A0F] border-b border-[#202833]">
-                <th colSpan={viewGreeks ? 8 : 6} className="py-2.5 px-4 text-center font-bold text-[#22C55E] uppercase tracking-wider bg-[#22C55E]/5 border-r border-[#202833]">
+              <tr className="bg-canvas border-b border-hairline">
+                <th colSpan={viewGreeks ? 8 : 6} className="py-2.5 px-4 text-center font-bold text-[#22C55E] uppercase tracking-wider bg-[#22C55E]/5 border-r border-hairline">
                   CALL OPTIONS (CE)
                 </th>
-                <th className="py-2.5 px-6 text-center font-bold text-[#F59E0B] uppercase tracking-wider bg-[#0D1117] border-r border-[#202833]">
+                <th className="py-2.5 px-6 text-center font-bold text-[#F59E0B] uppercase tracking-wider bg-sidebar border-r border-hairline">
                   STRIKE PRICE
                 </th>
                 <th colSpan={viewGreeks ? 8 : 6} className="py-2.5 px-4 text-center font-bold text-[#EF4444] uppercase tracking-wider bg-[#EF4444]/5">
@@ -363,7 +363,7 @@ export const OptionChainStudio: React.FC = () => {
               </tr>
 
               {/* Sub Columns: OI (with heatbar indicator), Chg OI, Volume, IV, Greeks, Bid/Ask, LTP, Chg */}
-              <tr className="bg-[#0D1117] text-[#9AA4B2] border-b border-[#202833] font-mono text-[11px]">
+              <tr className="bg-sidebar text-ink-secondary border-b border-hairline font-mono text-[11px]">
                 {/* Calls */}
                 <th className="py-2 px-3 text-right">OI (Lakh)</th>
                 <th className="py-2 px-2 text-right">Chg OI</th>
@@ -371,27 +371,27 @@ export const OptionChainStudio: React.FC = () => {
                 <th className="py-2 px-2 text-right">IV%</th>
                 {viewGreeks && (
                   <>
-                    <th className="py-2 px-2 text-right text-[#3B82F6]">Δ Delta</th>
-                    <th className="py-2 px-2 text-right text-[#8B5CF6]">Θ Theta</th>
+                    <th className="py-2 px-2 text-right text-accent">Δ Delta</th>
+                    <th className="py-2 px-2 text-right text-ai">Θ Theta</th>
                   </>
                 )}
-                <th className="py-2 px-2 text-right text-[#9AA4B2]">Bid / Ask</th>
-                <th className="py-2 px-3 text-right text-[#F5F7FA]">LTP</th>
-                <th className="py-2 px-3 text-right border-r border-[#202833]">Chg</th>
+                <th className="py-2 px-2 text-right text-ink-secondary">Bid / Ask</th>
+                <th className="py-2 px-3 text-right text-ink">LTP</th>
+                <th className="py-2 px-3 text-right border-r border-hairline">Chg</th>
 
                 {/* Strike Column */}
-                <th className="py-2 px-6 text-center font-bold text-[#F5F7FA] bg-[#161D27] border-r border-[#202833]">
+                <th className="py-2 px-6 text-center font-bold text-ink bg-elevated border-r border-hairline">
                   PRICE
                 </th>
 
                 {/* Puts */}
-                <th className="py-2 px-3 text-left text-[#F5F7FA]">LTP</th>
+                <th className="py-2 px-3 text-left text-ink">LTP</th>
                 <th className="py-2 px-3 text-left">Chg</th>
-                <th className="py-2 px-2 text-left text-[#9AA4B2]">Bid / Ask</th>
+                <th className="py-2 px-2 text-left text-ink-secondary">Bid / Ask</th>
                 {viewGreeks && (
                   <>
-                    <th className="py-2 px-2 text-left text-[#3B82F6]">Δ Delta</th>
-                    <th className="py-2 px-2 text-left text-[#8B5CF6]">Θ Theta</th>
+                    <th className="py-2 px-2 text-left text-accent">Δ Delta</th>
+                    <th className="py-2 px-2 text-left text-ai">Θ Theta</th>
                   </>
                 )}
                 <th className="py-2 px-2 text-left">IV%</th>
@@ -412,12 +412,12 @@ export const OptionChainStudio: React.FC = () => {
                 return (
                   <tr
                     key={s.strikePrice}
-                    className={`hover:bg-[#161D27] transition-colors relative ${
-                      isATM ? 'bg-[#3B82F6]/10 font-bold border-y-2 border-[#3B82F6]/50' : ''
+                    className={`hover:bg-elevated transition-colors relative ${
+                      isATM ? 'bg-accent/10 font-bold border-y-2 border-accent/50' : ''
                     }`}
                   >
                     {/* Call Side OI with Colored Heat Bar */}
-                    <td className="py-2 px-3 text-right text-[#F5F7FA] relative font-medium">
+                    <td className="py-2 px-3 text-right text-ink relative font-medium">
                       <div
                         style={{ width: `${callOiPercent}%` }}
                         className="absolute right-0 top-0 bottom-0 bg-[#22C55E]/15 pointer-events-none"
@@ -431,35 +431,35 @@ export const OptionChainStudio: React.FC = () => {
                     </td>
 
                     {/* Call Volume */}
-                    <td className="py-2 px-2 text-right text-[#9AA4B2]">
+                    <td className="py-2 px-2 text-right text-ink-secondary">
                       {s.call.volume > 1000 ? `${(s.call.volume / 1000).toFixed(1)}k` : s.call.volume}
                     </td>
 
                     {/* Call IV */}
-                    <td className="py-2 px-2 text-right text-[#9AA4B2]">
+                    <td className="py-2 px-2 text-right text-ink-secondary">
                       {s.call.impliedVolatility}%
                     </td>
 
                     {/* Greeks */}
                     {viewGreeks && (
                       <>
-                        <td className="py-2 px-2 text-right text-[#3B82F6]">
+                        <td className="py-2 px-2 text-right text-accent">
                           {s.call.greeks?.delta.toFixed(2)}
                         </td>
-                        <td className="py-2 px-2 text-right text-[#8B5CF6]">
+                        <td className="py-2 px-2 text-right text-ai">
                           {s.call.greeks?.theta.toFixed(1)}
                         </td>
                       </>
                     )}
 
                     {/* Bid / Ask */}
-                    <td className="py-2 px-2 text-right text-[#667085] text-[10px]">
+                    <td className="py-2 px-2 text-right text-ink-muted text-[10px]">
                       {(s.call.ltp * 0.995).toFixed(1)} / {(s.call.ltp * 1.005).toFixed(1)}
                     </td>
 
                     {/* Call LTP */}
                     <td
-                      className="py-2 px-3 text-right text-[#F5F7FA] font-bold cursor-pointer hover:text-[#22C55E] transition-colors"
+                      className="py-2 px-3 text-right text-ink font-bold cursor-pointer hover:text-[#22C55E] transition-colors"
                       onClick={() => openTradeModal(s.call.symbol, 'BUY')}
                       title="Trade Call"
                     >
@@ -467,20 +467,20 @@ export const OptionChainStudio: React.FC = () => {
                     </td>
 
                     {/* Call Change */}
-                    <td className={`py-2 px-3 text-right border-r border-[#202833] font-semibold ${
+                    <td className={`py-2 px-3 text-right border-r border-hairline font-semibold ${
                       s.call.change >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'
                     }`}>
                       {s.call.change >= 0 ? `+${s.call.change.toFixed(2)}` : s.call.change.toFixed(2)}
                     </td>
 
                     {/* STRIKE PRICE (Center) */}
-                    <td className={`py-2 px-6 text-center font-bold border-r border-[#202833] ${
-                      isATM ? 'text-[#F59E0B] bg-[#3B82F6]/20' : 'text-[#F5F7FA] bg-[#0D1117]'
+                    <td className={`py-2 px-6 text-center font-bold border-r border-hairline ${
+                      isATM ? 'text-[#F59E0B] bg-accent/20' : 'text-ink bg-sidebar'
                     }`}>
                       <div className="flex items-center justify-center gap-1">
                         <span>{s.strikePrice}</span>
                         {isATM && (
-                          <span className="text-[9px] uppercase px-1 py-0.2 bg-[#F59E0B] text-[#080A0F] rounded font-black">
+                          <span className="text-[9px] uppercase px-1 py-0.2 bg-[#F59E0B] text-accent-contrast rounded font-black">
                             ATM
                           </span>
                         )}
@@ -489,7 +489,7 @@ export const OptionChainStudio: React.FC = () => {
 
                     {/* Put LTP */}
                     <td
-                      className="py-2 px-3 text-left text-[#F5F7FA] font-bold cursor-pointer hover:text-[#EF4444] transition-colors"
+                      className="py-2 px-3 text-left text-ink font-bold cursor-pointer hover:text-[#EF4444] transition-colors"
                       onClick={() => openTradeModal(s.put.symbol, 'BUY')}
                       title="Trade Put"
                     >
@@ -504,29 +504,29 @@ export const OptionChainStudio: React.FC = () => {
                     </td>
 
                     {/* Bid / Ask */}
-                    <td className="py-2 px-2 text-left text-[#667085] text-[10px]">
+                    <td className="py-2 px-2 text-left text-ink-muted text-[10px]">
                       {(s.put.ltp * 0.995).toFixed(1)} / {(s.put.ltp * 1.005).toFixed(1)}
                     </td>
 
                     {/* Greeks */}
                     {viewGreeks && (
                       <>
-                        <td className="py-2 px-2 text-left text-[#3B82F6]">
+                        <td className="py-2 px-2 text-left text-accent">
                           {s.put.greeks?.delta.toFixed(2)}
                         </td>
-                        <td className="py-2 px-2 text-left text-[#8B5CF6]">
+                        <td className="py-2 px-2 text-left text-ai">
                           {s.put.greeks?.theta.toFixed(1)}
                         </td>
                       </>
                     )}
 
                     {/* Put IV */}
-                    <td className="py-2 px-2 text-left text-[#9AA4B2]">
+                    <td className="py-2 px-2 text-left text-ink-secondary">
                       {s.put.impliedVolatility}%
                     </td>
 
                     {/* Put Volume */}
-                    <td className="py-2 px-2 text-left text-[#9AA4B2]">
+                    <td className="py-2 px-2 text-left text-ink-secondary">
                       {s.put.volume > 1000 ? `${(s.put.volume / 1000).toFixed(1)}k` : s.put.volume}
                     </td>
 
@@ -536,7 +536,7 @@ export const OptionChainStudio: React.FC = () => {
                     </td>
 
                     {/* Put Side OI with Colored Heat Bar */}
-                    <td className="py-2 px-3 text-left text-[#F5F7FA] relative font-medium">
+                    <td className="py-2 px-3 text-left text-ink relative font-medium">
                       <div
                         style={{ width: `${putOiPercent}%` }}
                         className="absolute left-0 top-0 bottom-0 bg-[#EF4444]/15 pointer-events-none"

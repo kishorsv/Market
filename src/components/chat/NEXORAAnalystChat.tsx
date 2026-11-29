@@ -227,7 +227,7 @@ How can I assist your market research today?`,
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header with Provider & Model Controls */}
-      <div className="bg-[#11131b] border border-[#232738] rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+      <div className="bg-surface border border-hairline rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 via-orange-500 to-red-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
@@ -235,7 +235,7 @@ How can I assist your market research today?`,
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-black text-white">NEXORA AI Research Analyst</h1>
+                <h1 className="text-xl font-black text-ink">NEXORA AI Research Analyst</h1>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                   ONLINE
                 </span>
@@ -252,7 +252,7 @@ How can I assist your market research today?`,
           </div>
 
           {/* Provider Selection Buttons */}
-          <div className="flex items-center gap-2 bg-[#161a29] p-1 rounded-xl border border-[#262c3e]">
+          <div className="flex items-center gap-2 bg-elevated p-1 rounded-xl border border-hairline-strong">
             <button
               onClick={() => setProvider('groq')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -280,7 +280,7 @@ How can I assist your market research today?`,
         </div>
 
         {/* Sub-bar: Groq Model Selection & Search Grounding */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#232738] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-hairline text-xs">
           {provider === 'groq' ? (
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-neutral-400 text-[11px] font-medium flex items-center gap-1">
@@ -299,11 +299,11 @@ How can I assist your market research today?`,
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition-all flex items-center gap-1.5 ${
                     groqModel === m.id
                       ? 'bg-orange-500/20 text-orange-300 border-orange-500/50'
-                      : 'bg-[#151824] text-neutral-400 hover:text-neutral-200 border-[#232738]'
+                      : 'bg-surface text-neutral-400 hover:text-neutral-200 border-hairline'
                   }`}
                 >
                   <span>{m.label}</span>
-                  <span className="text-[9px] px-1 rounded bg-[#1e2335] text-neutral-300 font-sans">
+                  <span className="text-[9px] px-1 rounded bg-elevated text-neutral-300 font-sans">
                     {m.badge}
                   </span>
                 </button>
@@ -322,7 +322,7 @@ How can I assist your market research today?`,
             className={`flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-semibold border transition-all ${
               useSearchGrounding
                 ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                : 'bg-[#131622] border-[#232738] text-neutral-400 hover:text-white'
+                : 'bg-surface border-hairline text-neutral-400 hover:text-white'
             }`}
             title="Toggle Live Web Grounding for real-time market search"
           >
@@ -336,7 +336,7 @@ How can I assist your market research today?`,
       </div>
 
       {/* Chat Container */}
-      <div className="bg-[#11131b] border border-[#232738] rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col h-[580px]">
+      <div className="bg-surface border border-hairline rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col h-[580px]">
         {/* Messages List */}
         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
           {messages.map((m) => {
@@ -372,12 +372,12 @@ How can I assist your market research today?`,
                   className={`max-w-[88%] sm:max-w-[80%] rounded-2xl p-4 text-xs leading-relaxed space-y-2 ${
                     isUser
                       ? 'bg-blue-600 text-white shadow-md'
-                      : 'bg-[#151824] text-neutral-200 border border-[#232738] shadow-inner'
+                      : 'bg-surface text-neutral-200 border border-hairline shadow-inner'
                   }`}
                 >
                   {/* Top metadata pill for assistant messages */}
                   {!isUser && (
-                    <div className="flex items-center justify-between gap-2 pb-1.5 mb-1 border-b border-[#232738] text-[10px]">
+                    <div className="flex items-center justify-between gap-2 pb-1.5 mb-1 border-b border-hairline text-[10px]">
                       <div className="flex items-center gap-1.5 font-mono">
                         {isGroq ? (
                           <span className="px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-400 border border-orange-500/20 font-bold flex items-center gap-1">
@@ -406,7 +406,7 @@ How can I assist your market research today?`,
                       <button
                         onClick={() => handlePlayAudio(m.id, m.text)}
                         className={`p-1 rounded hover:bg-neutral-800 transition-colors flex items-center gap-1 ${
-                          playingAudioId === m.id ? 'text-orange-400' : 'text-neutral-400 hover:text-white'
+                          playingAudioId === m.id ? 'text-orange-400' : 'text-neutral-400 hover:text-ink'
                         }`}
                         title={playingAudioId === m.id ? 'Pause Voice' : 'Listen with Groq PlayAI Voice'}
                       >
@@ -431,7 +431,7 @@ How can I assist your market research today?`,
 
                   {/* Sources if present */}
                   {m.sources && m.sources.length > 0 && (
-                    <div className="pt-2 border-t border-[#232738] mt-2 space-y-1">
+                    <div className="pt-2 border-t border-hairline mt-2 space-y-1">
                       <span className="text-[10px] text-neutral-400 uppercase font-semibold block">
                         Verified Web Grounding Sources:
                       </span>
@@ -442,7 +442,7 @@ How can I assist your market research today?`,
                             href={src.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-blue-400 hover:underline bg-[#11131b] px-2 py-0.5 rounded border border-[#232738] truncate max-w-[220px]"
+                            className="inline-flex items-center gap-1 text-[11px] text-blue-400 hover:underline bg-surface px-2 py-0.5 rounded border border-hairline truncate max-w-[220px]"
                           >
                             <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
                             <span className="truncate">{src.title}</span>
@@ -475,7 +475,7 @@ How can I assist your market research today?`,
               >
                 {provider === 'groq' ? <Zap className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
               </div>
-              <div className="bg-[#151824] border border-[#232738] p-3.5 rounded-2xl flex items-center gap-2 text-neutral-400 text-xs font-mono">
+              <div className="bg-surface border border-hairline p-3.5 rounded-2xl flex items-center gap-2 text-neutral-400 text-xs font-mono">
                 <RefreshCw
                   className={`w-3.5 h-3.5 animate-spin ${
                     provider === 'groq' ? 'text-orange-400' : 'text-blue-400'
@@ -494,14 +494,14 @@ How can I assist your market research today?`,
         </div>
 
         {/* Suggested Quick Prompt Chips */}
-        <div className="py-2 overflow-x-auto scrollbar-none flex items-center gap-2 border-t border-[#232738] text-xs">
+        <div className="py-2 overflow-x-auto scrollbar-none flex items-center gap-2 border-t border-hairline text-xs">
           <span className="text-neutral-400 text-[11px] font-semibold whitespace-nowrap">Suggested:</span>
           {quickPrompts.map((qp, idx) => (
             <button
               key={idx}
               onClick={() => handleSendMessage(qp)}
               disabled={isLoading}
-              className="px-2.5 py-1 rounded-lg bg-[#151824] hover:bg-[#1c2132] text-neutral-300 text-[11px] border border-[#232738] whitespace-nowrap transition-colors flex items-center gap-1"
+              className="px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated text-neutral-300 text-[11px] border border-hairline whitespace-nowrap transition-colors flex items-center gap-1"
             >
               <span>{qp}</span>
               <ChevronRight className="w-3 h-3 text-neutral-400" />
@@ -515,7 +515,7 @@ How can I assist your market research today?`,
             e.preventDefault();
             handleSendMessage();
           }}
-          className="mt-2 flex items-center gap-2 bg-[#151824] p-2 rounded-xl border border-[#232738]"
+          className="mt-2 flex items-center gap-2 bg-surface p-2 rounded-xl border border-hairline"
         >
           {/* Microphone speech input button */}
           <button
@@ -536,14 +536,14 @@ How can I assist your market research today?`,
             value={inputPrompt}
             onChange={(e) => setInputPrompt(e.target.value)}
             placeholder={`Ask anything about ${selectedSymbol}, ML models, technical setups, or risk (${provider === 'groq' ? groqModel : 'Gemini 3.7'})...`}
-            className="flex-1 bg-transparent text-white placeholder-neutral-500 text-xs sm:text-sm px-2 focus:outline-none"
+            className="flex-1 bg-transparent text-ink placeholder-neutral-500 text-xs sm:text-sm px-2 focus:outline-none"
             disabled={isLoading}
           />
 
           <button
             type="submit"
             disabled={!inputPrompt.trim() || isLoading}
-            className={`p-2.5 rounded-lg text-white transition-colors disabled:opacity-40 ${
+            className={`p-2.5 rounded-lg text-ink transition-colors disabled:opacity-40 ${
               provider === 'groq' ? 'bg-orange-500 hover:bg-orange-600' : 'bg-blue-600 hover:bg-blue-500'
             }`}
           >

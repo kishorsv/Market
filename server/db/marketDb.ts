@@ -50,6 +50,41 @@ export function isDatabaseHealthy(): boolean {
   }
 }
 
+export function closeMarketDatabase(): void {
+  try {
+    if (pgPool) {
+      pgPool.end().catch(() => {});
+      pgPool = null;
+      console.log('[Market DB] PostgreSQL pool closed cleanly.');
+    }
+    if (sqliteDb) {
+      try {
+        sqliteDb.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+      } catch {
+        // ignore checkpoint error on shutdown
+      }
+      sqliteDb.close();
+      sqliteDb = null;
+      console.log('[Market DB] Embedded SQLite connection closed cleanly.');
+    }
+  } catch (err: any) {
+    console.warn('[Market DB] Error closing database connection:', err?.message || err);
+  }
+}
+
+function removeCorruptSqliteFiles(dbPath: string): void {
+  for (const suffix of ['', '-wal', '-shm', '-journal']) {
+    const target = `${dbPath}${suffix}`;
+    try {
+      if (fs.existsSync(target)) {
+        fs.unlinkSync(target);
+      }
+    } catch {
+      // ignore unlink error
+    }
+  }
+}
+
 export async function initMarketDatabase(): Promise<void> {
   const config = resolveDbConfig();
 
@@ -81,23 +116,52 @@ export async function initMarketDatabase(): Promise<void> {
     }
   }
 
-  // Fallback or default to SQLite
+  // Fallback or default to SQLite with automatic corruption recovery
   dbType = 'sqlite';
-  const dbDir = path.dirname(config.sqlitePath || 'market.db');
+  const sqlitePath = config.sqlitePath || path.join(process.cwd(), 'market_platform.db');
+  const dbDir = path.dirname(sqlitePath);
   if (!fs.existsSync(dbDir)) {
     fs.mkdirSync(dbDir, { recursive: true });
   }
 
-  sqliteDb = new DatabaseSync(config.sqlitePath || 'market.db');
-  sqliteDb.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
-    PRAGMA busy_timeout = 5000;
-  `);
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      sqliteDb = new DatabaseSync(sqlitePath);
+      sqliteDb.exec(`
+        PRAGMA journal_mode = WAL;
+        PRAGMA synchronous = NORMAL;
+        PRAGMA foreign_keys = ON;
+        PRAGMA busy_timeout = 5000;
+      `);
 
-  console.log(`[Market DB] Initialized embedded SQLite database at: ${config.sqlitePath}`);
-  initSqliteTables();
-  await seedMarketData();
+      const check = sqliteDb.prepare('PRAGMA quick_check').get() as any;
+      if (!check || check.quick_check !== 'ok') {
+        throw new Error('database disk image is malformed');
+      }
+
+      console.log(`[Market DB] Initialized embedded SQLite database at: ${sqlitePath}`);
+      initSqliteTables();
+      await seedMarketData();
+      return;
+    } catch (err: any) {
+      const msg = String(err?.message || err || '');
+      console.warn(`[Market DB] SQLite init attempt ${attempt} failed:`, msg);
+      if (sqliteDb) {
+        try {
+          sqliteDb.close();
+        } catch {
+          // ignore
+        }
+        sqliteDb = null;
+      }
+      if (attempt === 1 && /malformed|corrupt|not a database|disk image/i.test(msg)) {
+        console.warn('[Market DB] Detected corrupted SQLite file, rebuilding clean database...');
+        removeCorruptSqliteFiles(sqlitePath);
+        continue;
+      }
+      throw err;
+    }
+  }
 }
 
 export async function query<T = any>(sql: string, params: any[] = []): Promise<T[]> {

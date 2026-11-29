@@ -151,7 +151,7 @@ export const SellerDashboardView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <Store className="w-6 h-6 text-blue-400" />
-            <h1 className="text-2xl font-bold text-white tracking-tight">Merchant Partner Portal</h1>
+            <h1 className="text-2xl font-bold text-ink tracking-tight">Merchant Partner Portal</h1>
             <span className="text-xs font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded-md">
               Verified Seller
             </span>
@@ -164,7 +164,7 @@ export const SellerDashboardView: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={loadSellerData}
-            className="p-2.5 rounded-xl bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-xl bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-400 hover:text-ink transition-colors"
             title="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
@@ -187,7 +187,7 @@ export const SellerDashboardView: React.FC = () => {
           </div>
           <div>
             <span className="text-xs text-neutral-400 font-medium">30-Day Revenue</span>
-            <h3 className="text-xl font-black text-white">${metrics.totalRevenue.toLocaleString()}</h3>
+            <h3 className="text-xl font-black text-ink">${metrics.totalRevenue.toLocaleString()}</h3>
           </div>
         </div>
 
@@ -197,7 +197,7 @@ export const SellerDashboardView: React.FC = () => {
           </div>
           <div>
             <span className="text-xs text-neutral-400 font-medium">Orders Completed</span>
-            <h3 className="text-xl font-black text-white">{metrics.totalOrders}</h3>
+            <h3 className="text-xl font-black text-ink">{metrics.totalOrders}</h3>
           </div>
         </div>
 
@@ -207,7 +207,7 @@ export const SellerDashboardView: React.FC = () => {
           </div>
           <div>
             <span className="text-xs text-neutral-400 font-medium">Active Listings</span>
-            <h3 className="text-xl font-black text-white">{metrics.activeProducts}</h3>
+            <h3 className="text-xl font-black text-ink">{metrics.activeProducts}</h3>
           </div>
         </div>
 
@@ -225,7 +225,7 @@ export const SellerDashboardView: React.FC = () => {
       {/* Product Catalog Inventory Table */}
       <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
-          <h3 className="font-bold text-sm text-white">Your Product Catalog ({products.length})</h3>
+          <h3 className="font-bold text-sm text-ink">Your Product Catalog ({products.length})</h3>
         </div>
 
         {loading ? (
@@ -254,20 +254,20 @@ export const SellerDashboardView: React.FC = () => {
                           className="w-10 h-10 rounded-xl object-cover bg-neutral-950 border border-neutral-800 flex-shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="font-bold text-white truncate max-w-xs">{p.title}</p>
+                          <p className="font-bold text-ink truncate max-w-xs">{p.title}</p>
                           <p className="text-[10px] text-neutral-500">SKU: NEX-{p.id.toString().padStart(4, '0')}</p>
                         </div>
                       </div>
                     </td>
                     <td className="py-3.5 pr-3 text-neutral-300">{p.category?.name || 'General'}</td>
-                    <td className="py-3.5 pr-3 font-bold text-white">${p.salePrice.toFixed(2)}</td>
+                    <td className="py-3.5 pr-3 font-bold text-ink">${p.salePrice.toFixed(2)}</td>
                     <td className="py-3.5 pr-3">
                       <div className="flex items-center gap-2">
                         <input
                           type="number"
                           defaultValue={p.totalStock || 15}
                           onBlur={(e) => handleUpdateStock(p.id, Number(e.target.value))}
-                          className="w-16 px-2 py-1 bg-neutral-950 border border-neutral-800 rounded-lg text-white font-mono text-xs focus:border-blue-500 outline-none"
+                          className="w-16 px-2 py-1 bg-neutral-950 border border-neutral-800 rounded-lg text-ink font-mono text-xs focus:border-blue-500 outline-none"
                         />
                         {(p.totalStock || 0) < 5 && (
                           <span className="text-[10px] font-bold text-amber-400 bg-amber-950/60 border border-amber-800/40 px-1.5 py-0.5 rounded">
@@ -284,7 +284,7 @@ export const SellerDashboardView: React.FC = () => {
                     <td className="py-3.5 text-right">
                       <button
                         onClick={() => showToast('Listing settings updated', 'info')}
-                        className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+                        className="p-1.5 rounded-lg text-neutral-400 hover:text-ink hover:bg-neutral-800"
                         title="Edit"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -304,12 +304,12 @@ export const SellerDashboardView: React.FC = () => {
           <div className="w-full max-w-xl bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl my-8">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <div>
-                <h3 className="font-bold text-base text-white">Create New Marketplace Listing</h3>
+                <h3 className="font-bold text-base text-ink">Create New Marketplace Listing</h3>
                 <p className="text-xs text-neutral-400">Publish your product directly to the live catalog</p>
               </div>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-neutral-400 hover:text-white text-xs font-bold"
+                className="text-neutral-400 hover:text-ink text-xs font-bold"
               >
                 ✕
               </button>
@@ -325,7 +325,7 @@ export const SellerDashboardView: React.FC = () => {
                     value={newProduct.title}
                     onChange={(e) => setNewProduct({ ...newProduct, title: e.target.value })}
                     placeholder="e.g. Apex Ultra Wireless Mechanical Keyboard"
-                    className="flex-1 px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                    className="flex-1 px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                   />
                   <button
                     type="button"
@@ -347,7 +347,7 @@ export const SellerDashboardView: React.FC = () => {
                   value={newProduct.description}
                   onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
                   placeholder="Detailed specs, features, and package contents..."
-                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -357,7 +357,7 @@ export const SellerDashboardView: React.FC = () => {
                   <select
                     value={newProduct.categoryId}
                     onChange={(e) => setNewProduct({ ...newProduct, categoryId: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -372,7 +372,7 @@ export const SellerDashboardView: React.FC = () => {
                   <select
                     value={newProduct.brandId}
                     onChange={(e) => setNewProduct({ ...newProduct, brandId: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                   >
                     {brands.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -392,7 +392,7 @@ export const SellerDashboardView: React.FC = () => {
                     required
                     value={newProduct.basePrice}
                     onChange={(e) => setNewProduct({ ...newProduct, basePrice: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500 font-mono"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500 font-mono"
                   />
                 </div>
                 <div>
@@ -403,7 +403,7 @@ export const SellerDashboardView: React.FC = () => {
                     required
                     value={newProduct.salePrice}
                     onChange={(e) => setNewProduct({ ...newProduct, salePrice: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500 font-mono"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500 font-mono"
                   />
                 </div>
                 <div>
@@ -413,7 +413,7 @@ export const SellerDashboardView: React.FC = () => {
                     required
                     value={newProduct.stock}
                     onChange={(e) => setNewProduct({ ...newProduct, stock: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500 font-mono"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500 font-mono"
                   />
                 </div>
               </div>
@@ -425,7 +425,7 @@ export const SellerDashboardView: React.FC = () => {
                   required
                   value={newProduct.imageUrl}
                   onChange={(e) => setNewProduct({ ...newProduct, imageUrl: e.target.value })}
-                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -436,7 +436,7 @@ export const SellerDashboardView: React.FC = () => {
                   value={newProduct.tags}
                   onChange={(e) => setNewProduct({ ...newProduct, tags: e.target.value })}
                   placeholder="Comma separated tags"
-                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -444,7 +444,7 @@ export const SellerDashboardView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-ink"
                 >
                   Cancel
                 </button>

@@ -104,7 +104,7 @@ export const AdminDashboardView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-6 h-6 text-purple-400" />
-            <h1 className="text-2xl font-bold text-white tracking-tight">Executive Admin Command Center</h1>
+            <h1 className="text-2xl font-bold text-ink tracking-tight">Executive Admin Command Center</h1>
             <span className="text-xs font-bold text-purple-400 bg-purple-950/60 border border-purple-800/50 px-2 py-0.5 rounded-md">
               Super Admin RBAC
             </span>
@@ -117,7 +117,7 @@ export const AdminDashboardView: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={loadAdminData}
-            className="p-2.5 rounded-xl bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-xl bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-400 hover:text-ink transition-colors"
             title="Refresh Metrics"
           >
             <RefreshCw className="w-4 h-4" />
@@ -133,7 +133,7 @@ export const AdminDashboardView: React.FC = () => {
           </div>
           <div>
             <span className="text-xs text-neutral-400 font-medium">Gross Marketplace GMV</span>
-            <h3 className="text-xl font-black text-white">
+            <h3 className="text-xl font-black text-ink">
               ${metrics.grossMarketplaceVolume.toLocaleString(undefined, { maximumFractionDigits: 2 })}
             </h3>
           </div>
@@ -157,7 +157,7 @@ export const AdminDashboardView: React.FC = () => {
           </div>
           <div>
             <span className="text-xs text-neutral-400 font-medium">Registered Buyers</span>
-            <h3 className="text-xl font-black text-white">{metrics.totalUsers}</h3>
+            <h3 className="text-xl font-black text-ink">{metrics.totalUsers}</h3>
           </div>
         </div>
 
@@ -167,7 +167,7 @@ export const AdminDashboardView: React.FC = () => {
           </div>
           <div>
             <span className="text-xs text-neutral-400 font-medium">Active Verified Merchants</span>
-            <h3 className="text-xl font-black text-white">{metrics.activeVendors}</h3>
+            <h3 className="text-xl font-black text-ink">{metrics.activeVendors}</h3>
           </div>
         </div>
       </div>
@@ -178,8 +178,8 @@ export const AdminDashboardView: React.FC = () => {
           onClick={() => setActiveTab('overview')}
           className={`px-4 py-2 rounded-xl transition-all ${
             activeTab === 'overview'
-              ? 'bg-neutral-800 text-white shadow-sm'
-              : 'text-neutral-400 hover:text-white'
+              ? 'bg-neutral-800 text-ink shadow-sm'
+              : 'text-neutral-400 hover:text-ink'
           }`}
         >
           Orders Moderation
@@ -188,8 +188,8 @@ export const AdminDashboardView: React.FC = () => {
           onClick={() => setActiveTab('coupons')}
           className={`px-4 py-2 rounded-xl transition-all ${
             activeTab === 'coupons'
-              ? 'bg-neutral-800 text-white shadow-sm'
-              : 'text-neutral-400 hover:text-white'
+              ? 'bg-neutral-800 text-ink shadow-sm'
+              : 'text-neutral-400 hover:text-ink'
           }`}
         >
           Promotion Codes & Discounts
@@ -198,8 +198,8 @@ export const AdminDashboardView: React.FC = () => {
           onClick={() => setActiveTab('events')}
           className={`px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
             activeTab === 'events'
-              ? 'bg-neutral-800 text-white shadow-sm'
-              : 'text-neutral-400 hover:text-white'
+              ? 'bg-neutral-800 text-ink shadow-sm'
+              : 'text-neutral-400 hover:text-ink'
           }`}
         >
           <Radio className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
@@ -211,7 +211,7 @@ export const AdminDashboardView: React.FC = () => {
       {activeTab === 'overview' && (
         <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
-            <h3 className="font-bold text-sm text-white">Platform Orders Directory ({orders.length})</h3>
+            <h3 className="font-bold text-sm text-ink">Platform Orders Directory ({orders.length})</h3>
             <p className="text-xs text-neutral-400">Directly override fulfillment status or test transit workflows</p>
           </div>
 
@@ -229,11 +229,11 @@ export const AdminDashboardView: React.FC = () => {
               <tbody className="divide-y divide-neutral-850">
                 {orders.map((ord) => (
                   <tr key={ord.id} className="hover:bg-neutral-850/50 transition-colors">
-                    <td className="py-3.5 pr-3 font-mono font-bold text-white">{ord.orderNumber}</td>
+                    <td className="py-3.5 pr-3 font-mono font-bold text-ink">{ord.orderNumber}</td>
                     <td className="py-3.5 pr-3 text-neutral-300">
                       {ord.shippingAddress?.fullName || 'Alex Rivera'}
                     </td>
-                    <td className="py-3.5 pr-3 font-bold text-white">${ord.totalAmount.toFixed(2)}</td>
+                    <td className="py-3.5 pr-3 font-bold text-ink">${ord.totalAmount.toFixed(2)}</td>
                     <td className="py-3.5 pr-3">
                       <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-2 py-0.5 rounded">
                         {ord.orderStatus}
@@ -271,7 +271,7 @@ export const AdminDashboardView: React.FC = () => {
       {activeTab === 'coupons' && (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-4">
-            <h3 className="font-bold text-sm text-white pb-3 border-b border-neutral-800 flex items-center gap-2">
+            <h3 className="font-bold text-sm text-ink pb-3 border-b border-neutral-800 flex items-center gap-2">
               <Plus className="w-4 h-4 text-blue-400" />
               Create Promotional Code
             </h3>
@@ -285,7 +285,7 @@ export const AdminDashboardView: React.FC = () => {
                   value={newCoupon.code}
                   onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })}
                   placeholder="e.g. FLASH50, CYBERWEEK"
-                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white uppercase outline-none focus:border-blue-500 font-mono"
+                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink uppercase outline-none focus:border-blue-500 font-mono"
                 />
               </div>
 
@@ -295,7 +295,7 @@ export const AdminDashboardView: React.FC = () => {
                   <select
                     value={newCoupon.discountType}
                     onChange={(e) => setNewCoupon({ ...newCoupon, discountType: e.target.value })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500"
                   >
                     <option value="PERCENTAGE">Percentage (%)</option>
                     <option value="FIXED_AMOUNT">Fixed Dollar ($)</option>
@@ -308,7 +308,7 @@ export const AdminDashboardView: React.FC = () => {
                     required
                     value={newCoupon.discountValue}
                     onChange={(e) => setNewCoupon({ ...newCoupon, discountValue: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500 font-mono"
+                    className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500 font-mono"
                   />
                 </div>
               </div>
@@ -319,7 +319,7 @@ export const AdminDashboardView: React.FC = () => {
                   type="number"
                   value={newCoupon.minSpend}
                   onChange={(e) => setNewCoupon({ ...newCoupon, minSpend: Number(e.target.value) })}
-                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-white outline-none focus:border-blue-500 font-mono"
+                  className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-ink outline-none focus:border-blue-500 font-mono"
                 />
               </div>
 
@@ -333,7 +333,7 @@ export const AdminDashboardView: React.FC = () => {
           </div>
 
           <div className="md:col-span-7 bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-4">
-            <h3 className="font-bold text-sm text-white pb-3 border-b border-neutral-800">
+            <h3 className="font-bold text-sm text-ink pb-3 border-b border-neutral-800">
               Active Pre-configured Coupons
             </h3>
 
@@ -346,7 +346,7 @@ export const AdminDashboardView: React.FC = () => {
                 <div key={c.code} className="p-4 bg-neutral-950 border border-neutral-800 rounded-2xl flex items-center justify-between text-xs">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-mono font-bold text-white text-sm bg-neutral-900 px-2 py-0.5 rounded border border-neutral-800">
+                      <span className="font-mono font-bold text-ink text-sm bg-neutral-900 px-2 py-0.5 rounded border border-neutral-800">
                         {c.code}
                       </span>
                       <span className="text-emerald-400 font-bold">
@@ -368,7 +368,7 @@ export const AdminDashboardView: React.FC = () => {
         <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
             <div>
-              <h3 className="font-bold text-sm text-white flex items-center gap-2">
+              <h3 className="font-bold text-sm text-ink flex items-center gap-2">
                 <Radio className="w-4 h-4 text-emerald-400" />
                 Live Server-Sent Events (SSE) Audit Log
               </h3>

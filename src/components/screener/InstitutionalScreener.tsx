@@ -109,7 +109,7 @@ export const InstitutionalScreener: React.FC = () => {
                 LIVE METRICS
               </span>
             </div>
-            <h1 className="text-2xl font-bold text-white mt-2">Institutional Market Screener</h1>
+            <h1 className="text-2xl font-bold text-ink mt-2">Institutional Market Screener</h1>
             <p className="text-sm text-neutral-400 mt-1">
               Filter Indian and global equities, indices, and derivatives by price action, valuation ratios, volume thresholds, and technical indicators.
             </p>
@@ -171,7 +171,7 @@ export const InstitutionalScreener: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Symbol or company name..."
-              className="w-full pl-9 pr-3 py-1.5 bg-neutral-950 border border-neutral-700 rounded-lg text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500"
+              className="w-full pl-9 pr-3 py-1.5 bg-neutral-950 border border-neutral-700 rounded-lg text-sm text-ink placeholder-neutral-500 focus:outline-none focus:border-blue-500"
             />
           </div>
         </div>
@@ -182,7 +182,7 @@ export const InstitutionalScreener: React.FC = () => {
             id="screener-asset-filter"
             value={selectedAssetClass}
             onChange={(e) => setSelectedAssetClass(e.target.value)}
-            className="w-full py-1.5 px-3 bg-neutral-950 border border-neutral-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500"
+            className="w-full py-1.5 px-3 bg-neutral-950 border border-neutral-700 rounded-lg text-sm text-ink focus:outline-none focus:border-blue-500"
           >
             <option value="ALL">All Asset Classes</option>
             <option value="INDEX">Indices (NIFTY, BANK NIFTY, SENSEX)</option>
@@ -198,7 +198,7 @@ export const InstitutionalScreener: React.FC = () => {
               value={minPrice}
               onChange={(e) => setMinPrice(Number(e.target.value))}
               placeholder="Min"
-              className="w-1/2 px-2 py-1.5 bg-neutral-950 border border-neutral-700 rounded-lg text-sm text-white font-mono"
+              className="w-1/2 px-2 py-1.5 bg-neutral-950 border border-neutral-700 rounded-lg text-sm text-ink font-mono"
             />
             <span className="text-neutral-500">-</span>
             <input
@@ -206,14 +206,14 @@ export const InstitutionalScreener: React.FC = () => {
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               placeholder="Max"
-              className="w-1/2 px-2 py-1.5 bg-neutral-950 border border-neutral-700 rounded-lg text-sm text-white font-mono"
+              className="w-1/2 px-2 py-1.5 bg-neutral-950 border border-neutral-700 rounded-lg text-sm text-ink font-mono"
             />
           </div>
         </div>
 
         <div className="flex items-end">
           <div className="text-xs text-neutral-400 font-mono w-full text-right pb-2">
-            Showing <strong className="text-white">{filteredQuotes.length}</strong> matching instruments
+            Showing <strong className="text-ink">{filteredQuotes.length}</strong> matching instruments
           </div>
         </div>
       </div>
@@ -224,19 +224,19 @@ export const InstitutionalScreener: React.FC = () => {
           <table className="w-full text-xs text-left border-collapse" id="screener-table">
             <thead>
               <tr className="bg-neutral-950 text-neutral-400 border-b border-neutral-800 font-mono">
-                <th className="py-3 px-4 cursor-pointer hover:text-white" onClick={() => toggleSort('symbol')}>
+                <th className="py-3 px-4 cursor-pointer hover:text-ink" onClick={() => toggleSort('symbol')}>
                   <div className="flex items-center gap-1">INSTRUMENT <ArrowUpDown className="w-3 h-3" /></div>
                 </th>
-                <th className="py-3 px-4 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('price')}>
+                <th className="py-3 px-4 text-right cursor-pointer hover:text-ink" onClick={() => toggleSort('price')}>
                   <div className="flex items-center justify-end gap-1">LTP (₹) <ArrowUpDown className="w-3 h-3" /></div>
                 </th>
-                <th className="py-3 px-4 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('changePercent')}>
+                <th className="py-3 px-4 text-right cursor-pointer hover:text-ink" onClick={() => toggleSort('changePercent')}>
                   <div className="flex items-center justify-end gap-1">CHANGE % <ArrowUpDown className="w-3 h-3" /></div>
                 </th>
-                <th className="py-3 px-4 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('volume')}>
+                <th className="py-3 px-4 text-right cursor-pointer hover:text-ink" onClick={() => toggleSort('volume')}>
                   <div className="flex items-center justify-end gap-1">VOLUME <ArrowUpDown className="w-3 h-3" /></div>
                 </th>
-                <th className="py-3 px-4 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('peRatio')}>
+                <th className="py-3 px-4 text-right cursor-pointer hover:text-ink" onClick={() => toggleSort('peRatio')}>
                   <div className="flex items-center justify-end gap-1">P/E <ArrowUpDown className="w-3 h-3" /></div>
                 </th>
                 <th className="py-3 px-4 text-right">52W RANGE</th>
@@ -249,13 +249,13 @@ export const InstitutionalScreener: React.FC = () => {
                 return (
                   <tr key={q.symbol} className="hover:bg-neutral-800/40 transition-colors">
                     <td className="py-3 px-4">
-                      <div className="font-bold text-white text-sm cursor-pointer hover:text-blue-400"
+                      <div className="font-bold text-ink text-sm cursor-pointer hover:text-blue-400"
                            onClick={() => setSelectedStock(q.symbol)}>
                         {q.symbol}
                       </div>
                       <div className="text-[11px] text-neutral-400 font-sans">{q.name} · {q.exchange}</div>
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-white text-sm">
+                    <td className="py-3 px-4 text-right font-bold text-ink text-sm">
                       ₹{q.price.toLocaleString('en-IN')}
                     </td>
                     <td className={`py-3 px-4 text-right font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>

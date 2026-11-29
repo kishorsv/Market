@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useRealtimeMarket } from '../../context/RealtimeMarketContext';
+import { THEME_OPTIONS } from '../common/ThemeSwitcher';
 import {
   Settings,
   X,
   User,
   Sliders,
-  Moon,
-  Sun,
   Bell,
   Radio,
   RefreshCcw,
   Check,
-  Shield,
-  Zap,
 } from 'lucide-react';
 
 interface SettingsModalProps {
@@ -24,8 +21,7 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
   const {
     theme,
-    toggleTheme,
-    isDayTrader,
+    setTheme,
     tickerIntervalMs,
     setTickerIntervalMs,
     browserNotificationPermission,
@@ -44,50 +40,51 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
   const handleResetCapital = (capital: number) => {
     resetPaperPortfolio(capital);
     setResetConfirm(false);
-    addNotification('info', 'Portfolio Reset', `Paper trading account reset to $${capital.toLocaleString()}.`);
+    addNotification('info', 'Portfolio Reset', `Paper trading account reset to ₹${capital.toLocaleString('en-IN')}.`);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-[#11131b] border border-[#232738] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-in fade-in duration-150">
+      <div className="bg-surface border border-hairline rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#232738] bg-[#151824]">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline bg-sidebar">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-accent/12 text-accent">
               <Settings className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-neutral-100">Settings & Platform Config</h3>
-              <p className="text-[11px] text-neutral-400">Institutional terminal parameters and preferences</p>
+              <h3 className="text-sm font-semibold text-ink">Settings & Appearance</h3>
+              <p className="text-xs text-ink-muted">Workspace color palette and trading preferences</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-neutral-400 hover:text-white p-1.5 rounded-lg hover:bg-neutral-800 transition-colors"
+            className="text-ink-muted hover:text-ink p-1.5 rounded-lg hover:bg-elevated transition-colors cursor-pointer"
+            aria-label="Close settings"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center px-6 border-b border-[#232738] bg-[#131622] gap-2">
+        <div className="flex items-center px-6 border-b border-hairline bg-sidebar gap-2">
           <button
             onClick={() => setActiveTab('preferences')}
-            className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${
+            className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'preferences'
-                ? 'border-blue-500 text-blue-400'
-                : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-ink-secondary hover:text-ink'
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
-            <span>Terminal Preferences</span>
+            <span>Preferences</span>
           </button>
           <button
             onClick={() => setActiveTab('profile')}
-            className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${
+            className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'profile'
-                ? 'border-blue-500 text-blue-400'
-                : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-ink-secondary hover:text-ink'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -95,79 +92,79 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           </button>
           <button
             onClick={() => setActiveTab('system')}
-            className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${
+            className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'system'
-                ? 'border-blue-500 text-blue-400'
-                : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-ink-secondary hover:text-ink'
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
-            <span>Data Feed Status</span>
+            <span>Data Feed</span>
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-6 text-neutral-200 text-xs">
+        <div className="p-6 overflow-y-auto space-y-6 text-ink text-xs">
           {activeTab === 'preferences' && (
             <div className="space-y-6">
-              {/* Theme selection */}
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-neutral-300 block">Terminal Theme</label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    onClick={() => { if (isDayTrader) toggleTheme(); }}
-                    className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
-                      !isDayTrader
-                        ? 'bg-[#181c2b] border-blue-500/50 text-white shadow-lg'
-                        : 'bg-[#141722] border-[#242838] text-neutral-400 hover:border-neutral-700'
-                    }`}
-                  >
-                    <div className="p-2 rounded-lg bg-neutral-900 text-blue-400 border border-neutral-750">
-                      <Moon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-xs">Deep Space (Dark)</div>
-                      <div className="text-[10px] text-neutral-400">Low-glare institutional palette</div>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { if (!isDayTrader) toggleTheme(); }}
-                    className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
-                      isDayTrader
-                        ? 'bg-[#181c2b] border-blue-500/50 text-white shadow-lg'
-                        : 'bg-[#141722] border-[#242838] text-neutral-400 hover:border-neutral-700'
-                    }`}
-                  >
-                    <div className="p-2 rounded-lg bg-neutral-900 text-amber-400 border border-neutral-750">
-                      <Sun className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-xs">Day Trader (Light)</div>
-                      <div className="text-[10px] text-neutral-400">High-contrast ambient illumination</div>
-                    </div>
-                  </button>
+              {/* 4-Theme Palette Selection */}
+              <div className="space-y-2.5">
+                <label className="text-xs font-semibold text-ink block">Website Color Palette</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {THEME_OPTIONS.map((opt) => {
+                    const active = theme === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        onClick={() => setTheme(opt.id)}
+                        className={`p-3.5 rounded-xl border flex flex-col gap-2 text-left transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-accent/10 border-accent text-ink'
+                            : 'bg-inset border-hairline text-ink-secondary hover:border-hairline-strong hover:text-ink'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full">
+                          <div className="flex items-center gap-1.5">
+                            {opt.swatches.map((hex, idx) => (
+                              <span
+                                key={idx}
+                                className="w-3.5 h-3.5 rounded-full border border-hairline-strong"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                          </div>
+                          {active && <Check className="w-3.5 h-3.5 text-accent" />}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-xs text-ink">{opt.name}</div>
+                          <div className="text-[11px] text-ink-secondary leading-snug mt-0.5">
+                            {opt.description}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Ticker Frequency */}
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-neutral-300 block">
+              <div className="space-y-2.5">
+                <label className="text-xs font-semibold text-ink block">
                   Real-Time Ticker Polling Frequency
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { ms: 1000, label: '1 sec (High Freq)' },
+                    { ms: 1000, label: '1 sec (Fast)' },
                     { ms: 3000, label: '3 sec (Standard)' },
-                    { ms: 5000, label: '5 sec (Battery Saver)' },
+                    { ms: 5000, label: '5 sec (Eco)' },
                   ].map((freq) => (
                     <button
                       key={freq.ms}
                       onClick={() => setTickerIntervalMs(freq.ms)}
-                      className={`py-2 px-3 rounded-lg border text-center font-mono text-[11px] transition-colors ${
+                      className={`py-2 px-3 rounded-lg border text-center font-mono text-[11px] transition-colors cursor-pointer ${
                         tickerIntervalMs === freq.ms
-                          ? 'bg-blue-600/20 border-blue-500 text-blue-300 font-semibold'
-                          : 'bg-[#141722] border-[#242838] text-neutral-400 hover:border-neutral-700'
+                          ? 'bg-accent/15 border-accent text-accent font-semibold'
+                          : 'bg-inset border-hairline text-ink-secondary hover:border-hairline-strong hover:text-ink'
                       }`}
                     >
                       {freq.label}
@@ -177,22 +174,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               </div>
 
               {/* Browser notifications */}
-              <div className="p-4 rounded-xl bg-[#141722] border border-[#242838] flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-inset border border-hairline flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <Bell className="w-4 h-4 text-blue-400" />
+                  <Bell className="w-4 h-4 text-accent shrink-0" />
                   <div>
-                    <div className="font-semibold text-neutral-200">OS Desktop Notifications</div>
-                    <div className="text-[11px] text-neutral-400">
-                      Receive background alert chimes when price thresholds breach
+                    <div className="font-semibold text-ink">Desktop Notifications</div>
+                    <div className="text-[11px] text-ink-secondary">
+                      Receive alert chimes when price thresholds breach
                     </div>
                   </div>
                 </div>
                 <button
                   onClick={requestNotificationPermission}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     browserNotificationPermission === 'granted'
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 cursor-default'
-                      : 'bg-blue-600 hover:bg-blue-500 border-blue-500 text-white'
+                      ? 'bg-emerald-500/12 border border-emerald-500/30 text-emerald-500 cursor-default'
+                      : 'bg-accent hover:bg-accent-hover text-accent-contrast'
                   }`}
                 >
                   {browserNotificationPermission === 'granted' ? 'Enabled' : 'Allow Access'}
@@ -200,101 +197,95 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               </div>
 
               {/* Reset paper trading capital */}
-              <div className="p-4 rounded-xl bg-[#141722] border border-[#242838] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <RefreshCcw className="w-4 h-4 text-rose-400" />
-                    <div>
-                      <div className="font-semibold text-neutral-200">Reset Paper Capital</div>
-                      <div className="text-[11px] text-neutral-400">
-                        Zero out simulated positions and reset portfolio cash
-                      </div>
+              <div className="p-4 rounded-xl bg-inset border border-hairline flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <RefreshCcw className="w-4 h-4 text-rose-500 shrink-0" />
+                  <div>
+                    <div className="font-semibold text-ink">Reset Paper Capital</div>
+                    <div className="text-[11px] text-ink-secondary">
+                      Zero out simulated positions and reset portfolio cash
                     </div>
                   </div>
-                  {!resetConfirm ? (
-                    <button
-                      onClick={() => setResetConfirm(true)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-colors"
-                    >
-                      Reset Account
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleResetCapital(100000)}
-                        className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-semibold text-[11px]"
-                      >
-                        Confirm $100K
-                      </button>
-                      <button
-                        onClick={() => setResetConfirm(false)}
-                        className="px-2 py-1 rounded bg-neutral-800 text-neutral-400 hover:text-white text-[11px]"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  )}
                 </div>
+                {!resetConfirm ? (
+                  <button
+                    onClick={() => setResetConfirm(true)}
+                    className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-500/12 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    Reset Account
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleResetCapital(100000)}
+                      className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-[11px] cursor-pointer whitespace-nowrap"
+                    >
+                      Confirm Reset
+                    </button>
+                    <button
+                      onClick={() => setResetConfirm(false)}
+                      className="px-2.5 py-1.5 rounded-lg bg-elevated text-ink-secondary hover:text-ink text-[11px] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
 
           {activeTab === 'profile' && (
             <div className="space-y-4">
-              <div className="flex items-center gap-4 p-4 rounded-xl bg-[#141722] border border-[#242838]">
-                <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center font-bold text-lg font-mono">
-                  IA
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-inset border border-hairline">
+                <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 text-accent flex items-center justify-center font-bold text-lg font-mono">
+                  TA
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-white">Institutional Alpha Trader</h4>
-                  <p className="text-[11px] text-neutral-400 font-mono">trader@nexora.ai • Tier 1 Primary</p>
-                  <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    Live Verified Account
-                  </span>
+                  <h4 className="font-bold text-sm text-ink">Institutional Alpha Trader</h4>
+                  <p className="text-[11px] text-ink-secondary font-mono mt-0.5">
+                    trader@nexora.ai · Verified Account
+                  </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-[#141722] border border-[#242838]">
-                  <div className="text-[10px] text-neutral-500 uppercase tracking-wider">Trading Regime</div>
-                  <div className="text-xs font-semibold text-neutral-200 mt-1">Algorithmic & Momentum</div>
+                <div className="p-3.5 rounded-xl bg-inset border border-hairline">
+                  <div className="text-[11px] text-ink-muted">Trading Regime</div>
+                  <div className="text-xs font-semibold text-ink mt-1">Algorithmic & Momentum</div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#141722] border border-[#242838]">
-                  <div className="text-[10px] text-neutral-500 uppercase tracking-wider">Risk Profile</div>
-                  <div className="text-xs font-semibold text-neutral-200 mt-1">Aggressive / Multi-Asset</div>
+                <div className="p-3.5 rounded-xl bg-inset border border-hairline">
+                  <div className="text-[11px] text-ink-muted">Risk Profile</div>
+                  <div className="text-xs font-semibold text-ink mt-1">Multi-Asset Active</div>
                 </div>
               </div>
             </div>
           )}
 
           {activeTab === 'system' && (
-            <div className="space-y-3 font-mono text-[11px]">
-              <div className="p-3 rounded-xl bg-[#141722] border border-[#242838] flex items-center justify-between">
-                <span className="text-neutral-400">SSE Feed Connection</span>
-                <span className={`font-semibold flex items-center gap-1.5 ${
-                  sseStatus === 'connected' ? 'text-emerald-400' : 'text-amber-400'
-                }`}>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  {sseStatus.toUpperCase()}
+            <div className="space-y-3 font-mono text-xs">
+              <div className="p-3.5 rounded-xl bg-inset border border-hairline flex items-center justify-between">
+                <span className="text-ink-secondary">SSE Feed Connection</span>
+                <span className={`font-semibold ${sseStatus === 'connected' ? 'text-emerald-500' : 'text-amber-500'}`}>
+                  {sseStatus === 'connected' ? 'Connected' : 'Connecting'}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-[#141722] border border-[#242838] flex items-center justify-between">
-                <span className="text-neutral-400">Round-Trip Latency</span>
-                <span className="text-neutral-200 font-bold">{latencyMs} ms</span>
+              <div className="p-3.5 rounded-xl bg-inset border border-hairline flex items-center justify-between">
+                <span className="text-ink-secondary">Round-Trip Latency</span>
+                <span className="text-ink font-semibold tabular-nums">{latencyMs} ms</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#141722] border border-[#242838] flex items-center justify-between">
-                <span className="text-neutral-400">Backend Engine</span>
-                <span className="text-neutral-200 uppercase">{dbType} Engine</span>
+              <div className="p-3.5 rounded-xl bg-inset border border-hairline flex items-center justify-between">
+                <span className="text-ink-secondary">Backend Storage</span>
+                <span className="text-ink uppercase">{dbType}</span>
               </div>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 border-t border-[#232738] bg-[#151824] flex justify-end">
+        <div className="px-6 py-3.5 border-t border-hairline bg-sidebar flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+            className="px-5 py-2 rounded-lg text-xs font-semibold bg-accent hover:bg-accent-hover text-accent-contrast transition-colors cursor-pointer"
           >
             Done
           </button>

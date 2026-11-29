@@ -1,22 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
   Activity,
-  Wifi,
   Clock,
   ShieldCheck,
   Zap,
-  Server,
   Database,
-  Sliders,
-  DollarSign,
-  AlertCircle,
   X,
   CheckCircle2,
-  HelpCircle,
   Layers,
   Cpu,
 } from 'lucide-react';
-import { MarketStatus, DataFreshness } from '../../../lib/market-data/types';
+import { MarketStatus } from '../../../lib/market-data/types';
 
 interface IntegrationsData {
   supabase?: { configured: boolean; health: string; url: string };
@@ -91,75 +85,73 @@ export const MarketLiveStatusBar: React.FC = () => {
   return (
     <>
       <div
-        className="w-full bg-neutral-950 border-b border-neutral-800 text-[11px] py-1.5 px-4 font-mono text-neutral-400 flex flex-wrap items-center justify-between gap-3 select-none"
+        className="w-full bg-sidebar border-b border-hairline text-xs py-2 px-4 sm:px-6 text-ink-secondary flex flex-wrap items-center justify-between gap-3 select-none"
         id="market-live-status-bar"
       >
-        {/* Left: Freshness, Streaming, Market Status */}
-        <div className="flex items-center gap-4 flex-wrap">
-          {/* Freshness Badge */}
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span className="font-bold text-emerald-400">● LIVE FEED</span>
-          </div>
-
-          {/* Market Session Status */}
-          <div className="flex items-center gap-1.5 text-neutral-300">
-            <Clock className="w-3.5 h-3.5 text-neutral-500" />
-            <span>NSE:</span>
+        {/* Left: Clean Unboxed Market Session Metadata */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-1.5 text-ink">
+            <Clock className="w-3.5 h-3.5 text-accent" />
+            <span>NSE</span>
+            <span aria-hidden="true" className="text-ink-muted">·</span>
             <span
-              className={`font-semibold px-1.5 py-0.2 rounded ${
+              className={`font-medium ${
                 marketStatus?.session === 'REGULAR'
-                  ? 'bg-emerald-500/10 text-emerald-400'
+                  ? 'text-emerald-500'
                   : marketStatus?.session === 'PRE_OPEN'
-                  ? 'bg-amber-500/10 text-amber-400'
-                  : 'bg-neutral-800 text-neutral-400'
+                  ? 'text-amber-500'
+                  : 'text-ink-secondary'
               }`}
             >
-              {marketStatus?.session || 'REGULAR'}
+              {marketStatus?.session === 'PRE_OPEN'
+                ? 'Pre-Open'
+                : marketStatus?.session === 'CLOSED'
+                ? 'Closed'
+                : 'Regular Session'}
             </span>
-            <span className="text-[10px] text-neutral-500 hidden sm:inline">(Closes 15:30 IST)</span>
           </div>
 
-          {/* Realtime Event Channel */}
-          <div className="hidden md:flex items-center gap-1 text-neutral-400">
-            <Wifi className="w-3 h-3 text-blue-400" />
-            <span>SSE Events: Active</span>
-          </div>
+          <span aria-hidden="true" className="hidden sm:inline text-ink-muted">·</span>
+          <span className="hidden sm:inline text-ink-muted font-mono text-[11px]">
+            Closes 15:30 IST
+          </span>
 
-          {/* Stack Telemetry Modal Trigger */}
           <button
             id="integrations-telemetry-btn"
             onClick={() => setShowIntegrationsModal(true)}
-            className="hidden lg:flex items-center gap-2 text-[10px] text-neutral-400 hover:text-white bg-neutral-900 border border-neutral-800 hover:border-neutral-700 px-2 py-0.5 rounded transition-colors"
+            className="hidden lg:inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink underline-offset-4 hover:underline transition-colors cursor-pointer ml-2"
           >
-            <Layers className="w-2.5 h-2.5 text-blue-400" />
-            <span>Services Telemetry</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <Layers className="w-3.5 h-3.5 text-accent" />
+            <span>Connections</span>
           </button>
         </div>
 
-        {/* Right: Trading Mode & Capital */}
-        <div className="flex items-center gap-3">
+        {/* Right: Trading Mode & Available Margin */}
+        <div className="flex items-center gap-3 text-xs">
           {tradingMode === 'PAPER' ? (
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 font-bold text-[10px] tracking-wide flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" /> PAPER TRADING
+              <span className="inline-flex items-center gap-1 font-medium text-accent">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Paper Trading</span>
               </span>
-              <span className="text-neutral-300">
-                Virtual Margin:{' '}
-                <strong className="text-white font-mono">
+              <span aria-hidden="true" className="text-ink-muted">·</span>
+              <span className="text-ink-secondary">
+                Virtual Margin{' '}
+                <strong className="text-ink font-mono tabular-nums font-semibold">
                   ₹{(funds.availableMargin || 1000000).toLocaleString('en-IN')}
                 </strong>
               </span>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold text-[10px] tracking-wide flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> UPSTOX BROKER LIVE
+              <span className="inline-flex items-center gap-1 font-medium text-emerald-500">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Upstox Live</span>
               </span>
-              <span className="text-neutral-300">
-                Live Margin:{' '}
-                <strong className="text-white font-mono">
+              <span aria-hidden="true" className="text-ink-muted">·</span>
+              <span className="text-ink-secondary">
+                Live Margin{' '}
+                <strong className="text-ink font-mono tabular-nums font-semibold">
                   ₹{(funds.availableMargin || 0).toLocaleString('en-IN')}
                 </strong>
               </span>
@@ -169,142 +161,115 @@ export const MarketLiveStatusBar: React.FC = () => {
           <button
             id="mode-toggle-btn"
             onClick={() => setShowIntegrationsModal(true)}
-            className="text-[10px] text-neutral-400 hover:text-white underline ml-1 cursor-pointer"
+            className="text-xs text-ink-muted hover:text-accent transition-colors underline underline-offset-4 cursor-pointer"
           >
-            {tradingMode === 'PAPER' ? 'Broker / Cloud Info' : 'Switch Mode'}
+            {tradingMode === 'PAPER' ? 'Broker Setup' : 'Switch Mode'}
           </button>
         </div>
       </div>
 
-      {/* Services & Integrations Telemetry Modal */}
+      {/* Services & Integrations Modal */}
       {showIntegrationsModal && (
         <div
           id="integrations-modal-backdrop"
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
             id="integrations-modal"
-            className="bg-[#12151e] border border-neutral-800 rounded-xl max-w-lg w-full p-6 text-neutral-200 shadow-2xl relative font-sans"
+            className="bg-surface border border-hairline rounded-2xl max-w-lg w-full p-6 text-ink shadow-2xl relative font-sans"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-neutral-800">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">
+            <div className="flex items-center justify-between pb-4 border-b border-hairline">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-accent/12 text-accent flex items-center justify-center">
                   <Layers className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">System & Cloud Integrations</h3>
-                  <p className="text-[11px] text-neutral-400 font-mono">
-                    Supabase • Groq • Upstox • Upstash Redis
+                  <h3 className="text-sm font-bold text-ink">System & Cloud Integrations</h3>
+                  <p className="text-xs text-ink-muted">
+                    Supabase · Groq · Upstox · Upstash Redis
                   </p>
                 </div>
               </div>
               <button
                 id="close-integrations-modal-btn"
                 onClick={() => setShowIntegrationsModal(false)}
-                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800"
+                className="text-ink-muted hover:text-ink p-1.5 rounded-lg hover:bg-elevated transition-colors cursor-pointer"
+                aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-3">
-              {/* Supabase */}
-              <div className="p-3 rounded-lg bg-neutral-900/80 border border-neutral-800 flex items-center justify-between">
+            <div className="mt-4 divide-y divide-hairline">
+              <div className="py-3.5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <Database className="w-4 h-4 text-emerald-400" />
+                  <Database className="w-4 h-4 text-emerald-500 shrink-0" />
                   <div>
-                    <div className="text-xs font-semibold text-white">Supabase Database</div>
-                    <div className="text-[10px] text-neutral-400 font-mono">
+                    <div className="text-xs font-semibold text-ink">Supabase Database</div>
+                    <div className="text-[11px] text-ink-muted font-mono">
                       {integrations?.supabase?.url || 'SQLite / PostgreSQL mode'}
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
-                    integrations?.supabase?.configured
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-neutral-800 text-neutral-400'
-                  }`}
-                >
-                  {integrations?.supabase?.configured ? 'CONNECTED' : 'LOCAL ENGINE'}
+                <span className="text-xs font-mono font-medium text-ink-secondary shrink-0">
+                  {integrations?.supabase?.configured ? 'Connected' : 'Local Engine'}
                 </span>
               </div>
 
-              {/* Groq AI */}
-              <div className="p-3 rounded-lg bg-neutral-900/80 border border-neutral-800 flex items-center justify-between">
+              <div className="py-3.5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <Zap className="w-4 h-4 text-amber-400" />
+                  <Zap className="w-4 h-4 text-accent shrink-0" />
                   <div>
-                    <div className="text-xs font-semibold text-white">Groq AI (Llama 3.3 70B)</div>
-                    <div className="text-[10px] text-neutral-400 font-mono">
-                      Sub-second LPU Inference & Grounding
+                    <div className="text-xs font-semibold text-ink">Groq AI Inference</div>
+                    <div className="text-[11px] text-ink-muted">
+                      Low-latency market analysis & grounding
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
-                    integrations?.groq?.configured
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-blue-500/20 text-blue-400'
-                  }`}
-                >
-                  {integrations?.groq?.configured ? 'ONLINE' : 'ACTIVE'}
+                <span className="text-xs font-mono font-medium text-emerald-500 shrink-0">
+                  {integrations?.groq?.configured ? 'Online' : 'Active'}
                 </span>
               </div>
 
-              {/* Upstox Market Data */}
-              <div className="p-3 rounded-lg bg-neutral-900/80 border border-neutral-800 flex items-center justify-between">
+              <div className="py-3.5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <Activity className="w-4 h-4 text-blue-400" />
+                  <Activity className="w-4 h-4 text-ai shrink-0" />
                   <div>
-                    <div className="text-xs font-semibold text-white">Upstox Market Data & Broker</div>
-                    <div className="text-[10px] text-neutral-400 font-mono">
+                    <div className="text-xs font-semibold text-ink">Upstox Market Data & Broker</div>
+                    <div className="text-[11px] text-ink-muted">
                       NSE / BSE Market Quotes & Order Gateway
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
-                    integrations?.upstox?.configured
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-amber-500/20 text-amber-400'
-                  }`}
-                >
-                  {integrations?.upstox?.configured ? 'LIVE UPSTOX' : 'HIGH-FIDELITY SIM'}
+                <span className="text-xs font-mono font-medium text-accent shrink-0">
+                  {integrations?.upstox?.configured ? 'Live Upstox' : 'Simulated Feed'}
                 </span>
               </div>
 
-              {/* Upstash Redis */}
-              <div className="p-3 rounded-lg bg-neutral-900/80 border border-neutral-800 flex items-center justify-between">
+              <div className="py-3.5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <Cpu className="w-4 h-4 text-rose-400" />
+                  <Cpu className="w-4 h-4 text-ink-secondary shrink-0" />
                   <div>
-                    <div className="text-xs font-semibold text-white">Upstash Redis Cache Layer</div>
-                    <div className="text-[10px] text-neutral-400 font-mono">
-                      Realtime order book & candle cache
+                    <div className="text-xs font-semibold text-ink">Upstash Redis Cache</div>
+                    <div className="text-[11px] text-ink-muted">
+                      Order book & candle response cache
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
-                    integrations?.upstashRedis?.configured
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-neutral-800 text-neutral-400'
-                  }`}
-                >
-                  {integrations?.upstashRedis?.configured ? 'REDIS REST' : 'FAST MEMORY'}
+                <span className="text-xs font-mono font-medium text-ink-secondary shrink-0">
+                  {integrations?.upstashRedis?.configured ? 'Redis REST' : 'Memory Cache'}
                 </span>
               </div>
             </div>
 
-            <div className="mt-5 pt-4 border-t border-neutral-800 flex items-center justify-between">
-              <span className="text-[11px] text-neutral-500">
-                Variables are loaded securely via environment configuration.
+            <div className="mt-5 pt-4 border-t border-hairline flex items-center justify-between gap-4">
+              <span className="text-[11px] text-ink-muted">
+                Credentials are managed via server environment variables.
               </span>
               <button
                 id="modal-dismiss-btn"
                 onClick={() => setShowIntegrationsModal(false)}
-                className="px-4 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-white rounded-lg text-xs font-semibold"
+                className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-contrast rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 Close
               </button>

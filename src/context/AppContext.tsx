@@ -87,7 +87,7 @@ export interface LivePriceData {
   tickDirection: 'up' | 'down' | 'neutral';
 }
 
-export type ThemeMode = 'deep-space' | 'day-trader';
+export type ThemeMode = 'obsidian-gold' | 'porcelain-ivory' | 'midnight-emerald' | 'copper-slate';
 
 interface AppContextType {
   activePage: AppPage;
@@ -320,12 +320,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('nexora_theme');
-      if (saved === 'day-trader' || saved === 'light') return 'day-trader';
-      if (saved === 'deep-space' || saved === 'dark') return 'deep-space';
+      if (saved === 'porcelain-ivory' || saved === 'day-trader' || saved === 'light') return 'porcelain-ivory';
+      if (saved === 'midnight-emerald') return 'midnight-emerald';
+      if (saved === 'copper-slate') return 'copper-slate';
+      if (saved === 'obsidian-gold' || saved === 'deep-space' || saved === 'dark') return 'obsidian-gold';
     } catch (e) {
       // ignore
     }
-    return 'deep-space';
+    return 'obsidian-gold';
   });
   const [isLoadingStock, setIsLoadingStock] = useState<boolean>(false);
   const [isLoadingPrediction, setIsLoadingPrediction] = useState<boolean>(false);
@@ -1567,7 +1569,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // ignore
     }
     document.documentElement.setAttribute('data-theme', theme);
-    if (theme === 'day-trader') {
+    if (theme === 'porcelain-ivory') {
       document.documentElement.classList.add('theme-day-trader');
       document.documentElement.classList.remove('dark');
       document.documentElement.classList.remove('theme-deep-space');
@@ -1578,27 +1580,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [theme]);
 
+  const themeMeta: Record<ThemeMode, { title: string; desc: string }> = {
+    'obsidian-gold': {
+      title: 'Obsidian Gold Theme',
+      desc: 'Warm obsidian canvas with burnished champagne gold and precision teal.',
+    },
+    'porcelain-ivory': {
+      title: 'Porcelain Ivory Theme',
+      desc: 'Crisp archival daylight theme with deep bronze-gold contrast.',
+    },
+    'midnight-emerald': {
+      title: 'Midnight Emerald Theme',
+      desc: 'Deep forest pine dark palette with luminous emerald and gold highlights.',
+    },
+    'copper-slate': {
+      title: 'Copper Espresso Theme',
+      desc: 'Warm architectural charcoal paired with burnished copper accents.',
+    },
+  };
+
   const setTheme = useCallback((newTheme: ThemeMode) => {
     setThemeState(newTheme);
-    addNotification(
-      'info',
-      newTheme === 'day-trader' ? 'Day-Trader Mode Active' : 'Deep-Space Mode Active',
-      newTheme === 'day-trader'
-        ? 'High-contrast daylight theme enabled for sunlit floors & high-glare setups.'
-        : 'Default institutional deep-space theme enabled for low-light trading sessions.'
-    );
+    const meta = themeMeta[newTheme];
+    addNotification('info', meta.title, meta.desc);
   }, []);
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
-      const nextTheme: ThemeMode = prev === 'deep-space' ? 'day-trader' : 'deep-space';
-      addNotification(
-        'info',
-        nextTheme === 'day-trader' ? 'Day-Trader Mode Active' : 'Deep-Space Mode Active',
-        nextTheme === 'day-trader'
-          ? 'High-contrast daylight theme enabled for sunlit floors & high-glare setups.'
-          : 'Default institutional deep-space theme enabled for low-light trading sessions.'
-      );
+      const nextTheme: ThemeMode = prev === 'porcelain-ivory' ? 'obsidian-gold' : 'porcelain-ivory';
+      const meta = themeMeta[nextTheme];
+      addNotification('info', meta.title, meta.desc);
       return nextTheme;
     });
   }, []);
@@ -1685,7 +1696,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         theme,
         setTheme,
         toggleTheme,
-        isDayTrader: theme === 'day-trader',
+        isDayTrader: theme === 'porcelain-ivory',
         toggleDayTraderMode: toggleTheme,
         isLoadingStock,
         isLoadingPrediction,
@@ -1738,7 +1749,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         closeTradeModal,
       }}
     >
-      <div className={theme === 'day-trader' ? 'theme-day-trader' : 'dark theme-deep-space'}>{children}</div>
+      <div className={theme === 'porcelain-ivory' ? 'theme-day-trader' : 'dark theme-deep-space'}>{children}</div>
     </AppContext.Provider>
   );
 };

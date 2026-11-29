@@ -79,7 +79,7 @@ export const AIReportGenerator: React.FC = () => {
             <FileText className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-white">AI Quantitative Research Dossier</h1>
+            <h1 className="text-2xl font-black text-ink">AI Quantitative Research Dossier</h1>
             <p className="text-xs sm:text-sm text-neutral-400 mt-1">
               Institutional-grade automated research report for{' '}
               <span className="text-blue-400 font-mono font-bold">{selectedStock.symbol}</span>.
@@ -122,7 +122,7 @@ export const AIReportGenerator: React.FC = () => {
           <button
             id="btn-print-report"
             onClick={handlePrint}
-            className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-white text-xs font-semibold border border-neutral-700 flex items-center gap-2 transition-colors"
+            className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-ink text-xs font-semibold border border-neutral-700 flex items-center gap-2 transition-colors"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print</span>
@@ -144,7 +144,7 @@ export const AIReportGenerator: React.FC = () => {
                   {new Date(report.generatedAt).toLocaleDateString()}
                 </span>
               </div>
-              <h2 className="text-3xl font-black text-white mt-2 font-mono">
+              <h2 className="text-3xl font-black text-ink mt-2 font-mono">
                 {report.stockName} ({report.symbol})
               </h2>
               <p className="text-xs text-neutral-400">
@@ -154,7 +154,7 @@ export const AIReportGenerator: React.FC = () => {
 
             <div className="flex flex-col sm:items-end font-mono">
               <span className="text-xs text-neutral-400 block">Current Reference Price</span>
-              <span className="text-3xl font-black text-white">${report.currentPrice.toFixed(2)}</span>
+              <span className="text-3xl font-black text-ink">${report.currentPrice.toFixed(2)}</span>
               <button
                 id="btn-export-report-inline"
                 onClick={handleExportPdf}
@@ -218,7 +218,7 @@ export const AIReportGenerator: React.FC = () => {
                 <tbody className="divide-y divide-neutral-800/60 font-mono">
                   {report.mlModelSignals.map((sig, idx) => (
                     <tr key={idx} className="hover:bg-neutral-800/40">
-                      <td className="p-3 font-sans font-semibold text-white">{sig.model}</td>
+                      <td className="p-3 font-sans font-semibold text-ink">{sig.model}</td>
                       <td className="p-3">
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -230,7 +230,7 @@ export const AIReportGenerator: React.FC = () => {
                           {sig.signal}
                         </span>
                       </td>
-                      <td className="p-3 text-white font-bold">${sig.targetPrice.toFixed(2)}</td>
+                      <td className="p-3 text-ink font-bold">${sig.targetPrice.toFixed(2)}</td>
                       <td className="p-3 text-emerald-400">{sig.accuracy}%</td>
                     </tr>
                   ))}

@@ -81,7 +81,7 @@ export const ExploreView: React.FC = () => {
             <span>Next-Generation Multi-Vendor Marketplace</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-[1.15] mb-4">
+          <h1 className="text-3xl sm:text-5xl font-black text-ink tracking-tight leading-[1.15] mb-4">
             Curated High-End Tech, Audio & Performance Gear.
           </h1>
 
@@ -104,7 +104,7 @@ export const ExploreView: React.FC = () => {
 
             <button
               onClick={() => setIsAiConciergeOpen(true)}
-              className="px-5 py-3 bg-neutral-800/80 hover:bg-neutral-800 border border-neutral-700 text-neutral-200 hover:text-white rounded-xl text-sm font-semibold transition-all flex items-center gap-2"
+              className="px-5 py-3 bg-neutral-800/80 hover:bg-neutral-800 border border-neutral-700 text-neutral-200 hover:text-ink rounded-xl text-sm font-semibold transition-all flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4 text-blue-400" />
               Ask AI Shopping Concierge
@@ -114,15 +114,15 @@ export const ExploreView: React.FC = () => {
           {/* Quick Metrics */}
           <div className="grid grid-cols-3 gap-6 pt-8 mt-8 border-t border-neutral-800/80">
             <div>
-              <p className="text-xl sm:text-2xl font-black text-white">100%</p>
+              <p className="text-xl sm:text-2xl font-black text-ink">100%</p>
               <p className="text-xs text-neutral-400 font-medium">Verified Merchants</p>
             </div>
             <div>
-              <p className="text-xl sm:text-2xl font-black text-white">&lt; 2 Days</p>
+              <p className="text-xl sm:text-2xl font-black text-ink">&lt; 2 Days</p>
               <p className="text-xs text-neutral-400 font-medium">Priority Delivery</p>
             </div>
             <div>
-              <p className="text-xl sm:text-2xl font-black text-white">30 Days</p>
+              <p className="text-xl sm:text-2xl font-black text-ink">30 Days</p>
               <p className="text-xs text-neutral-400 font-medium">Money-Back Guarantee</p>
             </div>
           </div>
@@ -133,7 +133,7 @@ export const ExploreView: React.FC = () => {
       <div>
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">Shop by Category</h2>
+            <h2 className="text-xl font-bold text-ink tracking-tight">Shop by Category</h2>
             <p className="text-xs text-neutral-400">Explore curated collections engineered for quality</p>
           </div>
           <button
@@ -180,7 +180,7 @@ export const ExploreView: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-white tracking-tight">Flash Deals</h2>
+                <h2 className="text-xl font-bold text-ink tracking-tight">Flash Deals</h2>
                 <span className="bg-rose-600 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">
                   Limited Quantity
                 </span>
@@ -193,7 +193,7 @@ export const ExploreView: React.FC = () => {
           <div className="flex items-center gap-2 bg-neutral-950/80 border border-neutral-800 px-4 py-2 rounded-xl text-xs">
             <Clock className="w-4 h-4 text-rose-400" />
             <span className="text-neutral-400">Ends in:</span>
-            <span className="font-mono font-bold text-white tracking-wider">
+            <span className="font-mono font-bold text-ink tracking-wider">
               {String(timeLeft.hours).padStart(2, '0')}:{String(timeLeft.minutes).padStart(2, '0')}:
               {String(timeLeft.seconds).padStart(2, '0')}
             </span>
@@ -211,7 +211,7 @@ export const ExploreView: React.FC = () => {
       <div>
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">Featured In Catalog</h2>
+            <h2 className="text-xl font-bold text-ink tracking-tight">Featured In Catalog</h2>
             <p className="text-xs text-neutral-400">Top-rated items with 5-star customer ratings</p>
           </div>
           <button
@@ -247,7 +247,7 @@ export const ExploreView: React.FC = () => {
             <Truck className="w-5 h-5" />
           </div>
           <div>
-            <h5 className="font-semibold text-xs text-white">Free Express Shipping</h5>
+            <h5 className="font-semibold text-xs text-ink">Free Express Shipping</h5>
             <p className="text-[11px] text-neutral-400">On all US orders over $100</p>
           </div>
         </div>
@@ -257,7 +257,7 @@ export const ExploreView: React.FC = () => {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h5 className="font-semibold text-xs text-white">Buyer Protection</h5>
+            <h5 className="font-semibold text-xs text-ink">Buyer Protection</h5>
             <p className="text-[11px] text-neutral-400">Full refund if item not as described</p>
           </div>
         </div>
@@ -267,7 +267,7 @@ export const ExploreView: React.FC = () => {
             <RotateCcw className="w-5 h-5" />
           </div>
           <div>
-            <h5 className="font-semibold text-xs text-white">30-Day Easy Returns</h5>
+            <h5 className="font-semibold text-xs text-ink">30-Day Easy Returns</h5>
             <p className="text-[11px] text-neutral-400">Hassle-free prepaid return labels</p>
           </div>
         </div>
@@ -277,7 +277,7 @@ export const ExploreView: React.FC = () => {
             <Headphones className="w-5 h-5" />
           </div>
           <div>
-            <h5 className="font-semibold text-xs text-white">24/7 AI Concierge</h5>
+            <h5 className="font-semibold text-xs text-ink">24/7 AI Concierge</h5>
             <p className="text-[11px] text-neutral-400">Instant expert technical assistance</p>
           </div>
         </div>

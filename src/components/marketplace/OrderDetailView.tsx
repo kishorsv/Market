@@ -118,13 +118,13 @@ export const OrderDetailView: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setMarketView('orders')}
-            className="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-ink transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white tracking-tight">
+              <h1 className="text-xl font-bold text-ink tracking-tight">
                 Order {order.orderNumber}
               </h1>
               <span className="text-xs font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded-md">
@@ -175,12 +175,12 @@ export const OrderDetailView: React.FC = () => {
         <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-800">
             <div>
-              <h3 className="font-bold text-sm text-white flex items-center gap-2">
+              <h3 className="font-bold text-sm text-ink flex items-center gap-2">
                 <Truck className="w-4 h-4 text-blue-400" />
                 Shipment Tracking & Transit Status
               </h3>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Carrier: <strong className="text-white">{order.carrier || 'USPS Ground'}</strong> • Tracking: <strong className="text-blue-400">{order.trackingNumber}</strong>
+                Carrier: <strong className="text-ink">{order.carrier || 'USPS Ground'}</strong> • Tracking: <strong className="text-blue-400">{order.trackingNumber}</strong>
               </p>
             </div>
             {order.estimatedDelivery && (
@@ -222,7 +222,7 @@ export const OrderDetailView: React.FC = () => {
                     </div>
                     <h5
                       className={`font-bold text-xs truncate ${
-                        isCurrent ? 'text-blue-400' : isDone ? 'text-white' : 'text-neutral-500'
+                        isCurrent ? 'text-blue-400' : isDone ? 'text-ink' : 'text-neutral-500'
                       }`}
                     >
                       {st.label}
@@ -238,7 +238,7 @@ export const OrderDetailView: React.FC = () => {
 
       {/* Items & Fulfillment Breakdown */}
       <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-8 space-y-5">
-        <h3 className="font-bold text-sm text-white pb-3 border-b border-neutral-800">
+        <h3 className="font-bold text-sm text-ink pb-3 border-b border-neutral-800">
           Purchased Items ({order.items.length})
         </h3>
 
@@ -255,7 +255,7 @@ export const OrderDetailView: React.FC = () => {
                   className="w-14 h-14 object-cover rounded-xl bg-neutral-900 border border-neutral-800 flex-shrink-0"
                 />
                 <div className="min-w-0">
-                  <h4 className="font-bold text-white text-sm line-clamp-1">{item.title}</h4>
+                  <h4 className="font-bold text-ink text-sm line-clamp-1">{item.title}</h4>
                   {item.variantName && (
                     <p className="text-[11px] text-neutral-400">{item.variantName}</p>
                   )}
@@ -268,15 +268,15 @@ export const OrderDetailView: React.FC = () => {
               <div className="flex items-center justify-between sm:justify-end gap-6 text-right">
                 <div>
                   <span className="text-neutral-400 text-[11px]">Unit Price</span>
-                  <p className="font-medium text-white">${item.price.toFixed(2)}</p>
+                  <p className="font-medium text-ink">${item.price.toFixed(2)}</p>
                 </div>
                 <div>
                   <span className="text-neutral-400 text-[11px]">Qty</span>
-                  <p className="font-medium text-white">{item.quantity}</p>
+                  <p className="font-medium text-ink">{item.quantity}</p>
                 </div>
                 <div>
                   <span className="text-neutral-400 text-[11px]">Subtotal</span>
-                  <p className="font-bold text-white text-sm">${item.totalPrice.toFixed(2)}</p>
+                  <p className="font-bold text-ink text-sm">${item.totalPrice.toFixed(2)}</p>
                 </div>
               </div>
             </div>
@@ -290,7 +290,7 @@ export const OrderDetailView: React.FC = () => {
             <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
               Shipping Destination
             </span>
-            <p className="font-bold text-white">{order.shippingAddress.fullName}</p>
+            <p className="font-bold text-ink">{order.shippingAddress.fullName}</p>
             <p className="text-neutral-400">{order.shippingAddress.addressLine1}</p>
             {order.shippingAddress.addressLine2 && (
               <p className="text-neutral-400">{order.shippingAddress.addressLine2}</p>
@@ -308,7 +308,7 @@ export const OrderDetailView: React.FC = () => {
             </span>
             <div className="flex justify-between text-neutral-400">
               <span>Items Subtotal</span>
-              <span className="text-white">${order.subtotal.toFixed(2)}</span>
+              <span className="text-ink">${order.subtotal.toFixed(2)}</span>
             </div>
             {order.discountAmount > 0 && (
               <div className="flex justify-between text-emerald-400">
@@ -318,15 +318,15 @@ export const OrderDetailView: React.FC = () => {
             )}
             <div className="flex justify-between text-neutral-400">
               <span>Shipping Fee</span>
-              <span className="text-white">
+              <span className="text-ink">
                 {order.shippingFee === 0 ? 'FREE' : `$${order.shippingFee.toFixed(2)}`}
               </span>
             </div>
             <div className="flex justify-between text-neutral-400">
               <span>Taxes</span>
-              <span className="text-white">${order.taxAmount.toFixed(2)}</span>
+              <span className="text-ink">${order.taxAmount.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between pt-2 border-t border-neutral-800 font-bold text-white text-sm">
+            <div className="flex justify-between pt-2 border-t border-neutral-800 font-bold text-ink text-sm">
               <span>Total Paid</span>
               <span className="text-emerald-400">${order.totalAmount.toFixed(2)}</span>
             </div>
@@ -338,7 +338,7 @@ export const OrderDetailView: React.FC = () => {
       {showReturnModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/80 backdrop-blur-sm">
           <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-4 shadow-2xl">
-            <h3 className="font-bold text-base text-white">Request Item Return</h3>
+            <h3 className="font-bold text-base text-ink">Request Item Return</h3>
             <p className="text-xs text-neutral-400">
               Under our 30-Day Money-Back policy, prepaid return shipping is provided at no extra cost.
             </p>
@@ -349,13 +349,13 @@ export const OrderDetailView: React.FC = () => {
                 onChange={(e) => setReturnReason(e.target.value)}
                 placeholder="e.g. Size incompatible, changed preference, defective item..."
                 rows={3}
-                className="w-full p-3 bg-neutral-950 border border-neutral-800 rounded-xl text-xs text-white outline-none focus:border-blue-500"
+                className="w-full p-3 bg-neutral-950 border border-neutral-800 rounded-xl text-xs text-ink outline-none focus:border-blue-500"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 onClick={() => setShowReturnModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-neutral-400 hover:text-white"
+                className="px-4 py-2 rounded-xl text-xs font-medium text-neutral-400 hover:text-ink"
               >
                 Cancel
               </button>

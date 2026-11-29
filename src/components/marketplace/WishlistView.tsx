@@ -24,7 +24,7 @@ export const WishlistView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-white tracking-tight">Saved Wishlist</h1>
+            <h1 className="text-2xl font-bold text-ink tracking-tight">Saved Wishlist</h1>
             <span className="text-xs font-bold text-rose-400 bg-rose-950/60 border border-rose-800/50 px-2 py-0.5 rounded-md">
               {wishlist.length} Items
             </span>
@@ -51,7 +51,7 @@ export const WishlistView: React.FC = () => {
           <div className="w-14 h-14 rounded-2xl bg-neutral-800 flex items-center justify-center mx-auto text-rose-400">
             <Heart className="w-7 h-7" />
           </div>
-          <h3 className="text-lg font-bold text-white">Your wishlist is empty</h3>
+          <h3 className="text-lg font-bold text-ink">Your wishlist is empty</h3>
           <p className="text-xs text-neutral-400 max-w-xs mx-auto">
             Click the heart icon on any product to save it to your wishlist and monitor special price drops.
           </p>

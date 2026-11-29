@@ -81,13 +81,13 @@ export const MarketOverviewPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Page Header & Market Status */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#11141e] border border-[#222738] rounded-2xl p-6 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-hairline rounded-2xl p-6 shadow-xl">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center flex-shrink-0">
             <Globe2 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Market Discovery</h1>
+            <h1 className="text-xl font-bold text-ink tracking-tight">Market Discovery</h1>
             <p className="text-xs text-neutral-400">
               Macro market indexes, sector relative performance, and top volume movers
             </p>
@@ -97,7 +97,7 @@ export const MarketOverviewPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={fetchOverview}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#161a27] hover:bg-[#1e2335] text-neutral-300 border border-[#252b3d] transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-elevated text-neutral-300 border border-hairline-strong transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
@@ -123,18 +123,18 @@ export const MarketOverviewPage: React.FC = () => {
             return (
               <div
                 key={idx.name}
-                className="bg-[#121520] border border-[#222738] p-4 rounded-xl space-y-2 shadow-lg"
+                className="bg-surface border border-hairline p-4 rounded-xl space-y-2 shadow-lg"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-white truncate">{idx.name}</span>
+                  <span className="font-bold text-ink truncate">{idx.name}</span>
                   <span className="font-mono text-[10px] text-neutral-400">{idx.symbol}</span>
                 </div>
 
-                <div className="text-lg font-bold text-white font-mono font-tabular">
+                <div className="text-lg font-bold text-ink font-mono font-tabular">
                   {price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
 
-                <div className="flex items-center justify-between pt-1 border-t border-[#1c202e]">
+                <div className="flex items-center justify-between pt-1 border-t border-hairline">
                   <span className={`text-[11px] font-mono font-bold flex items-center gap-0.5 ${
                     isPos ? 'text-emerald-400' : 'text-rose-400'
                   }`}>
@@ -160,15 +160,15 @@ export const MarketOverviewPage: React.FC = () => {
       {/* 5. Top Movers Matrix: Gainers, Losers, Most Active, Trending */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* TOP GAINERS */}
-        <div className="bg-[#121520] border border-[#222738] rounded-2xl p-5 shadow-xl space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#1f2434]">
+        <div className="bg-surface border border-hairline rounded-2xl p-5 shadow-xl space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-hairline">
             <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
               <ArrowUpRight className="w-4 h-4" />
               Top Gainers
             </h3>
             <button
               onClick={() => setExpandedSection(expandedSection === 'GAINERS' ? 'NONE' : 'GAINERS')}
-              className="text-[10px] font-semibold text-neutral-400 hover:text-white transition-colors"
+              className="text-[10px] font-semibold text-neutral-400 hover:text-ink transition-colors"
             >
               {expandedSection === 'GAINERS' ? 'Collapse' : 'View all'}
             </button>
@@ -179,10 +179,10 @@ export const MarketOverviewPage: React.FC = () => {
               <div
                 key={s.symbol}
                 onClick={() => handleStockClick(s.symbol)}
-                className="p-2.5 bg-[#161926] hover:bg-[#1b2030] rounded-xl border border-[#212638] cursor-pointer flex items-center justify-between transition-colors group"
+                className="p-2.5 bg-elevated hover:bg-elevated rounded-xl border border-hairline cursor-pointer flex items-center justify-between transition-colors group"
               >
                 <div>
-                  <span className="font-mono font-bold text-white text-xs block group-hover:text-blue-400 transition-colors">
+                  <span className="font-mono font-bold text-ink text-xs block group-hover:text-blue-400 transition-colors">
                     {s.symbol}
                   </span>
                   <span className="text-[10px] text-neutral-400 truncate max-w-[110px] block">
@@ -190,7 +190,7 @@ export const MarketOverviewPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-xs">₹{(s.price ?? 0).toFixed(2)}</div>
+                  <div className="font-mono font-bold text-ink text-xs">₹{(s.price ?? 0).toFixed(2)}</div>
                   <div className="font-mono text-[10px] text-emerald-400 font-bold">+{s.changePercent}%</div>
                 </div>
               </div>
@@ -199,15 +199,15 @@ export const MarketOverviewPage: React.FC = () => {
         </div>
 
         {/* TOP LOSERS */}
-        <div className="bg-[#121520] border border-[#222738] rounded-2xl p-5 shadow-xl space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#1f2434]">
+        <div className="bg-surface border border-hairline rounded-2xl p-5 shadow-xl space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-hairline">
             <h3 className="text-xs font-bold text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
               <ArrowDownRight className="w-4 h-4" />
               Top Losers
             </h3>
             <button
               onClick={() => setExpandedSection(expandedSection === 'LOSERS' ? 'NONE' : 'LOSERS')}
-              className="text-[10px] font-semibold text-neutral-400 hover:text-white transition-colors"
+              className="text-[10px] font-semibold text-neutral-400 hover:text-ink transition-colors"
             >
               {expandedSection === 'LOSERS' ? 'Collapse' : 'View all'}
             </button>
@@ -218,10 +218,10 @@ export const MarketOverviewPage: React.FC = () => {
               <div
                 key={s.symbol}
                 onClick={() => handleStockClick(s.symbol)}
-                className="p-2.5 bg-[#161926] hover:bg-[#1b2030] rounded-xl border border-[#212638] cursor-pointer flex items-center justify-between transition-colors group"
+                className="p-2.5 bg-elevated hover:bg-elevated rounded-xl border border-hairline cursor-pointer flex items-center justify-between transition-colors group"
               >
                 <div>
-                  <span className="font-mono font-bold text-white text-xs block group-hover:text-rose-400 transition-colors">
+                  <span className="font-mono font-bold text-ink text-xs block group-hover:text-rose-400 transition-colors">
                     {s.symbol}
                   </span>
                   <span className="text-[10px] text-neutral-400 truncate max-w-[110px] block">
@@ -229,7 +229,7 @@ export const MarketOverviewPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-xs">₹{(s.price ?? 0).toFixed(2)}</div>
+                  <div className="font-mono font-bold text-ink text-xs">₹{(s.price ?? 0).toFixed(2)}</div>
                   <div className="font-mono text-[10px] text-rose-400 font-bold">{s.changePercent}%</div>
                 </div>
               </div>
@@ -238,15 +238,15 @@ export const MarketOverviewPage: React.FC = () => {
         </div>
 
         {/* MOST ACTIVE (VOLUME LEADERS) */}
-        <div className="bg-[#121520] border border-[#222738] rounded-2xl p-5 shadow-xl space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#1f2434]">
+        <div className="bg-surface border border-hairline rounded-2xl p-5 shadow-xl space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-hairline">
             <h3 className="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
               <Activity className="w-4 h-4" />
               Most Active
             </h3>
             <button
               onClick={() => setExpandedSection(expandedSection === 'ACTIVE' ? 'NONE' : 'ACTIVE')}
-              className="text-[10px] font-semibold text-neutral-400 hover:text-white transition-colors"
+              className="text-[10px] font-semibold text-neutral-400 hover:text-ink transition-colors"
             >
               {expandedSection === 'ACTIVE' ? 'Collapse' : 'View all'}
             </button>
@@ -257,10 +257,10 @@ export const MarketOverviewPage: React.FC = () => {
               <div
                 key={s.symbol}
                 onClick={() => handleStockClick(s.symbol)}
-                className="p-2.5 bg-[#161926] hover:bg-[#1b2030] rounded-xl border border-[#212638] cursor-pointer flex items-center justify-between transition-colors group"
+                className="p-2.5 bg-elevated hover:bg-elevated rounded-xl border border-hairline cursor-pointer flex items-center justify-between transition-colors group"
               >
                 <div>
-                  <span className="font-mono font-bold text-white text-xs block group-hover:text-blue-400 transition-colors">
+                  <span className="font-mono font-bold text-ink text-xs block group-hover:text-blue-400 transition-colors">
                     {s.symbol}
                   </span>
                   <span className="text-[10px] text-neutral-400 truncate max-w-[110px] block">
@@ -268,7 +268,7 @@ export const MarketOverviewPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-xs">${(s.price ?? 0).toFixed(2)}</div>
+                  <div className="font-mono font-bold text-ink text-xs">${(s.price ?? 0).toFixed(2)}</div>
                   <div className={`font-mono text-[10px] font-bold ${(s.changePercent ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                     {(s.changePercent ?? 0) >= 0 ? '+' : ''}{s.changePercent ?? 0}%
                   </div>
@@ -279,15 +279,15 @@ export const MarketOverviewPage: React.FC = () => {
         </div>
 
         {/* TRENDING THEMES */}
-        <div className="bg-[#121520] border border-[#222738] rounded-2xl p-5 shadow-xl space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#1f2434]">
+        <div className="bg-surface border border-hairline rounded-2xl p-5 shadow-xl space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-hairline">
             <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
               <Flame className="w-4 h-4" />
               Trending Assets
             </h3>
             <button
               onClick={() => setExpandedSection(expandedSection === 'TRENDING' ? 'NONE' : 'TRENDING')}
-              className="text-[10px] font-semibold text-neutral-400 hover:text-white transition-colors"
+              className="text-[10px] font-semibold text-neutral-400 hover:text-ink transition-colors"
             >
               {expandedSection === 'TRENDING' ? 'Collapse' : 'View all'}
             </button>
@@ -298,10 +298,10 @@ export const MarketOverviewPage: React.FC = () => {
               <div
                 key={s.symbol}
                 onClick={() => handleStockClick(s.symbol)}
-                className="p-2.5 bg-[#161926] hover:bg-[#1b2030] rounded-xl border border-[#212638] cursor-pointer flex items-center justify-between transition-colors group"
+                className="p-2.5 bg-elevated hover:bg-elevated rounded-xl border border-hairline cursor-pointer flex items-center justify-between transition-colors group"
               >
                 <div>
-                  <span className="font-mono font-bold text-white text-xs block group-hover:text-amber-400 transition-colors">
+                  <span className="font-mono font-bold text-ink text-xs block group-hover:text-amber-400 transition-colors">
                     {s.symbol}
                   </span>
                   <span className="text-[10px] text-neutral-400 truncate max-w-[110px] block">
@@ -309,7 +309,7 @@ export const MarketOverviewPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right font-tabular">
-                  <div className="font-mono font-bold text-white text-xs">${(s.price ?? 0).toFixed(2)}</div>
+                  <div className="font-mono font-bold text-ink text-xs">${(s.price ?? 0).toFixed(2)}</div>
                   <div className={`font-mono text-[10px] font-bold ${(s.changePercent ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                     {(s.changePercent ?? 0) >= 0 ? '+' : ''}{s.changePercent ?? 0}%
                   </div>

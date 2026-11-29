@@ -112,7 +112,7 @@ export const MarketplaceNavbar: React.FC = () => {
             </span>
             <span className="hidden sm:inline text-neutral-600">•</span>
             <span className="hidden sm:inline text-neutral-400">
-              Free Express Shipping on orders over $100 with code <strong className="text-white">FREESHIP</strong>
+              Free Express Shipping on orders over $100 with code <strong className="text-ink">FREESHIP</strong>
             </span>
           </div>
 
@@ -163,7 +163,7 @@ export const MarketplaceNavbar: React.FC = () => {
                 onClick={() => setActiveTab('store')}
                 className={`px-2.5 py-0.5 text-xs rounded-md font-medium transition-all flex items-center gap-1.5 ${
                   activeTab === 'store'
-                    ? 'bg-neutral-700 text-white font-semibold'
+                    ? 'bg-neutral-700 text-ink font-semibold'
                     : 'text-neutral-400 hover:text-neutral-200'
                 }`}
               >
@@ -203,7 +203,7 @@ export const MarketplaceNavbar: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-lg tracking-tight text-white">MARKET</span>
+                  <span className="font-extrabold text-lg tracking-tight text-ink">MARKET</span>
                   <span className="text-[10px] uppercase font-bold px-1.5 py-0.2 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded">
                     PRO
                   </span>
@@ -216,7 +216,7 @@ export const MarketplaceNavbar: React.FC = () => {
             <div className="relative hidden md:block">
               <button
                 onClick={() => setIsCategoryMenuOpen(!isCategoryMenuOpen)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800/80 hover:bg-neutral-800 border border-neutral-750 text-xs font-medium text-neutral-200 hover:text-white transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800/80 hover:bg-neutral-800 border border-neutral-750 text-xs font-medium text-neutral-200 hover:text-ink transition-colors"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-neutral-400" />
                 Categories
@@ -234,7 +234,7 @@ export const MarketplaceNavbar: React.FC = () => {
                       setMarketView('catalog');
                       setIsCategoryMenuOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 flex items-center justify-between"
+                    className="w-full text-left px-3 py-2 text-xs text-neutral-300 hover:text-ink hover:bg-neutral-800 flex items-center justify-between"
                   >
                     <span>All Products</span>
                     <ArrowRight className="w-3 h-3 text-neutral-500" />
@@ -247,7 +247,7 @@ export const MarketplaceNavbar: React.FC = () => {
                         setMarketView('catalog');
                         setIsCategoryMenuOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2 text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 flex items-center justify-between"
+                      className="w-full text-left px-3 py-2 text-xs text-neutral-300 hover:text-ink hover:bg-neutral-800 flex items-center justify-between"
                     >
                       <span>{cat.name}</span>
                       <span className="text-[10px] text-neutral-500 bg-neutral-800 px-1.5 py-0.5 rounded">
@@ -291,7 +291,7 @@ export const MarketplaceNavbar: React.FC = () => {
                 )}
                 <button
                   type="submit"
-                  className="px-2.5 py-1 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-xs font-medium rounded-lg transition-colors border border-neutral-700 flex items-center gap-1"
+                  className="px-2.5 py-1 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-ink text-xs font-medium rounded-lg transition-colors border border-neutral-700 flex items-center gap-1"
                   title="Run AI Search"
                 >
                   <Sparkles className="w-3 h-3 text-blue-400" />
@@ -325,7 +325,7 @@ export const MarketplaceNavbar: React.FC = () => {
                       <p className="text-xs font-medium text-neutral-200 group-hover:text-blue-400 truncate">
                         {item.title}
                       </p>
-                      <p className="text-[11px] font-bold text-white">${item.price.toFixed(2)}</p>
+                      <p className="text-[11px] font-bold text-ink">${item.price.toFixed(2)}</p>
                     </div>
                     <ArrowRight className="w-3.5 h-3.5 text-neutral-500 group-hover:text-neutral-300 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </button>
@@ -348,7 +348,7 @@ export const MarketplaceNavbar: React.FC = () => {
             {/* Wishlist Button */}
             <button
               onClick={() => setMarketView('wishlist')}
-              className="relative p-2 text-neutral-300 hover:text-white hover:bg-neutral-800 rounded-xl transition-colors"
+              className="relative p-2 text-neutral-300 hover:text-ink hover:bg-neutral-800 rounded-xl transition-colors"
               title="Saved Wishlist"
             >
               <Heart className="w-5 h-5" />
@@ -362,7 +362,7 @@ export const MarketplaceNavbar: React.FC = () => {
             {/* Cart Button */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2 text-neutral-300 hover:text-white hover:bg-neutral-800 rounded-xl transition-colors flex items-center gap-1.5"
+              className="relative p-2 text-neutral-300 hover:text-ink hover:bg-neutral-800 rounded-xl transition-colors flex items-center gap-1.5"
               title="Shopping Cart"
             >
               <ShoppingCart className="w-5 h-5" />
@@ -394,7 +394,7 @@ export const MarketplaceNavbar: React.FC = () => {
                     <>
                       <div className="px-4 py-2 border-b border-neutral-800">
                         <div className="flex items-center justify-between">
-                          <p className="text-xs font-bold text-white">{user.name}</p>
+                          <p className="text-xs font-bold text-ink">{user.name}</p>
                           <span
                             className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
                               user.role === 'ADMIN'
@@ -416,7 +416,7 @@ export const MarketplaceNavbar: React.FC = () => {
                             setMarketView('orders');
                             setIsUserMenuOpen(false);
                           }}
-                          className="w-full text-left px-4 py-2 text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 flex items-center gap-2.5"
+                          className="w-full text-left px-4 py-2 text-xs text-neutral-300 hover:text-ink hover:bg-neutral-800 flex items-center gap-2.5"
                         >
                           <Package className="w-4 h-4 text-neutral-400" />
                           My Orders & Tracking
@@ -427,7 +427,7 @@ export const MarketplaceNavbar: React.FC = () => {
                             setMarketView('wishlist');
                             setIsUserMenuOpen(false);
                           }}
-                          className="w-full text-left px-4 py-2 text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 flex items-center gap-2.5"
+                          className="w-full text-left px-4 py-2 text-xs text-neutral-300 hover:text-ink hover:bg-neutral-800 flex items-center gap-2.5"
                         >
                           <Heart className="w-4 h-4 text-neutral-400" />
                           Saved Wishlist ({wishlist.length})

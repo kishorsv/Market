@@ -79,17 +79,17 @@ export const TradeModal: React.FC = () => {
               <Zap className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white tracking-wide">
+              <h3 className="text-sm font-bold text-ink tracking-wide">
                 Paper Trade Ticket: {symbol}
               </h3>
               <p className="text-[11px] text-neutral-400 font-mono">
-                Live Price: <strong className="text-white">${(curPrice ?? 0).toFixed(2)}</strong> • Cash: ${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                Live Price: <strong className="text-ink">${(curPrice ?? 0).toFixed(2)}</strong> • Cash: ${(paperPortfolio?.cashBalance ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </p>
             </div>
           </div>
           <button
             onClick={closeTradeModal}
-            className="p-1.5 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-1.5 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-ink transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -153,7 +153,7 @@ export const TradeModal: React.FC = () => {
                 step="0.05"
                 value={limitPrice}
                 onChange={(e) => setLimitPrice(e.target.value)}
-                className="w-full px-3 py-2 bg-neutral-950 border border-neutral-750 rounded-xl text-white font-mono text-xs focus:outline-none"
+                className="w-full px-3 py-2 bg-neutral-950 border border-neutral-750 rounded-xl text-ink font-mono text-xs focus:outline-none"
                 required
               />
             </div>
@@ -173,7 +173,7 @@ export const TradeModal: React.FC = () => {
               step="1"
               value={shares}
               onChange={(e) => setShares(e.target.value)}
-              className="w-full px-3 py-2 bg-neutral-950 border border-neutral-750 rounded-xl text-white font-mono text-sm focus:outline-none"
+              className="w-full px-3 py-2 bg-neutral-950 border border-neutral-750 rounded-xl text-ink font-mono text-sm focus:outline-none"
               required
             />
           </div>
@@ -187,7 +187,7 @@ export const TradeModal: React.FC = () => {
             <select
               value={strategyTag}
               onChange={(e) => setStrategyTag(e.target.value as StrategyTag)}
-              className="w-full px-3 py-2 bg-neutral-950 border border-neutral-750 rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3 py-2 bg-neutral-950 border border-neutral-750 rounded-xl text-ink text-xs focus:outline-none"
             >
               <option value="AI Model Signal">🤖 AI Model Signal (ML Prediction)</option>
               <option value="Momentum Breakout">🚀 Momentum Breakout</option>
@@ -201,7 +201,7 @@ export const TradeModal: React.FC = () => {
           {/* Brackets */}
           <div className="space-y-2 p-3 bg-neutral-950 border border-neutral-800 rounded-xl">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-white flex items-center gap-1.5">
+              <span className="text-xs font-bold text-ink flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-emerald-400" />
                 Stop Loss & Take Profit
               </span>
@@ -220,7 +220,7 @@ export const TradeModal: React.FC = () => {
                   value={stopLoss}
                   onChange={(e) => setStopLoss(e.target.value)}
                   placeholder="Stop Loss ($)"
-                  className="px-2 py-1.5 bg-neutral-900 border border-rose-500/30 rounded-lg text-white font-mono text-xs focus:outline-none"
+                  className="px-2 py-1.5 bg-neutral-900 border border-rose-500/30 rounded-lg text-ink font-mono text-xs focus:outline-none"
                 />
                 <input
                   type="number"
@@ -228,7 +228,7 @@ export const TradeModal: React.FC = () => {
                   value={takeProfit}
                   onChange={(e) => setTakeProfit(e.target.value)}
                   placeholder="Take Profit ($)"
-                  className="px-2 py-1.5 bg-neutral-900 border border-emerald-500/30 rounded-lg text-white font-mono text-xs focus:outline-none"
+                  className="px-2 py-1.5 bg-neutral-900 border border-emerald-500/30 rounded-lg text-ink font-mono text-xs focus:outline-none"
                 />
               </div>
             )}
